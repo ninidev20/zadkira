@@ -1,8 +1,7 @@
 name: Revisar
 on:
-  pull_request:
   push:
-    branches: [main]
+    branches: ['**', '!fotos']
 permissions:
   contents: read
 concurrency:
@@ -45,3 +44,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'fotos-${{ matrix.cual }}', path: fotos, retention-days: 7, if-no-files-found: ignore }
+  # Con [fotos] en el mensaje del commit, deja las hojas en la rama `fotos` para mirarlas sin descargar nada.
+  galeria:
+    needs: navegador
+    if: always() && github.event_name == 'push' && contains(github.event.head_commit.message, '[fotos]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { pattern: 'fotos-*', path: /tmp/fotos, merge-multiple: true }
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git fetch origin fotos; then git switch fotos; else git switch --orphan fotos; fi
+          mkdir -p "$GITHUB_SHA" && cp /tmp/fotos/hoja-*.jpg "$GITHUB_SHA/"
+          git add "$GITHUB_SHA" && git commit -m "Fotos de $GITHUB_SHA" && git push origin fotos

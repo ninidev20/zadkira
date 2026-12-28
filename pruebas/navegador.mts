@@ -41,6 +41,11 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 	dice(`${w}×${h} abre en ${abre} ms, caminó ${camino.toFixed(1)} m, ${fps.toFixed(0)} cuadros por segundo sin tarjeta gráfica, bajas ${await j(p, 'return j.fin.bajas')}`);
 	await c.close();
 }
+// Dos hojas con todas las fotos, para revisarlas de un vistazo.
+for (const [hoja, l, alto] of [['parado', ['320x568', '360x640', '390x844'], 620], ['acostado', ['844x390', '1280x720'], 330]] as const) {
+	const fotos = (await Promise.all(l.flatMap((t) => ['1-menu', '2-taller', '3-prepara', '4-pelea', '5-fin'].map(async (n) => { const f = Bun.file(`${D}/${cual}-${t}-${n}.png`); return (await f.exists()) ? `<img height=${alto} src="data:image/png;base64,${Buffer.from(await f.arrayBuffer()).toString('base64')}">` : ''; })))).join('');
+	const p = await nav.newPage({ viewport: { width: hoja === 'parado' ? 1830 : 2990, height: 700 } }); await p.setContent(`<body style="margin:4px;background:#444;display:flex;flex-wrap:wrap;gap:4px">${fotos}`); await p.waitForTimeout(500); await p.screenshot({ path: `${D}/hoja-${cual}-${hoja}.jpg`, type: 'jpeg', quality: 78, fullPage: true });
+}
 await nav.close(); s.stop(true);
 for (const f of fallas) console.error('✗', f);
 if (fallas.length) process.exit(1);
