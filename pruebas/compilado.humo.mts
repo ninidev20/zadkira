@@ -6,7 +6,7 @@ const m = await abrir(parte === '2' ? 240 : 480, parte === '2' ? 135 : 270), pas
 await m.pasar(0.4);
 assert.equal(j.falla, ''); assert.equal(j.pantalla, 'menu'); assert.match(m.texto(), /Zadkira/);
 paso(`abre en el menú (${Math.round(m.arranque)} ms con gráficos por software)`);
-let yo = j.yo;
+j.ajustes.guiada = parte !== '5'; let yo = j.yo;
 const sano = () => { yo.vida = yo.vidaMax; j.p.farol.vida = j.p.farol.max; };
 if (parte === '1' || !parte) {
 m.boton('A la plaza'); await m.pasar(0.4);
@@ -71,6 +71,22 @@ j.p.reloj = 2; await m.pasar(5, sano); assert.equal(j.p.fase, 'pelea'); if (/lun
 j.p.oleada = 5; j.p.arma = undefined; j.p.fase = 'prepara'; j.p.muertos = []; j.p.cola = []; j.p.reloj = 2; yo.velas = 0; await m.pasar(5, sano); assert.match(m.texto(), /El Capitán/); assert.ok(j.hud.jefe);
 await m.pasar(40, () => { sano(); if (j.p.oleada === 5) for (const q of j.p.muertos) if (q.sale <= 0) { q.vida = Math.min(q.vida, 1); q.quema = 90; q.mal = yo.id; } }, 20); assert.equal(j.p.oleada, 6); assert.notEqual(j.p.fase, 'gana'); assert.equal(yo.velas, 1); paso('en la quinta viene El Capitán, devuelve la vela y la noche sigue');
 const h = j.progreso.hierro; j.pausar(); await m.pasar(0.1); m.boton('Terminar por hoy'); await m.pasar(0.1); m.boton('Sí, terminar'); await m.pasar(0.3); assert.equal(j.pantalla, 'fin'); assert.match(m.texto(), /Hasta aquí por hoy/); assert.match(m.texto(), /Marca nueva en El Puerto: campanada 6/); assert.ok(j.progreso.hierro > h); m.boton('Menú'); await m.pasar(0.3); assert.match(m.texto(), /Lo más lejos aquí: campanada 6/); paso(`terminar por hoy paga ${j.progreso.hierro - h} de hierro y deja la marca`);
+}
+// El primer rato: la guía entera, guardar la noche, seguirla, cambiar una tecla y la copia.
+if (parte === '5' || !parte) {
+if (parte !== '5') { j.salir(); j.ajustes.guiada = false; j.elegir({ mapa: 'plaza', modo: 'noche', dureza: 'tranquila' }); j.ajustes.oficio = 'herrera'; j.ajustes.companeros = 0; }
+m.boton('A la plaza'); await m.pasar(0.4); yo = j.yo; assert.match(m.texto(), /Camina con WASD/); assert.match(m.texto(), /Sin prisa/);
+await m.pasar(25, undefined, 20); assert.equal(j.p.fase, 'prepara'); paso('la guía espera: a los 25 segundos nadie ha salido');
+m.tecla('KeyS'); await m.pasar(1); m.tecla('KeyS', false); await m.pasar(0.2); assert.match(m.texto(), /Mira alrededor/);
+for (let i = 0; i < 8; i++) { m.raton(90, 0); await m.pasar(0.05); } await m.pasar(0.2); assert.match(m.texto(), /pon una barricada/);
+m.tecla('Digit1'); await m.pasar(0.2); m.tecla('Digit1', false); m.raton(0, 60); for (let i = 0; i < 12 && !j.p.obras.length; i++) { m.raton(180, 0); m.clic(0); await m.pasar(0.3); m.clic(0, false); } m.clic(2); await m.pasar(0.1); m.clic(2, false); await m.pasar(0.3); assert.match(m.texto(), /Enter para que suene/);
+m.tecla('Enter'); await m.pasar(0.2); m.tecla('Enter', false); await m.pasar(4.5); assert.equal(j.p.fase, 'pelea'); assert.match(m.texto(), /tercer golpe/);
+const pega = () => { sano(); const q = j.p.muertos.find((o: any) => o.sale <= 0); if (q) { yo.x = q.x; yo.z = q.z + 1.2; q.vida = 0.1; j.controles.giro = 0; } }; m.clic(0); for (let i = 0; i < 20 && yo.bajas < 2; i++) await m.pasar(1, pega); m.clic(0, false); await m.pasar(0.3, sano); assert.match(m.texto(), /clic derecho/);
+m.clic(2); await m.pasar(0.1, sano); m.clic(2, false); await m.pasar(0.9, sano); assert.match(m.texto(), /Yunque: Q/); m.tecla('KeyQ'); await m.pasar(0.1, sano); m.tecla('KeyQ', false); await m.pasar(1.2, sano); assert.match(m.texto(), /Esquiva con Espacio/); m.tecla('Space'); await m.pasar(0.1, sano); m.tecla('Space', false); await m.pasar(0.6, sano); assert.match(m.texto(), /Ya sabes todo/); paso('camina, mira, construye, campana, pega, poderes y esquive, uno por uno');
+m.clic(0); for (let i = 0; i < 40 && j.p.fase === 'pelea'; i++) await m.pasar(1.5, pega, 30); m.clic(0, false); await m.pasar(0.3); assert.equal(j.p.oleada, 2); assert.equal(j.ajustes.guiada, true); assert.equal(j.guiando, false); paso('al acabar la campanada la guía termina y no vuelve a salir');
+const clavos = yo.clavos; j.pausar(); await m.pasar(0.1); m.boton('Seguirla después'); await m.pasar(0.3); assert.equal(j.pantalla, 'menu'); assert.match(m.texto(), /Sigue tu noche/); assert.ok(m.win.localStorage.getItem('juego-zombis:noche')); m.win.document.querySelector('button.sigue').click(); await m.pasar(0.4); yo = j.yo; assert.equal(j.pantalla, 'jugando'); assert.equal(j.p.oleada, 2); assert.equal(yo.clavos, clavos); assert.equal(yo.ofrece.length, 3); paso('se guarda la noche y se sigue desde la misma campanada');
+j.pausar(); await m.pasar(0.1); m.boton('Teclas'); await m.pasar(0.1); ([...m.win.document.querySelectorAll('.teclas button')].find((q: any) => q.textContent.startsWith('Esquivar')) as any).click(); await m.pasar(0.05); m.tecla('KeyC'); await m.pasar(0.1); assert.equal(j.nombreTecla('esquiva'), 'C'); m.boton('Copia de lo tuyo'); await m.pasar(0.1); assert.match(m.win.document.getElementById('copia').value, /^ZADKIRA1\./); m.boton('Seguir'); await m.pasar(0.2); m.tecla('KeyC'); await m.pasar(0.05); assert.ok(yo.esquive > 0, 'la C esquiva'); m.tecla('KeyC', false); paso('se cambia una tecla y sirve de una vez');
+yo.ofrece = []; j.p.reloj = 2; await m.pasar(0.5); j.p.farol.vida = 0; await m.pasar(3.5); assert.equal(j.pantalla, 'fin'); assert.equal(m.win.localStorage.getItem('juego-zombis:noche'), null); m.boton('Menú'); await m.pasar(0.2); assert.doesNotMatch(m.texto(), /Sigue tu noche/); paso('al perderla ya no queda guardada');
 }
 assert.deepEqual(m.errores, []); assert.equal(m.gl.getError(), 0);
 paso('sin errores de WebGL ni promesas rotas');

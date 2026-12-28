@@ -3,6 +3,8 @@
 - **Campanada:** una oleada. Son ocho por noche; en Desvelo no se acaban.
 - **Modo:** cómo se juega: Noche o Desvelo. **Dureza:** la dificultad: tranquila, normal o brava. Los dos juntos son las **reglas**.
 - **Desvelo:** noche sin final, con un jefe cada cinco campanadas. **Seña:** lo que hace distinta a una campanada de Desvelo.
+- **Guía:** la primera campanada como maestra, un paso a la vez. **Noche a medias:** la que se guardó para seguirla.
+- **Copia:** un texto con todo lo ganado, para llevarlo a otro navegador.
 - **Marca:** lo más lejos que has llegado en un mapa, un modo y una dificultad.
 - **Noche:** una partida completa, hasta que amanece.
 - **Clase:** el papel de cada quien (Herrera, Electricista, Curandera). En el código se llama `oficio`.

@@ -1,21 +1,23 @@
 # Cómo está Zadkira · 28 dic 2026
 
-**Versión 0.3.** Dos mapas, tres clases con tres armas cada una, taller, dos modos (Noche y Desvelo) y tres dificultades. No está publicado: se juega compilándolo o en una página privada de prueba.
+**Versión 0.4.** Dos mapas, tres clases con tres armas cada una, taller, dos modos (Noche y Desvelo), tres dificultades, guía de la primera campanada, teclas a gusto, noche a medias y copia de lo ganado. No está publicado: se juega compilándolo o en una página privada de prueba.
 
 ## Dónde está cada cosa
 - `src/nucleo/armas.ts` armas, modificaciones y árbol, en datos · `pelea.ts` cómo se usan · `progreso.ts` hierro, experiencia y taller · `jefe.ts` los dos jefes · `mundo.ts` los dos mapas y `MAPAS` · `modos.ts` modos, dificultades y las campanadas de Desvelo.
+- `src/juego/guia.ts` pasos de la guía · `noche.ts` guardar y seguir · `teclas.ts` teclas · `ajustes.ts` lo guardado y la copia.
 - `src/motor/plaza.ts` y `puerto.ts` visten cada mapa · `figuras.ts` moldes · `animar.ts` poses según el arma.
 - `src/interfaz/Taller.svelte` el taller. «Abrir todo para probar» usa un progreso aparte (`ajustes.prueba`): quitarlo antes de publicar.
 
 ## Probado
-- 169 pruebas: reglas, cada arma, cada modificación, cada rama del árbol, los dos mapas, El Capitán, taller, guardado roto, acomodo de 320 px a 4K, red y salas.
-- El juego compilado sin navegador, en cuatro partes: noche completa, Don Pala, taller más Puerto más El Capitán, y Desvelo. También con toques de mentira en 360×640.
+- 183 pruebas: reglas, cada arma, cada modificación, cada rama del árbol, los dos mapas, El Capitán, taller, guardado roto, acomodo de 320 px a 4K, red y salas.
+- El juego compilado sin navegador, en cinco partes: noche completa, Don Pala, taller más Puerto más El Capitán, Desvelo, y la guía con la noche guardada. También con toques de mentira en 360×640.
 - Dos juegos compilados contra el servidor local: mapa escogido, arma y modificaciones de cada quien, sala por código y fila.
 - Red mala simulada (más de 200 ms de ida y vuelta, con tembleque): sin brincos, 2 cm de corrección media.
-- Peso: 124 KB comprimidos, una sola página.
+- En navegadores de verdad (GitHub, sin tarjeta gráfica): Chromium, Firefox y WebKit abren en menos de 1,3 s, todo cabe de 320 a 1280 px, se camina y se pelea.
+- Peso: 133 KB comprimidos, una sola página.
 
 ## Sin probar
-- Navegador real, teléfono real, Firefox en Fedora y Safari. Lo 3D se vio con WebGL por software; las pantallas, dibujadas en papel con WeasyPrint.
+- Un teléfono de verdad y la fluidez con tarjeta gráfica. Los toques en WebKit: ese navegador de prueba no los fabrica.
 - El sonido: nadie lo ha oído.
 - El Worker y los Durable Objects en Cloudflare: nunca desplegados.
 - Dificultad y precios del taller con gente: solo se midió con compañeros automáticos. Solos y con el arma sin mejorar ganan de 0 a 3 noches de 6; con curandera en pareja, casi todas.

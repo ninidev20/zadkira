@@ -12,8 +12,8 @@ const llano = (s: string) => { s = medias(s); s = s.replace(/env\([^)]*\)/g, '0p
 const sinBotones = (s: string) => s.replace(/<(\/?)button\b/g, '<$1boton').replace(/<style>([\s\S]*?)<\/style>/, (_, c) => `<style>boton{display:block;text-align:center}${c.replace(/\bbutton\b/g, 'boton')}</style>`);
 let n = 0;
 const guarda = async (nombre: string) => { const f = `${w}x${h}-${++n}-${nombre}`; await m.foto(`${D}/${f}-3d.png`); const html = m.win.document.getElementById('app').innerHTML.replace(/<canvas[^>]*><\/canvas>/, `<img src="${f}-3d.png" style="position:absolute;left:0;top:0;width:${w}px;height:${h}px">`); writeFileSync(`${D}/${f}.html`, sinBotones(`<!DOCTYPE html><meta charset=utf-8><style>@page{size:${w}px ${h}px;margin:0}${llano(css)} html,body{width:${w}px;height:${h}px;position:relative} #app,.todo{position:absolute;left:0;top:0;width:${w}px;height:${h}px}</style><div id="app">${llano(html)}</div>`)); };
-await m.pasar(1); await guarda('menu');
-m.boton('Cómo se juega'); await m.pasar(0.1); await guarda('como'); m.boton('Listo');
+await m.pasar(1); await guarda('menu'); m.win.document.querySelector('button.noche').click(); await m.pasar(0.1); await guarda('noche'); m.boton('Listo');
+m.boton('Cómo se juega'); await m.pasar(0.1); await guarda('como'); m.boton('Listo'); m.boton('Ajustes'); await m.pasar(0.1); await guarda('ajustes'); m.boton('Listo');
 j.progreso.hierro = 145; j.progreso.xp.curandera = 700; j.progreso.armas.cerbatana = 3; j.progreso.mods.push('rebote'); j.progreso.puesto.cerbatana = ['rebote'];
 j.taller = true; await m.pasar(0.1); await guarda('taller'); const b = (t: string) => ([...m.win.document.querySelectorAll('.taller button')].find((q: any) => q.textContent.trim().startsWith(t)) as any).click();
 b('Curandera'); await m.pasar(0.1); b('Cerbatana'); await m.pasar(0.1); await guarda('taller-mods'); b('Clase'); await m.pasar(0.1); b('Buenas manos'); await m.pasar(0.1); b('Abrir'); await m.pasar(0.1); b('Arriba todos'); await m.pasar(0.1); await guarda('taller-clase'); j.taller = false; j.mapa('puerto');

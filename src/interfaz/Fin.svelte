@@ -21,6 +21,7 @@
 				<div><dt>Aguantaste</dt><dd>{t(f.tiempo)}</dd></div>
 			</dl>
 			{#if f.mejor && f.oleada > 1}<p class="nuevo">{f.gana ? 'Tu primera noche completa aquí.' : f.de ? 'Nunca habías llegado tan lejos aquí.' : `Marca nueva en ${f.donde}: campanada ${f.oleada}.`}</p>{/if}
+			{#if f.gana && f.como.dureza === 'tranquila' && f.mejor}<p class="nuevo">Ya puedes con la Normal, que paga más.</p>{/if}
 			<p class="paga"><Icono n="hierro" t={22} /><b>+{f.hierro} de hierro</b><span>{f.subio ? `¡Subiste a nivel ${f.nivel}! Tienes un punto nuevo para tu clase.` : `+${f.xp} de experiencia`}</span></p>
 			{#if f.gente.length > 1}<ul>{#each f.gente as g (g.nombre)}<li class={{ yo: g.yo }}><span>{g.nombre}, {OFICIOS[g.oficio].nombre.toLowerCase()}</span><b>{g.bajas}</b></li>{/each}</ul>{/if}
 			<div class="botones"><button class="gordo" onclick={() => j.otra()}>{j.enLinea ? 'Volver a la sala' : 'Otra noche'}</button><button class="flaco" onclick={() => (j.taller = true)}>Taller</button><button class="flaco" onclick={() => j.salir()}>Menú</button></div>
@@ -29,7 +30,7 @@
 {/if}
 
 <style>
-	.fin { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px; overflow: auto; background: linear-gradient(#0d071940, #0d0719d8 60%); animation: ya .5s; } .gana { background: linear-gradient(#ff9d3c10, #2b1238c0 70%); } @keyframes ya { from { opacity: 0; } }
+	.fin { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: safe center; padding: 16px; overflow: auto; background: linear-gradient(#0d071940, #0d0719d8 60%); animation: ya .5s; } .gana { background: linear-gradient(#ff9d3c10, #2b1238c0 70%); } @keyframes ya { from { opacity: 0; } }
 	.fin > div { width: min(420px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; text-align: center; } h2 { font-size: clamp(52px, 15vmin, 88px); text-shadow: 0 3px 14px #000; }
 	p { text-wrap: balance; } dl { display: grid; gap: 2px; } dl div { display: flex; justify-content: space-between; background: #150c27c8; padding: 9px 14px; } dt { color: var(--humo); } dd { font-weight: 700; font-variant-numeric: tabular-nums; } 	.paga { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 8px; color: var(--flor); font-size: 19px; } .paga span { color: var(--hueso); font-size: 16px; } .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; } .botones .gordo { grid-column: 1 / 3; }
 	.nuevo { color: var(--flor); font-weight: 700; }

@@ -17,7 +17,9 @@
 9. Mi clase crece como yo escojo, y puedo arrepentirme.
 10. En un equipo, cada quien hace algo que los otros no.
 11. Escojo dónde, cómo y qué tan difícil, y veo mi marca ahí.
-12. En Desvelo llego lo más lejos que pueda, y puedo terminar cuando quiera sin perder lo ganado.
+12. La primera vez, el juego me enseña mientras juego, sin apurarme.
+13. Si cierro la pestaña, sigo la noche donde iba.
+14. En Desvelo llego lo más lejos que pueda, y puedo terminar cuando quiera sin perder lo ganado.
 
 ## Decisiones técnicas
 - Motor propio en WebGL 1, sin bibliotecas 3D. Todo se dibuja con código: cero descargas de arte. Texturas pixel art sin suavizar.
@@ -33,4 +35,4 @@
 Cobro, cuentas, marcador, chat, Procesión y lo que falta en el plan.
 
 ## Pruebas
-`bun run test` (reglas, acomodo de 320 px a 4K, red y salas), `bun run humo 1`, `humo 2`, `humo 3` y `humo 4` (el juego compilado de punta a punta), `pruebas/enlinea.humo.mts` (dos juegos contra el servidor local), `bun run red-falsa 80 25` (red mala), `bun run parejo` (equilibrio), `bun run armas` y `bun run vista` (fotos para revisar). En GitHub, `pruebas/navegador.mts` lo abre y lo juega en Chromium, Firefox y WebKit.
+`bun run test` (reglas, acomodo de 320 px a 4K, red y salas), `bun run humo 1`, `humo 2`, `humo 3`, `humo 4` y `humo 5` (el juego compilado de punta a punta), `pruebas/enlinea.humo.mts` (dos juegos contra el servidor local), `bun run red-falsa 80 25` (red mala), `bun run parejo` (equilibrio), `bun run armas` y `bun run vista` (fotos para revisar). En GitHub, `pruebas/navegador.mts` lo abre y lo juega en Chromium, Firefox y WebKit.
