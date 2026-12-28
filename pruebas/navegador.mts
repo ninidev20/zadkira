@@ -6,7 +6,7 @@ import { chromium, firefox, webkit, type Page } from 'playwright';
 const cual = (process.argv[2] ?? 'chromium') as 'chromium' | 'firefox' | 'webkit', D = 'fotos';
 mkdirSync(D, { recursive: true });
 const html = await Bun.file('dist/index.html').text(), s = Bun.serve({ port: 0, fetch: () => new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }) }), url = `http://localhost:${s.port}/`;
-const args = cual === 'chromium' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [], nav = await { chromium, firefox, webkit }[cual].launch({ args, firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } });
+const args = cual === 'chromium' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [], nav = await { chromium, firefox, webkit }[cual].launch({ args, headless: cual !== 'firefox' || !process.env.DISPLAY, firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } });
 const dice = (t: string) => console.log(`[${cual}]`, t);
 /** Nada se sale por los lados y ningún botón queda fuera de la pantalla ni más chico que un dedo. */
 const cabe = (p: Page) => p.evaluate(() => {
@@ -21,7 +21,7 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 	const c = await nav.newContext({ viewport: { width: w, height: h }, hasTouch: dedos, deviceScaleFactor: 1, ...(cual === 'firefox' ? {} : { isMobile: dedos }) }), p = await c.newPage(), n = `${D}/${cual}-${w}x${h}`;
 	const errores: string[] = []; p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load/.test(m.text())) errores.push(m.text()); });
 	const t0 = Date.now(); await p.goto(url, { waitUntil: 'commit' }); await p.waitForFunction('window.zadkira?.listo || window.zadkira?.falla', undefined, { timeout: 60_000 }); const abre = Date.now() - t0;
-	const falla = await j(p, 'return j.falla'); if (falla) { fallas.push(`${w}×${h}: ${falla}`); await c.close(); continue; }
+	const falla = await j(p, 'return j.falla'); if (falla) { fallas.push(`${w}×${h}: ${falla} ${errores.join(' | ')}`); await c.close(); continue; }
 	await p.waitForTimeout(1200); await p.screenshot({ path: `${n}-1-menu.png` });
 	const revisa = async (donde: string) => { for (const m of await cabe(p)) fallas.push(`${w}×${h} ${donde}: ${m}`); };
 	await revisa('menú');

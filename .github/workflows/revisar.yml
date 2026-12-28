@@ -39,7 +39,9 @@ jobs:
       - uses: actions/download-artifact@v5
         with: { name: pagina, path: dist }
       - run: bunx playwright install --with-deps ${{ matrix.cual }}
-      - run: bun run navegador ${{ matrix.cual }}
+      # Firefox solo da WebGL por software si tiene una pantalla, aunque sea de mentira.
+      - run: sudo apt-get install -y -q xvfb libgl1-mesa-dri libegl1 libgles2
+      - run: xvfb-run -a bun run navegador ${{ matrix.cual }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'fotos-${{ matrix.cual }}', path: fotos, retention-days: 7, if-no-files-found: ignore }
