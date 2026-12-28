@@ -16,6 +16,7 @@
 		"vista": "xvfb-run -a -s \"-ac -screen 0 1280x1024x24\" node --import tsx herramientas/vista.mts",
 		"humo": "xvfb-run -a -s \"-ac -screen 0 1280x1024x24\" node --import tsx pruebas/compilado.humo.mts",
 		"dedos": "xvfb-run -a -s \"-ac -screen 0 1280x1024x24\" node --import tsx pruebas/dedos.humo.mts",
+		"navegador": "bun pruebas/navegador.mts",
 		"red-falsa": "bun herramientas/red-falsa.ts",
 		"parejo": "bun herramientas/parejo.ts",
 		"servidor": "bun servidor/local.ts"
@@ -25,6 +26,7 @@
 		"@types/bun": "^1.5.0",
 		"gl": "^8.1.6",
 		"happy-dom": "^21.0.4",
+		"playwright": "^1.66.1",
 		"sharp": "^0.35.6",
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",

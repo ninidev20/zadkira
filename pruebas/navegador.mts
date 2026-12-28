@@ -1,0 +1,52 @@
+// El juego compilado en un navegador de verdad: abre, cabe, se juega con teclado y con dedos, y deja fotos.
+// Corre en GitHub con Chromium, Firefox y WebKit. Uso: bun run navegador <cuál>
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { chromium, firefox, webkit, type Page } from 'playwright';
+const cual = (process.argv[2] ?? 'chromium') as 'chromium' | 'firefox' | 'webkit', D = 'fotos';
+mkdirSync(D, { recursive: true });
+const html = await Bun.file('dist/index.html').text(), s = Bun.serve({ port: 0, fetch: () => new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }) }), url = `http://localhost:${s.port}/`;
+const args = cual === 'chromium' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [], nav = await { chromium, firefox, webkit }[cual].launch({ args, headless: cual !== 'firefox' || !process.env.DISPLAY, firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } });
+const dice = (t: string) => console.log(`[${cual}]`, t);
+/** Nada se sale por los lados y ningún botón queda fuera de la pantalla ni más chico que un dedo. */
+const cabe = (p: Page) => p.evaluate(() => {
+	const w = innerWidth, h = innerHeight, mal: string[] = [], hoja = document.querySelector('.hoja, .taller');
+	if (document.documentElement.scrollWidth > w) mal.push('la página se corre de lado');
+	for (const b of (hoja ?? document).querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (!r.width) continue; const n = (b.getAttribute('aria-label') ?? b.textContent ?? '').trim().slice(0, 24); if (r.left < -1 || r.right > w + 1 || (!hoja && (r.top < -1 || r.bottom > h + 1))) mal.push(`${n} se sale`); if (r.width < 40 || r.height < 40) mal.push(`${n} mide ${Math.round(r.width)}×${Math.round(r.height)}`); if (b.scrollWidth > b.clientWidth + 2) mal.push(`${n} corta su texto`); }
+	return mal;
+});
+const j = (p: Page, f: string) => p.evaluate(`(() => { const j = window.zadkira; ${f} })()`) as Promise<any>;
+const fallas: string[] = [];
+for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true], [844, 390, true], [1280, 720, false]] as const) {
+	const c = await nav.newContext({ viewport: { width: w, height: h }, hasTouch: dedos, deviceScaleFactor: 1, ...(cual === 'firefox' ? {} : { isMobile: dedos }) }), p = await c.newPage(), n = `${D}/${cual}-${w}x${h}`;
+	const errores: string[] = []; p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load/.test(m.text())) errores.push(m.text()); });
+	const t0 = Date.now(); await p.goto(url, { waitUntil: 'commit' }); await p.waitForFunction('window.zadkira?.listo || window.zadkira?.falla', undefined, { timeout: 60_000 }); const abre = Date.now() - t0;
+	const falla = await j(p, 'return j.falla'); if (falla) { fallas.push(`${w}×${h}: ${falla} ${errores.join(' | ')}`); await c.close(); continue; }
+	await p.waitForTimeout(1200); await p.screenshot({ path: `${n}-1-menu.png` });
+	const revisa = async (donde: string) => { for (const m of await cabe(p)) fallas.push(`${w}×${h} ${donde}: ${m}`); };
+	await revisa('menú');
+	await p.locator('.taller').first().click(); await p.waitForTimeout(400); await p.screenshot({ path: `${n}-2-taller.png` }); await revisa('taller'); await j(p, 'j.taller = false');
+	await p.locator('.jugar').click(); await p.waitForTimeout(1500); assert.equal(await j(p, 'return j.pantalla'), 'jugando'); await p.screenshot({ path: `${n}-3-prepara.png` }); if (dedos) await revisa('jugando');
+	const antes = await j(p, 'return [j.yo.x, j.yo.z]');
+	let toca = true;
+	if (dedos) { toca = await p.evaluate(() => { const c = document.querySelector('.campo')!, x = 60, y = innerHeight - 80, t = (k: string, dx: number, dy: number) => { const q = document.elementFromPoint(x, y) ?? c; { const d = new Touch({ identifier: 1, target: q, clientX: x + dx, clientY: y + dy }); q.dispatchEvent(new TouchEvent(k, { bubbles: true, cancelable: true, touches: k === 'touchend' ? [] : [d], targetTouches: k === 'touchend' ? [] : [d], changedTouches: [d] })); } }; try { t('touchstart', 0, 0); } catch { return false; } t('touchmove', 0, -50); setTimeout(() => t('touchend', 0, -50), 900); return true; }); await p.waitForTimeout(1300); }
+	else { await p.keyboard.down('KeyW'); await p.waitForTimeout(900); await p.keyboard.up('KeyW'); }
+	const luego = await j(p, 'return [j.yo.x, j.yo.z]'), camino = Math.hypot(luego[0] - antes[0], luego[1] - antes[1]); if (!toca) dice('este navegador no deja fabricar toques: caminar con el dedo queda sin probar aquí'); else if (camino < 0.5) fallas.push(`${w}×${h}: no caminó (${camino.toFixed(2)} m)`);
+	// La campana, y a pelear un rato con los que salgan cerca.
+	await j(p, 'j.p.reloj = 2; j.yo.vida = j.yo.vidaMax = 9999;'); await p.waitForTimeout(3000);
+	await j(p, 'let i = 0; for (const z of j.p.muertos) { z.sale = 0; z.x = j.yo.x - 1.5 + i * 0.9; z.z = j.yo.z - 2.2 - i * 0.4; i++; } j.controles.giro = 0;'); if (!dedos) await p.mouse.down(); await p.waitForTimeout(700); await p.screenshot({ path: `${n}-4-pelea.png` }); await p.waitForTimeout(1200); if (!dedos) await p.mouse.up();
+	const c0 = await j(p, 'return j.cuadro'), q = Date.now(); await p.waitForTimeout(2000); const fps = ((await j(p, 'return j.cuadro')) - c0) / ((Date.now() - q) / 1000);
+	await j(p, 'j.p.farol.vida = 0;'); await p.waitForFunction('window.zadkira.pantalla === "fin"', undefined, { timeout: 30_000 }); await p.waitForTimeout(700); await p.screenshot({ path: `${n}-5-fin.png` }); await revisa('final');
+	for (const e of errores) fallas.push(`${w}×${h}: ${e}`);
+	dice(`${w}×${h} abre en ${abre} ms, caminó ${camino.toFixed(1)} m, ${fps.toFixed(0)} cuadros por segundo sin tarjeta gráfica, bajas ${await j(p, 'return j.fin.bajas')}`);
+	await c.close();
+}
+// Dos hojas con todas las fotos, para revisarlas de un vistazo.
+for (const [hoja, l, alto] of [['parado', ['320x568', '360x640', '390x844'], 620], ['acostado', ['844x390', '1280x720'], 330]] as const) {
+	const fotos = (await Promise.all(l.flatMap((t) => ['1-menu', '2-taller', '3-prepara', '4-pelea', '5-fin'].map(async (n) => { const f = Bun.file(`${D}/${cual}-${t}-${n}.png`); return (await f.exists()) ? `<img height=${alto} src="data:image/png;base64,${Buffer.from(await f.arrayBuffer()).toString('base64')}">` : ''; })))).join('');
+	const p = await nav.newPage({ viewport: { width: hoja === 'parado' ? 1830 : 2990, height: 700 } }); await p.setContent(`<body style="margin:4px;background:#444;display:flex;flex-wrap:wrap;gap:4px">${fotos}`); await p.waitForTimeout(500); await p.screenshot({ path: `${D}/hoja-${cual}-${hoja}.jpg`, type: 'jpeg', quality: 78, fullPage: true });
+}
+await nav.close(); s.stop(true);
+for (const f of fallas) console.error('✗', f);
+if (fallas.length) process.exit(1);
+dice('todo cabe y se juega');
