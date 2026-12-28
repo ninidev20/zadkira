@@ -1,0 +1,45 @@
+name: Revisar
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: revisar-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  reglas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.4.5 }
+      - run: bun install --frozen-lockfile
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: bun run test
+      - run: bun run check
+      - run: bun run build
+      - uses: actions/upload-artifact@v4
+        with: { name: pagina, path: dist, retention-days: 7 }
+  navegador:
+    needs: reglas
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: { cual: [chromium, firefox, webkit] }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.4.5 }
+      - run: bun install --frozen-lockfile
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - uses: actions/download-artifact@v5
+        with: { name: pagina, path: dist }
+      - run: bunx playwright install --with-deps ${{ matrix.cual }}
+      - run: bun run navegador ${{ matrix.cual }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'fotos-${{ matrix.cual }}', path: fotos, retention-days: 7, if-no-files-found: ignore }
