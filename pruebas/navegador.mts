@@ -27,7 +27,7 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 	await revisa('menú');
 	await p.locator('button.noche').click(); await p.waitForTimeout(400); await p.screenshot({ path: `${n}-2-noche.png` }); await revisa('tu noche'); await p.getByRole('button', { name: 'Listo' }).click();
 	await p.locator('.taller').first().click(); await p.waitForTimeout(400); await p.screenshot({ path: `${n}-2-taller.png` }); await revisa('taller'); await j(p, 'j.taller = false');
-	await p.locator('.jugar').click(); await p.waitForTimeout(1500); assert.equal(await j(p, 'return j.pantalla'), 'jugando'); await p.screenshot({ path: `${n}-3-prepara.png` }); if (dedos) await revisa('jugando');
+	await p.locator('.jugar').click(); await p.waitForTimeout(1500); assert.equal(await j(p, 'return j.pantalla'), 'jugando'); await p.screenshot({ path: `${n}-3-prepara.png` }); assert.equal(await j(p, 'return j.guiando'), true); if (dedos) await revisa('jugando');
 	const antes = await j(p, 'return [j.yo.x, j.yo.z]');
 	let toca = true;
 	if (dedos) { toca = await p.evaluate(() => { const c = document.querySelector('.campo')!, x = 60, y = innerHeight - 80, t = (k: string, dx: number, dy: number) => { const q = document.elementFromPoint(x, y) ?? c; { const d = new Touch({ identifier: 1, target: q, clientX: x + dx, clientY: y + dy }); q.dispatchEvent(new TouchEvent(k, { bubbles: true, cancelable: true, touches: k === 'touchend' ? [] : [d], targetTouches: k === 'touchend' ? [] : [d], changedTouches: [d] })); } }; try { t('touchstart', 0, 0); } catch { return false; } t('touchmove', 0, -50); setTimeout(() => t('touchend', 0, -50), 900); return true; }); await p.waitForTimeout(1300); }

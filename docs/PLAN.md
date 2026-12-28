@@ -46,9 +46,9 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 - **Entra:** el modo **Desvelo**, campanadas sin fin, con señas que cambian cada campanada y un jefe cada cinco; tres dificultades (**Tranquila, Normal y Brava**) que también cambian la paga; tus marcas por mapa; y poder irse a dormir sin perder lo ganado. El juego se prueba en Chrome y Firefox de verdad con cada cambio.
 - **Lista cuando:** Desvelo llega a la campanada 30 sin trabarse, cada dificultad se nota al medirla, y la sala en línea entiende el modo y la dificultad.
 
-### 0.4 · El primer rato
-- **Entra:** la primera campanada como maestra: enseña a caminar, pegar, construir, usar el poder y esquivar jugando, y se puede saltar; cambiar las teclas y el lado de los botones; letra grande y colores que se distingan; guardar una noche a medias; sacar y meter una copia de lo guardado.
-- **Lista cuando:** alguien que nunca lo ha visto termina la primera campanada sin preguntar nada, y cerrar la pestaña no le quita la noche.
+### ✓ 0.4 · El primer rato
+- **Entra:** la primera campanada como maestra: enseña a caminar, construir, pegar, usar los poderes y esquivar jugando, sin reloj, y se puede saltar; cambiar las teclas y el lado de los botones; guardar una noche a medias; llevarse una copia de lo ganado a otro navegador.
+- **Lista cuando:** la guía se termina de principio a fin haciendo cada cosa, y cerrar la pestaña no quita la noche. Que alguien nuevo la entienda sin preguntar se comprueba con gente en la 0.15.
 
 ### 0.5 · Procesión
 - **Entra:** el farol ya no está quieto: uno lo carga por el pueblo, sin poder pelear, y los demás le abren camino de altar en altar. Solo, lo carga un vecino. En los dos mapas.
@@ -79,7 +79,7 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 - **Lista cuando:** siempre hay algo cerca de conseguir al terminar una noche.
 
 ### 0.12 · En cualquier aparato
-- **Entra:** repaso a fondo en teléfono barato, Firefox, Safari y control; gráficos que se ajustan solos; gasto de batería; reducir movimiento, y jugar con una mano donde se pueda.
+- **Entra:** repaso a fondo en teléfono barato, Firefox, Safari y control; gráficos que se ajustan solos; gasto de batería; letra grande, colores que se distingan y reducir movimiento, y jugar con una mano donde se pueda.
 - **Lista cuando:** se juega parejo en un teléfono de verdad y en la computadora más lenta que tengamos a mano.
 
 ### 0.13 · Juntos

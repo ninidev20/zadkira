@@ -10,19 +10,19 @@
 	import { ARMAS } from '../nucleo/armas';
 	let { j, campo, w, h }: { j: Juego; campo: HTMLElement; w: number; h: number } = $props();
 	let palanca = $state.raw<Palanca | null>(null), orilla = $state.raw(ORILLA), sonda: HTMLElement;
-	const u = $derived(j.hud), dedos = $derived(j.aparato === 'tactil'), s = $derived(acomodar(w, h, dedos, orilla)), her = $derived(!u.tiro), of = $derived(OFICIOS[j.ajustes.oficio]);
+	const u = $derived(j.hud), dedos = $derived(j.aparato === 'tactil'), s = $derived(acomodar(w, h, dedos, orilla, j.ajustes.zurdo)), her = $derived(!u.tiro), of = $derived(OFICIOS[j.ajustes.oficio]);
 	const en = (q: Sitio) => `left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px`;
 	const DE_OBRA: Dibujo[] = ['barricada', 'abrojos', 'torreta'];
 	const iconos = $derived<[Dibujo, Dibujo, Dibujo]>([u.arma, ...PODERES[j.ajustes.oficio]]);
 	const eligiendo = $derived(u.ofrece.length > 0), sobra = $derived(u.fase === 'prepara' && !eligiendo);
-	const teclas = $derived(j.aparato === 'control' ? ['RT', 'LT', 'RB', 'A'] : ['Clic', 'Der', 'Q', 'Esp']);
+	const teclas = $derived(j.aparato === 'control' ? ['RT', 'LT', 'RB', 'A'] : ['Clic', 'Der', j.nombreTecla('habilidad'), j.nombreTecla('esquiva')]);
 	function toca(b: Boton) {
 		if (b === 'pausa') j.pausar(); else if (b === 'listo') j.sonarCampana(); else if (b === 'obras') j.obrar(u.obra || 1); else if (b === 'voltear') j.voltear(); else if (b.startsWith('obra')) j.obrar(+b.slice(4)); else if (b.startsWith('carta')) j.escoger(+b.slice(5) - 1); else j.controles.tocar(b === 'esquivar' ? 'esquiva' : 'recarga');
 	}
 	onMount(() => {
 		const c = getComputedStyle(sonda), n = (v: string) => parseFloat(v) || 0;
 		orilla = { arriba: Math.max(ORILLA.arriba, n(c.paddingTop) + 4), abajo: Math.max(ORILLA.abajo, n(c.paddingBottom) + 4), izq: Math.max(ORILLA.izq, n(c.paddingLeft) + 4), der: Math.max(ORILLA.der, n(c.paddingRight) + 4) };
-		const d = new Dedos(campo, j.controles, { toca, palanca: (p) => (palanca = p) }); return () => d.cerrar();
+		const d = new Dedos(campo, j.controles, { toca, palanca: (p) => (palanca = p), zurdo: () => j.ajustes.zurdo }); return () => d.cerrar();
 	});
 	const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 </script>
@@ -41,13 +41,13 @@
 <div class={['barra farol', { mal: u.farol < 0.3, sopla: u.soplan }]} style={en(s.farol)}><Icono n="llama" t={24} /><div><b>Farol {Math.round(u.farol * 100)} %</b><i><em style:width="{u.farol * 100}%"></em></i></div></div>
 {#if dedos}<button class="pausa" data-b="pausa" aria-label="Pausa" style={en(s.pausa)}><Icono n="pausa" t={22} /></button>{/if}
 <div class="clavos" style={en(dedos ? s.clavos : { ...s.clavos, x: s.vida.x })} aria-label="Clavos"><Icono n="clavo" t={20} />{u.clavos}</div>
-<div class="oleada" style={en(s.oleada)}><b>Campanada {u.oleada}{u.de ? ` de ${u.de}` : ''}</b><span>{u.fase === 'prepara' ? `Suena en ${mmss(u.reloj)}` : u.fase === 'pelea' ? (u.jefe ? u.jefe.nombre : `Quedan ${u.quedan}`) : ''}</span></div>
+<div class="oleada" style={en(s.oleada)}><b>Campanada {u.oleada}{u.de ? ` de ${u.de}` : ''}</b><span>{u.fase === 'prepara' ? u.sinPrisa ? 'Sin prisa' : `Suena en ${mmss(u.reloj)}` : u.fase === 'pelea' ? (u.jefe ? u.jefe.nombre : `Quedan ${u.quedan}`) : ''}</span></div>
 
 {#if u.jefe}<div class={['jefe', { cansado: u.jefe.rendido }]} style={en(s.jefe)}><b>{u.jefe.nombre}</b><i><em style:width="{u.jefe.vida * 100}%"></em></i></div>{/if}
-{#if !eligiendo && !u.jefe && u.consejo}<p class="aviso" style="left:{s.aviso.x}px;top:{s.aviso.y}px;width:{s.aviso.w}px">{u.consejo}</p>{/if}
+{#if !eligiendo && !u.jefe && u.consejo}<p class="aviso" style="left:{s.aviso.x}px;top:{s.aviso.y}px;width:{s.aviso.w}px">{#key u.paso}<span class={{ paso: u.paso >= 0 }}>{u.consejo}</span>{/key}{#if u.paso >= 0}<i class="pasos" style:--k={u.paso / u.pasos}></i>{/if}</p>{/if}
 {#if sobra && !u.listo}
 	{#if dedos}<button class="gordo listo" data-b="listo" style={en(s.listo)}><Icono n="campana" t={22} />Que suene ya</button>
-	{:else}<p class="listo tecla" style={en(s.listo)}><kbd>{j.aparato === 'control' ? 'Select' : 'Enter'}</kbd> para que suene la campana ya</p>{/if}
+	{:else}<p class="listo tecla" style={en(s.listo)}><kbd>{j.aparato === 'control' ? 'Select' : j.nombreTecla('listo')}</kbd> para que suene la campana ya</p>{/if}
 {/if}
 
 {#if eligiendo}
@@ -67,7 +67,7 @@
 			<Icono n={DE_OBRA[i]} t={26} /><span><b>{o.nombre}</b><small>{o.hay >= o.tope ? 'Ya no caben' : `${o.precio} clavos`}</small></span>{#if !dedos}<kbd>{i + 1}</kbd>{/if}
 		</button>
 	{/each}
-	{#if u.obra}<p class="noobra" style:top="{h * 0.5 + 40}px">{u.noObra || (dedos ? '' : 'Clic la pone. X la voltea. Clic derecho, soltarla')}</p>{/if}
+	{#if u.obra}<p class="noobra" style:top="{h * 0.5 + 40}px">{u.noObra || (dedos ? '' : `Clic la pone. ${j.nombreTecla('voltear')} la voltea. Clic derecho, soltarla`)}</p>{/if}
 {/if}
 
 {#if dedos}
@@ -113,6 +113,7 @@
 	.oleada { position: absolute; text-align: center; background: #150c27b8; display: grid; align-content: center; line-height: 1.15; } .oleada b { font-size: 14px; white-space: nowrap; } .oleada span { font-size: 15px; color: var(--flor); font-weight: 600; font-variant-numeric: tabular-nums; }
 	.jefe { position: absolute; background: #150c27c8; padding: 3px 8px; } .jefe b { font-size: 14px; line-height: 16px; display: block; } .jefe i { height: 11px; } .jefe em { background: linear-gradient(90deg, #c4261d, #ff8b3d); } .jefe.cansado em { background: var(--flor); animation: late 0s; }
 	.aviso { position: absolute; display: grid; place-items: center; padding: 7px 12px; text-align: center; font-weight: 600; font-size: 16px; line-height: 1.2; background: #150c27b8; text-wrap: balance; }
+	.pasos { position: absolute; left: 0; bottom: 0; height: 4px; width: calc(var(--k) * 100%); background: var(--flor); transition: width .4s; } .paso { animation: llega .45s cubic-bezier(.2, 1.4, .5, 1); } @keyframes llega { from { opacity: 0; translate: 0 8px; } }
 	.listo { position: absolute; display: flex; align-items: center; justify-content: center; gap: 8px; } .gordo.listo { min-height: 0; padding: 0 10px; font-size: 17px; } .tecla { font-size: 15px; gap: 6px; text-shadow: 0 1px 4px #000; white-space: nowrap; }
 	.cartas { position: absolute; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 	.cartas button { position: relative; background: var(--hueso); color: #241338; padding: 12px; display: grid; gap: 4px; align-content: center; justify-items: start; text-align: left; line-height: 1.15; min-width: 0; animation: entra .35s backwards cubic-bezier(.2, 1.4, .5, 1); } .cartas button:hover { background: #fff; } @keyframes entra { from { opacity: 0; translate: 0 26px; } }

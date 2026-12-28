@@ -30,9 +30,10 @@
 			<h2>{j.enLinea ? 'La noche sigue' : 'En pausa'}</h2>
 			<button class="gordo" onclick={() => j.seguir()}>Seguir</button>
 			{#if j.hud.mias.length}<p class="mias">Llevas: {j.hud.mias.map((m) => (m.n > 1 ? `${m.nombre} ×${m.n}` : m.nombre)).join(', ')}</p>{/if}
+			{#if j.guiando}<button class="flaco" onclick={() => { j.saltarGuia(); j.seguir(); }}>Saltar la guía</button>{/if}
 			<Ajustes {j} />
 			{#if sale}<p>{j.enLinea ? 'Tu puesto lo cuidará el juego. ¿Te vas?' : 'Te llevas lo ganado hasta aquí. ¿Terminas?'}</p><div class="dos"><button class="flaco" onclick={() => (j.enLinea ? j.salir() : j.dormir())}>{j.enLinea ? 'Sí, al menú' : 'Sí, terminar'}</button><button class="flaco" onclick={() => (sale = false)}>No, me quedo</button></div>
-			{:else}<button class="flaco" onclick={() => (sale = true)}>{j.enLinea ? 'Salir al menú' : 'Terminar por hoy'}</button>{/if}
+			{:else}<div class={{ dos: j.sePuedeGuardar }}>{#if j.sePuedeGuardar}<button class="flaco" onclick={() => j.guardarYSalir()}>Seguirla después</button>{/if}<button class="flaco ancho" onclick={() => (sale = true)}>{j.enLinea ? 'Salir al menú' : 'Terminar por hoy'}</button></div>{/if}
 		</div></div>
 	{/if}
 	{#if j.taller}<Taller {j} />{/if}
@@ -40,5 +41,5 @@
 
 <style>
 	.red { position: absolute; left: 50%; top: 45%; translate: -50% 0; background: var(--noche); padding: 8px 14px; font-weight: 600; z-index: 2; }
-	.mias { color: var(--humo); font-size: 15px; } .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+	.mias { color: var(--humo); font-size: 15px; } .ancho { width: 100%; } .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 </style>

@@ -1,7 +1,12 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
+	import Teclas from './Teclas.svelte';
 	let { j }: { j: Juego } = $props();
 	const a = $derived(j.ajustes);
+	let abre = $state<'' | 'teclas' | 'copia'>(''), copia = $state(''), dice = $state('');
+	const abrir = (q: 'teclas' | 'copia') => { abre = abre === q ? '' : q; dice = ''; copia = q === 'copia' && abre ? j.copia() : ''; };
+	async function llevar() { copia = j.copia(); try { await navigator.clipboard.writeText(copia); dice = 'Copiado. Pégalo en el otro navegador.'; } catch { dice = 'Cópialo tú: ya está marcado.'; (document.getElementById('copia') as HTMLTextAreaElement | null)?.select(); } }
+	function traer() { dice = j.meterCopia(copia) ? 'Listo: ya tienes todo lo de esa copia.' : 'Ese texto no es una copia de Zadkira, o llegó cortado.'; }
 </script>
 
 <div class="lista" onchange={() => j.guardar()} oninput={() => j.guardar()}>
@@ -12,12 +17,25 @@
 	<label><span>Gráficos</span><select bind:value={a.calidad}><option value="auto">Automáticos</option><option value="alta">Altos</option><option value="media">Medios</option><option value="baja">Sencillos</option></select></label>
 	<label><span>Mirar al revés</span><input type="checkbox" bind:checked={a.invertir} /></label>
 	<label><span>La pantalla tiembla</span><input type="checkbox" bind:checked={a.temblor} /></label>
+	{#if j.aparato === 'tactil'}<label><span>Soy de mano izquierda</span><input type="checkbox" bind:checked={a.zurdo} /></label>{/if}
 </div>
+<div class="mas">
+	{#if j.aparato !== 'tactil'}<button class="flaco" aria-expanded={abre === 'teclas'} onclick={() => abrir('teclas')}>Teclas</button>{/if}
+	<button class="flaco" aria-expanded={abre === 'copia'} onclick={() => abrir('copia')}>Copia de lo tuyo</button>
+</div>
+{#if abre === 'teclas'}<Teclas {j} />
+{:else if abre === 'copia'}
+	<p>Lo que ganas vive en este navegador. Con este texto te lo llevas a otro.</p>
+	<textarea id="copia" rows="3" spellcheck="false" autocapitalize="off" aria-label="Copia de lo tuyo" bind:value={copia}></textarea>
+	<div class="mas"><button class="flaco" onclick={llevar}>Copiar la mía</button><button class="flaco" onclick={traer}>Usar esta copia</button></div>
+	{#if dice}<p role="status">{dice}</p>{/if}
+{/if}
 
 <style>
 	.lista { display: grid; grid-template-columns: minmax(0, 1fr);  gap: 4px; }
 	label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 12px; min-height: 44px; }
 	input[type='range'] { width: 100%; accent-color: var(--flor); height: 32px; }
 	input[type='checkbox'] { width: 24px; height: 24px; accent-color: var(--flor); justify-self: end; }
+	.mas { display: flex; gap: 8px; } .mas button { flex: 1 1 0; } p { font-size: 15px; } textarea { font: 14px/1.3 ui-monospace, monospace; color: inherit; background: #ffffff14; border: 0; padding: 10px; width: 100%; resize: vertical; user-select: text; }
 	select { font: inherit; color: inherit; background: #ffffff14; border: 0; padding: 10px; min-height: 44px; } option { background: var(--noche2); }
 </style>

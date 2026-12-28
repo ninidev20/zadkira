@@ -5,7 +5,7 @@ export interface Orilla { arriba: number; abajo: number; izq: number; der: numbe
 export type Pieza = 'atacar' | 'segundo' | 'habilidad' | 'esquivar' | 'recargar' | 'obras' | 'pausa' | 'vida' | 'farol' | 'oleada' | 'clavos' | 'aviso' | 'palanca' | 'listo' | 'obra1' | 'obra2' | 'obra3' | 'voltear' | 'jefe' | 'cartas';
 export const ORILLA: Orilla = { arriba: 10, abajo: 12, izq: 12, der: 12 };
 
-export function acomodar(w: number, h: number, tactil: boolean, o: Orilla = ORILLA): Record<Pieza, Sitio> {
+export function acomodar(w: number, h: number, tactil: boolean, o: Orilla = ORILLA, zurdo = false): Record<Pieza, Sitio> {
 	const parado = h > w, R = w - o.der, B = h - o.abajo, chico = Math.min(w, h) < 350, k = chico ? 0.9 : 1, d = (n: number) => Math.round(n * k);
 	const c = (x: number, y: number, r: number): Sitio => ({ x: Math.round(x - r / 2), y: Math.round(y - r / 2), w: r, h: r });
 	const a = d(84), ax = R - d(50), ay = B - d(parado ? 74 : 62), m = d(56);
@@ -40,6 +40,8 @@ export function acomodar(w: number, h: number, tactil: boolean, o: Orilla = ORIL
 	if (!tactil) { const cw = Math.min(720, w - 24), ch = 118; r.cartas = { x: Math.round((w - cw) / 2), y: B - ch, w: cw, h: ch }; }
 	else if (parado) { const y = r.aviso.y, alto = Math.min(200, ay - d(124) - d(26) - 8 - y); r.cartas = { x: o.izq, y, w: w - o.izq - o.der, h: alto }; }
 	else { const x = r.clavos.x + r.clavos.w + 8, y = bajo + 4, cw = w - 2 * x; r.cartas = { x, y, w: cw, h: Math.min(104, ay - d(124) - d(26) - 6 - y) }; }
+	// Para zurdos la mano de pelear va a la izquierda: se voltea lo de las manos y lo de arriba queda igual.
+	if (tactil && zurdo) { for (const k of REDONDAS) r[k] = { ...r[k], x: w - r[k].x - r[k].w }; const x = w - r.obra1.x - (r.obra3.x + r.obra3.w - r.obra1.x); for (const i of [1, 2, 3] as const) r[`obra${i}`] = { ...r[`obra${i}`], x: x + (i - 1) * (ow + 8) }; }
 	return r;
 }
 /** Los botones de la mano y la palanca son redondos: entre ellos cuenta la distancia, no la caja. */

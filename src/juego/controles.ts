@@ -2,10 +2,10 @@
 // La captura del ratón y el toque que inventa clics se tratan como en Pumzaka, que ya está probada.
 import { topar } from '../motor/mates';
 import type { Ajustes } from './ajustes';
+import { mapaDe, type Accion } from './teclas';
 
 export type Aparato = 'teclado' | 'tactil' | 'control';
 export interface Pedido { mx: number; mz: number; atacar: boolean; segundo: boolean; habilidad: boolean; esquivar: boolean; recargar: boolean; listo: boolean; /** 1 a 3 si tocó un número. */ numero: number; construir: boolean; voltear: boolean; cancelar: boolean }
-const TECLAS: Record<string, string> = { KeyW: 'arriba', ArrowUp: 'arriba', KeyS: 'abajo', ArrowDown: 'abajo', KeyA: 'izq', ArrowLeft: 'izq', KeyD: 'der', ArrowRight: 'der', Space: 'esquiva', ShiftLeft: 'esquiva', KeyQ: 'habilidad', KeyE: 'habilidad', KeyR: 'recarga', KeyF: 'segundo', KeyB: 'construir', KeyX: 'voltear', Enter: 'listo', KeyG: 'listo' };
 
 export class Controles {
 	aparato: Aparato = 'teclado';
@@ -14,20 +14,22 @@ export class Controles {
 	dedo = { mx: 0, mz: 0, atacar: false, segundo: false, habilidad: false };
 	/** Freno de la mirada cuando la cruz pasa sobre alguien: solo dedos y control. */
 	freno = 1;
+	private teclas: Record<string, Accion> = {};
 	private abajo = new Set<string>(); private toque = new Set<string>(); private numero = 0;
 	private quita: (() => void)[] = []; private arrastra = false; private tocado = -9999; private antes: boolean[] = [];
 
 	constructor(private lienzo: HTMLElement, private ajustes: () => Ajustes, private avisa: { pausa(): void; aparato(a: Aparato): void }) {
+		this.aprender();
 		const en = <K extends keyof WindowEventMap>(t: K, f: (e: WindowEventMap[K]) => void, o?: AddEventListenerOptions, q: EventTarget = window) => { q.addEventListener(t, f as EventListener, o); this.quita.push(() => q.removeEventListener(t, f as EventListener, o)); };
 		en('keydown', (e) => {
 			if (!this.activo || (e.target as HTMLElement)?.tagName === 'INPUT') return;
 			if (e.code === 'Escape' || e.code === 'KeyP') { if (!this.atrapado || e.code === 'KeyP') this.avisa.pausa(); return; }
 			if (/^(Digit|Numpad)[1-3]$/.test(e.code)) { this.numero = +e.code.slice(-1); this.usa('teclado'); return; }
-			const k = TECLAS[e.code]; if (!k) return;
+			const k = this.teclas[e.code]; if (!k) return;
 			e.preventDefault(); this.usa('teclado');
 			if (!e.repeat) { this.abajo.add(k); this.toque.add(k); }
 		});
-		en('keyup', (e) => { const k = TECLAS[e.code]; if (k) this.abajo.delete(k); });
+		en('keyup', (e) => { const k = this.teclas[e.code]; if (k) this.abajo.delete(k); });
 		en('blur', () => this.soltarTodo());
 		en('touchstart', () => { this.tocado = performance.now(); if (this.activo) this.usa('tactil'); }, { passive: true, capture: true });
 		en('mousedown', (e) => {
@@ -45,6 +47,8 @@ export class Controles {
 		en('wheel', (e) => { if (this.activo && Math.abs(e.deltaY) > 3) this.toque.add('voltear'); }, { passive: true });
 		en('pointerlockchange' as 'blur', () => { const a = this.atrapado; this.atrapado = document.pointerLockElement === this.lienzo; if (a && !this.atrapado) { this.soltarTodo(); if (this.activo) this.avisa.pausa(); } }, undefined, document);
 	}
+	/** Las teclas cambiaron en Ajustes. */
+	aprender() { this.teclas = mapaDe(this.ajustes().teclas); }
 	/** Pide el ratón. Si el navegador no deja, se mira arrastrando. */
 	atrapar() {
 		if (this.aparato === 'tactil') return;

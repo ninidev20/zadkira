@@ -34,6 +34,7 @@
 			<ul>{#each [ARMAS[lleva].nombre, o.segundo, o.habilidad] as n, i (n)}<li><Icono n={i ? PODERES[j.ajustes.oficio][i - 1] : lleva} t={18} />{n}</li>{/each}</ul>
 		</div>
 		<button class="noche" onclick={() => (hoja = 'noche')}><span><b>{MODOS[j.ajustes.modo].nombre} en {donde}</b><small>{DUREZAS[j.ajustes.dureza].nombre}, {junta}</small></span><i>Cambiar</i></button>
+		{#if j.guardada}<button class="noche sigue" onclick={() => j.seguirNoche()}><span><b>Sigue tu noche</b><small>{MODOS[j.guardada.reglas.modo].nombre} en {MAPAS[j.guardada.mapa]().nombre}, campanada {j.guardada.oleada}</small></span><i>Seguir</i></button>{/if}
 		<div class="salir"><button class="gordo jugar" onclick={() => j.jugar()}>{IR[j.ajustes.mapa]}</button>
 		<button class="flaco taller" onclick={() => (j.taller = true)}>Taller<small>{sobra ? `${sobra} ${sobra === 1 ? 'punto' : 'puntos'} por usar` : `Nivel ${nivelClase(j.mio.xp[j.ajustes.oficio]).nivel}`}</small></button></div>
 		<nav>
@@ -64,7 +65,8 @@
 			{:else}<h2>Cómo se juega</h2>
 				<p>Los muertos vienen a apagar el farol: si se apaga, se pierde. Entre campanadas pones obras con los clavos que ganas y escoges una mejora.</p>
 				{#if j.aparato === 'tactil'}<dl><dt>Pulgar izquierdo</dt><dd>Caminar</dd><dt>Pulgar derecho</dt><dd>Mirar, también arrastrando desde el botón de pegar</dd><dt>Martillo</dt><dd>Barricada, abrojos o torreta</dd></dl>
-				{:else}<dl><dt>WASD y ratón</dt><dd>Caminar y mirar</dd><dt>Clic</dt><dd>Pegar o tirar. Dejado apretado, sigue</dd><dt>Clic derecho</dt><dd>El poder corto: Herradura, Corrientazo o Humo</dd><dt>Q</dt><dd>El poder grande: Yunque, Cortocircuito o Corro</dd><dt>Espacio</dt><dd>Esquivar. Mientras dura no te pegan</dd><dt>1, 2, 3</dt><dd>Barricada, abrojos, torreta. X la voltea</dd><dt>R</dt><dd>Recargar</dd><dt>Enter</dt><dd>Que suene la campana ya</dd></dl>{/if}
+				{:else}<dl><dt>{j.paso4} y ratón</dt><dd>Caminar y mirar</dd><dt>Clic</dt><dd>Pegar o tirar. Dejado apretado, sigue</dd><dt>Clic derecho</dt><dd>El poder corto: Herradura, Corrientazo o Humo</dd><dt>{j.nombreTecla('habilidad')}</dt><dd>El poder grande: Yunque, Cortocircuito o Corro</dd><dt>{j.nombreTecla('esquiva')}</dt><dd>Esquivar. Mientras dura no te pegan</dd><dt>1, 2, 3</dt><dd>Barricada, abrojos, torreta. {j.nombreTecla('voltear')} la voltea</dd><dt>{j.nombreTecla('recarga')}</dt><dd>Recargar</dd><dt>{j.nombreTecla('listo')}</dt><dd>Que suene la campana ya</dd></dl>{/if}
+				<button class="flaco" onclick={() => { hoja = ''; j.repetirGuia(); }}>Jugar la guía</button>
 			{/if}
 			<button class="gordo" onclick={() => (hoja = '')}>{hoja === 'gente' ? 'Volver' : 'Listo'}</button>
 		</div>
@@ -82,7 +84,7 @@
 	.oficios .va { background: var(--violeta); color: #1d0b38; }
 	.ficha { background: #1b1130d9; padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr);  gap: 8px; font-size: 15px; } ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--flor); font-weight: 600; } li { display: flex; gap: 5px; align-items: center; }
 	.grupo { display: flex; gap: 4px; } .grupo button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 6px; background: #ffffff14; color: var(--humo); font-weight: 700; font-size: 17px; } .grupo .va { background: var(--violeta); color: #1d0b38; } .nota { font-size: 15px; }
-	.noche { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 54px; padding: 6px 12px; background: #1b1130d9; text-align: left; line-height: 1.2; } .noche:hover { background: #2b1c4ce6; } .noche b { display: block; font-size: 18px; } .noche small { font-size: 15px; color: var(--humo); } .noche i { font-style: normal; font-weight: 600; color: var(--flor); }
+	.noche { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 54px; padding: 6px 12px; background: #1b1130d9; text-align: left; line-height: 1.2; } .sigue { background: #4b2f86; } .sigue small { color: var(--flor); } .sigue i { color: #fff; } .noche:hover { background: #2b1c4ce6; } .noche b { display: block; font-size: 18px; } .noche small { font-size: 15px; color: var(--humo); } .noche i { font-style: normal; font-weight: 600; color: var(--flor); }
 	.salir { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .jugar { font-size: 24px; min-height: 60px; } .taller { background: #4b2f86; line-height: 1.1; font-size: 18px; } .taller small { display: block; font-size: 13px; color: var(--flor); }
 	.ficha b { color: var(--flor); }
 	nav { display: flex; justify-content: space-between; } nav button { min-height: 44px; padding: 4px 6px; font-weight: 600; text-shadow: 0 1px 4px #000; } nav button:hover { color: var(--flor); }
