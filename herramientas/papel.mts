@@ -1,0 +1,24 @@
+// Guarda las pantallas del juego compilado como páginas quietas, con su foto 3D de fondo, para revisarlas
+// dibujadas en papel (WeasyPrint) cuando no hay navegador. Uso: tsx herramientas/papel.mts <ancho> <alto> [t]
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { abrir } from './mesa';
+const w = +process.argv[2], h = +process.argv[3], t = !!process.argv[4], D = '/tmp/papel', m = await abrir(w, h, t), j = m.j; mkdirSync(D, { recursive: true });
+const css = [...readFileSync('dist/index.html', 'utf8').matchAll(/<style>([\s\S]*?)<\/style>/g)].map((q) => q[1]).join('\n');
+const num = (v: string): number => { v = v.trim(); const f = v.match(/^(clamp|min|max)\((.*)\)$/s); if (f) { const l: string[] = []; let d = 0, c = ''; for (const x of f[2]) { if (x === '(') d++; if (x === ')') d--; if (x === ',' && !d) { l.push(c); c = ''; } else c += x; } l.push(c); const n = l.map(num); return f[1] === 'min' ? Math.min(...n) : f[1] === 'max' ? Math.max(...n) : Math.max(n[0], Math.min(n[1], n[2])); } const q = v.match(/^(-?[\d.]+)(px|vw|vh|vmin|%)?$/); if (!q) return NaN; return +q[1] * ({ vw: w / 100, vh: h / 100, vmin: Math.min(w, h) / 100 }[q[2] as 'vw'] ?? 1); };
+/** Deja solo las reglas de tamaño que aplican a esta pantalla. */
+const medias = (s: string) => { let r = '', i = 0; for (;;) { const a = s.indexOf('@media', i); if (a < 0) return r + s.slice(i); r += s.slice(i, a); const b = s.indexOf('{', a), q = s.slice(a, b); let d = 1, c = b + 1; while (d) { if (s[c] === '{') d++; if (s[c] === '}') d--; c++; } const si = [...q.matchAll(/\(([^)]*)\)/g)].every(([, x]) => { const k = x.replace(/\s/g, ''); if (/max-height|height<=/.test(k)) return h <= parseFloat(k.match(/[\d.]+/)![0]); if (/min-aspect|aspect-ratio>=/.test(k)) return w >= h; if (/max-aspect|aspect-ratio<=/.test(k)) return w <= h; return false; }); if (si) r += s.slice(b + 1, c - 1); i = c; } };
+const llano = (s: string) => { s = medias(s); s = s.replace(/env\([^)]*\)/g, '0px'); return s.replace(/\b(clamp|min|max)\(((?:[^()]|\([^()]*\))*)\)/g, (x) => { const pct = /%/.test(x), n = num(x); return pct || Number.isNaN(n) ? (/^min\((\d+px,\s*100%|100%,\s*\d+px)\)$/.test(x) ? `${Math.min(w - 36, +x.match(/(\d+)px/)![1])}px` : x) : `${n}px`; }).replace(/([\d.]+)vmin/g, (_, n) => `${(+n * Math.min(w, h)) / 100}px`).replace(/([\d.]+)vw/g, (_, n) => `${(+n * w) / 100}px`).replace(/([\d.]+)vh/g, (_, n) => `${(+n * h) / 100}px`).replace(/animation:[^;}]*/g, '').replace(/currentColor/g, '#f6ecd8'); };
+/** WeasyPrint no estira los botones dentro de una rejilla: se cambian por cajas con las mismas reglas. */
+const sinBotones = (s: string) => s.replace(/<(\/?)button\b/g, '<$1boton').replace(/<style>([\s\S]*?)<\/style>/, (_, c) => `<style>boton{display:block;text-align:center}${c.replace(/\bbutton\b/g, 'boton')}</style>`);
+let n = 0;
+const guarda = async (nombre: string) => { const f = `${w}x${h}-${++n}-${nombre}`; await m.foto(`${D}/${f}-3d.png`); const html = m.win.document.getElementById('app').innerHTML.replace(/<canvas[^>]*><\/canvas>/, `<img src="${f}-3d.png" style="position:absolute;left:0;top:0;width:${w}px;height:${h}px">`); writeFileSync(`${D}/${f}.html`, sinBotones(`<!DOCTYPE html><meta charset=utf-8><style>@page{size:${w}px ${h}px;margin:0}${llano(css)} html,body{width:${w}px;height:${h}px;position:relative} #app,.todo{position:absolute;left:0;top:0;width:${w}px;height:${h}px}</style><div id="app">${llano(html)}</div>`)); };
+await m.pasar(1); await guarda('menu');
+m.boton('Cómo se juega'); await m.pasar(0.1); await guarda('como'); m.boton('Listo');
+j.progreso.hierro = 145; j.progreso.xp.curandera = 700; j.progreso.armas.cerbatana = 3; j.progreso.mods.push('rebote'); j.progreso.puesto.cerbatana = ['rebote'];
+j.taller = true; await m.pasar(0.1); await guarda('taller'); const b = (t: string) => ([...m.win.document.querySelectorAll('.taller button')].find((q: any) => q.textContent.trim().startsWith(t)) as any).click();
+b('Curandera'); await m.pasar(0.1); b('Cerbatana'); await m.pasar(0.1); await guarda('taller-mods'); b('Clase'); await m.pasar(0.1); b('Buenas manos'); await m.pasar(0.1); b('Abrir'); await m.pasar(0.1); b('Arriba todos'); await m.pasar(0.1); await guarda('taller-clase'); j.taller = false; j.mapa('puerto');
+j.ajustes.oficio = 'electricista'; j.ajustes.companeros = 1; j.jugar(4); const yo = j.yo; await m.pasar(1); await guarda('prepara');
+yo.clavos = 300; j.obrar(1); await m.pasar(0.3); await guarda('obra'); j.obrar(1);
+yo.ofrece = ['corazon', 'cargador', 'pua']; j.p.oleada = 2; await m.pasar(0.3); j.letrero = { t: '', s: '', n: 99 }; await m.pasar(0.1); await guarda('mejoras'); yo.ofrece = [];
+j.p.oleada = 8; j.p.reloj = 2; await m.pasar(9, () => { yo.vida = 60; }); await guarda('jefe');
+j.pausar(); await m.pasar(0.1); await guarda('pausa'); j.seguir(); j.p.farol.vida = 0; await m.pasar(3.2); await guarda('fin'); process.exit(0);

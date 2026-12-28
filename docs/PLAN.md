@@ -1,0 +1,130 @@
+# Zadkira: el camino hasta venderlo
+
+Juego de zombis en 3D con pixel art, por oleadas, que abre al instante en el navegador. Este plan termina en la versión 1.0: un juego completo que se vende a **US$4.99, en un solo pago**, con una demo gratis. Cuando esté todo lo de esta página está terminado, y no necesita DLC.
+
+Lo que lleva **°** lo decidió quien lo programa para no frenar el trabajo; se puede cambiar con una palabra. Lo demás es del dueño del juego.
+
+## Por qué vale 4.99
+Se paga una vez y te llevas esto:
+
+| Qué | La demo gratis ° | El juego completo | Ya se juega |
+| --- | --- | --- | --- |
+| Clases, cada una con su papel | 2 | 6 ° | 3 |
+| Armas, cada una pelea distinto | 6 | 18 ° | 9 |
+| Modificaciones que cambian el arma | 8 | 16 ° | 12 |
+| Mejoras del árbol de clase | 18 | 54 ° | 27 |
+| Mapas | La Plaza | 4 °: Plaza, Puerto, Cafetal y Feria | 2 |
+| Jefes | Don Pala | 4 ° | 2 |
+| Muertos distintos, sin contar jefes | 4 | 8 ° | 4 |
+| Modos | Noche | 3 °: Noche, Desvelo y Procesión | 1 |
+| Dificultades | 2 | 3 ° | 1 |
+| Obras para defenderte | 3 | 6 ° | 3 |
+| Mejoras que salen en la noche | todas las de sus clases | 40 ° | 25 |
+| Con quién | solo o con compañeros del juego | y hasta 4 por enlace o en la fila | hecho y apagado |
+
+- **No se acaba en una tarde.** Cada mapa se juega en tres modos y tres dificultades, cada clase pelea distinto, y Desvelo no tiene final.
+- **Lo que ganas es tuyo.** El hierro y la experiencia salen de jugar. Nunca se venden, no hay monedas ni suscripción.
+- **Quien compra invita.** Un amigo con la demo entra a tus mapas mientras juegue contigo °.
+- **Abre de una vez.** Una sola página, en computadora o teléfono, sin instalar nada.
+
+## Las reglas del juego
+- Si destruyen el farol, se pierde.
+- Cada clase cumple un papel que las otras no. Se mejora la clase, sus herramientas y sus armas, y a las armas se les ponen modificaciones.
+- Varios mapas y varias formas de jugar, para que no aburra.
+- Lo comprado se queda contigo entre noches; las mejoras que salen entre campanadas duran solo esa noche °.
+- Perder también paga: siempre se avanza algo °.
+
+## Etapas
+Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando cumple su lista. Fusionar no es publicar.
+
+**Para todas**, antes de fusionar: pruebas, tipos y compilado en verde; la partida automática de punta a punta; fotos a 320, 360 y 390 px; y menos de 300 KB comprimidos en la primera carga.
+
+### ✓ 0.1 · Una noche en la plaza
+### ✓ 0.2 · Clases, taller y El Puerto
+
+### 0.3 · Desvelo y dificultades
+- **Entra:** el modo **Desvelo**, campanadas sin fin, con una seña distinta cada noche y un jefe cada cinco; tres dificultades (**Tranquila, Normal y Brava**) que también cambian la paga; tus marcas por mapa; y poder irse a dormir sin perder lo ganado. El juego se prueba en Chrome y Firefox de verdad con cada cambio.
+- **Lista cuando:** Desvelo llega a la campanada 30 sin trabarse, cada dificultad se nota al medirla, y la sala en línea entiende el modo y la dificultad.
+
+### 0.4 · El primer rato
+- **Entra:** la primera campanada como maestra: enseña a caminar, pegar, construir, usar el poder y esquivar jugando, y se puede saltar; cambiar las teclas y el lado de los botones; letra grande y colores que se distingan; guardar una noche a medias; sacar y meter una copia de lo guardado.
+- **Lista cuando:** alguien que nunca lo ha visto termina la primera campanada sin preguntar nada, y cerrar la pestaña no le quita la noche.
+
+### 0.5 · Procesión
+- **Entra:** el farol ya no está quieto: uno lo carga por el pueblo, sin poder pelear, y los demás le abren camino de altar en altar. Solo, lo carga un vecino. En los dos mapas.
+- **Lista cuando:** cada clase tiene algo que hacer en la marcha y se gana y se pierde por razones claras.
+
+### 0.6 · Que suene
+- **Entra:** una música por mapa que crece con el peligro, un tema para cada jefe, voces de los muertos por clase, ambiente (grillos, mar, viento) y volumen aparte para música, efectos y ambiente. Todo fabricado por código, sin descargas.
+- **Lista cuando:** con los ojos cerrados se sabe qué viene, por dónde y si el farol sufre, y nada satura.
+
+### 0.7 · El Pescador
+- **Entra:** la cuarta clase. Amarra y junta: Arpón, Remo y Atarraya; Red y Ola; nueve mejoras en tres ramas; cuatro modificaciones nuevas.
+- **Lista cuando:** un equipo con él juega distinto que uno sin él.
+
+### 0.8 · El Cafetal
+- **Entra:** el tercer mapa, en ladera, con neblina y matas que tapan la vista; su jefe; dos muertos nuevos, uno que se esconde y uno que protege a los demás; el reflector como obra.
+- **Lista cuando:** se gana en los tres modos y nadie lo confunde con los otros mapas.
+
+### 0.9 · La Bombera y el Cocinero
+- **Entra:** las dos clases que faltan, con seis armas, sus poderes y sus árboles; la olla y la red como obras; las mejoras de la noche llegan a 40.
+- **Lista cuando:** ninguna clase gana sola más del doble que otra, medido en las tres dificultades.
+
+### 0.10 · La Feria
+- **Entra:** el cuarto mapa, con luces, juegos mecánicos que se pueden prender y su jefe; los dos muertos que faltan.
+- **Lista cuando:** las cuatro noches completas se pueden terminar seguidas.
+
+### 0.11 · Ganas de volver
+- **Entra:** 30 logros que saltan al conseguirlos y dan ropa para tu clase; la noche del día, igual para todos; el cuaderno, con todo lo que has visto y tumbado; un final para quien complete los cuatro mapas.
+- **Lista cuando:** siempre hay algo cerca de conseguir al terminar una noche.
+
+### 0.12 · En cualquier aparato
+- **Entra:** repaso a fondo en teléfono barato, Firefox, Safari y control; gráficos que se ajustan solos; gasto de batería; reducir movimiento, y jugar con una mano donde se pueda.
+- **Lista cuando:** se juega parejo en un teléfono de verdad y en la computadora más lenta que tengamos a mano.
+
+### 0.13 · Juntos
+- **Entra:** encender las salas: amigos por enlace, desconocidos en la fila, reconectar, señas rápidas en vez de chat °, y freno a los tramposos.
+- **Lista cuando:** cuatro personas en casas distintas terminan una noche.
+- **Espera el sí del dueño:** desplegar en ninidev20.dev/zadkira y encender las salas.
+
+### 0.14 · Inglés, demo y compra
+- **Entra:** el juego en español e inglés; la demo separada del juego completo; la compra con la cuenta NiniDev20, probada sin cobrarle a nadie; lo guardado en la demo pasa a la versión completa; quitar «Abrir todo para probar».
+- **Lista cuando:** se puede jugar la demo, comprar de prueba y seguir la misma partida sin recargar.
+- **Espera el sí del dueño:** encender el cobro.
+
+### 0.15 · Prueba abierta
+- **Entra:** gente de verdad jugando la demo: dificultad, precios del taller y dónde se aburren o se van, contado sin guardar quién es nadie.
+- **Lista cuando:** la mayoría termina la primera noche y vuelve a jugar.
+
+### 1.0 · Se vende
+- **Entra:** la página de venta, donde el juego se mueve de verdad mientras bajas; precio y qué trae cada versión, sin letra chiquita; el reel vertical; y la noche de estreno.
+- **Lista cuando:** quien ve la página entiende en diez segundos de qué va, y una compra real llega sola a su cuenta.
+- **Espera el sí del dueño:** publicar y anunciar.
+
+## Clases
+| Clase | Papel | Armas (la primera es gratis) | Poderes | Ramas |
+| --- | --- | --- | --- | --- |
+| Herrera ✓ | Aguanta y arregla | Mazo, Machete, Pisón | Herradura y Yunque | Fragua, Aguante, Taller |
+| Electricista ✓ | Tumba de lejos | Clavadora, Grapadora, Bujía | Corrientazo y Cortocircuito | Corriente, Puntería, Torretas |
+| Curandera ✓ | Cura y levanta | Honda, Cerbatana, Sahumerio | Humo y Corro | Manos, Humo, Olla |
+| Pescador ° | Amarra y junta | Arpón, Remo, Atarraya | Red y Ola | se definen en 0.7 |
+| Bombera ° | Empuja y apaga | Hacha, Manguera, Extintor | Chorro y Muro de agua | se definen en 0.9 |
+| Cocinero ° | Prepara el terreno | Cuchillos, Paila, Caldero | Aceite caliente y Sancocho | se definen en 0.9 |
+
+## Modos
+1. **Noche:** ocho campanadas y un jefe. De 5 a 8 minutos.
+2. **Desvelo:** no para. Cada campanada es peor, casi todas traen una seña y cada cinco viene un jefe.
+3. **Procesión:** el farol camina.
+
+## La demo y la compra
+- La demo es una noche entera con su jefe, no un pedazo: **nunca te corta a media partida** °.
+- Las ventas son finales, salvo lo que exija la ley de cada país.
+- El cobro va por la cuenta NiniDev20, igual que los demás juegos.
+
+## Jugar juntos
+- La partida corre en el servidor, un Durable Object por sala; el navegador adelanta tu propio cuerpo para que responda al instante.
+- Con amigos: quien hace la sala manda el enlace, escoge dónde y cómo, y decide cuándo empezar. Con desconocidos: la fila los junta de a cuatro y arranca a los 20 segundos.
+- Si falta gente, la completan compañeros del juego °. Si alguien se cae, el juego cuida su puesto hasta que vuelva.
+- El servidor revisa que el equipo de cada quien sea posible. Que te lo hayas ganado se revisa cuando haya cuentas.
+
+**Cuánto aguanta gratis** (cuenta con los precios de Cloudflare leídos el 28 dic 2026): el plan gratis da 100 000 solicitudes y 13 000 GB-s al día. Una sala de cuatro gasta unas 15 000 solicitudes por hora y 450 GB-s. Salen **unas 6 horas de salas llenas al día**, compartidas con los otros juegos. Es una cuenta, no una medición.

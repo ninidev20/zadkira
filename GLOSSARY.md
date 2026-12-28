@@ -1,0 +1,21 @@
+# Palabras de Zadkira
+- **Farol:** lo que se cuida. Arde con la llama violeta. Si se apaga, se pierde.
+- **Campanada:** una oleada. Son ocho por noche.
+- **Noche:** una partida completa, hasta que amanece.
+- **Clase:** el papel de cada quien (Herrera, Electricista, Curandera). En el código se llama `oficio`.
+- **Arma:** con qué pega cada clase; tres por clase. Son de golpe, de tiro o de lanza.
+- **Modificación:** lo que se le pone a un arma y cambia cómo se juega.
+- **Árbol:** las nueve mejoras de una clase, en tres ramas.
+- **Taller:** donde se compra, se sube y se modifica. **Hierro:** con qué se paga ahí.
+- **Equipo:** arma, nivel, modificaciones y árbol con que alguien sale a la noche.
+- **Nube:** lo que se queda un rato en el piso: humo, corro, fuego, miel o corriente.
+- **Barril:** viene con el mapa y explota.
+- **Obra:** lo que se construye: barricada, abrojos o torreta.
+- **Clavos:** lo que se gana y se gasta en obras.
+- **Mejora:** una de tres al acabar cada campanada; dura la noche.
+- **Muerto:** el enemigo. Clases: Tieso, Apurao, Soplón, Lapidao y los jefes Don Pala y El Capitán.
+- **Vela:** lo que te levanta una vez si juegas solo.
+- **Olla:** sancocho que deja un muerto y cura.
+- **Tic:** un sesentavo de segundo.
+- **Foto:** el estado de la partida que manda el servidor.
+- **Fila:** donde se juntan los desconocidos. **Sala:** hasta cuatro personas en la misma noche.

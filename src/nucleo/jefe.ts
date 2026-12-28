@@ -1,0 +1,93 @@
+// Los jefes. Don Pala, el que enterró a todos los demás, y El Capitán, que se hundió con su ancla.
+// Cada ataque se anuncia en el piso antes de caer.
+import { DT, MUERTOS } from './datos';
+import { chocarObras, cuerpo, girar, presa, sacarMuerto, type Muerto } from './muertos';
+import { centro } from './mundo';
+import { avisar, danarObra, dePie, lastimar, type Partida } from './partida';
+
+/** Tics de aviso y de recuperación de cada ataque. De Don Pala: 1 palazo, 2 zanja, 3 lápidas, 4 desentierra.
+ *  Del Capitán: 1 anclazo, 2 lanza el ancla y te jala, 3 marejada, 4 llama a los ahogados. */
+const PLAN = { 1: { avisa: 44, acaba: 78 }, 2: { avisa: 56, acaba: 96 }, 3: { avisa: 40, acaba: 100 }, 4: { avisa: 58, acaba: 96 } } as const;
+export const ZANJA = { largo: 13, ancho: 2.1, dano: 34 };
+export const ANCLA = { largo: 15, ancho: 1.9, dano: 28 };
+/** Olas que salen de él en abanico; furioso, son cinco. */
+export const MAREA = { largo: 16, ancho: 1.8, dano: 26, abre: 0.52 };
+export const PALAZO = { r: 4, arco: 1.25, dano: 32 };
+
+const olas = (z: Muerto) => (z.furia ? [-2, -1, 0, 1, 2] : [-1, 0, 1]).map((i) => z.giro + i * MAREA.abre);
+
+export function moverJefe(p: Partida, z: Muerto) {
+	const m = MUERTOS[z.clase];
+	if (z.sale === 1) avisar(p, 'ruge', z.id, 0, z.x, 2, z.z);
+	if (cuerpo(p, z)) return;
+	if (z.rendido > 0) { if (--z.rendido === 0) { z.aguante = 620; z.descansa = 24; } return; }
+	// Rendirse: de tanto golpe cae de rodillas y ahí duele más.
+	if (z.aguante <= 0) { z.rendido = 200; z.plan = 0; z.pt = 0; p.avisos = []; avisar(p, 'aturdido', z.id, 0, z.x, 3, z.z); return; }
+	if (!z.furia && z.vida < z.vidaMax * 0.5) { z.furia = true; z.plan = 4; z.pt = 0; z.descansa = 0; p.avisos = []; avisar(p, 'ruge', z.id, 1, z.x, 2, z.z); }
+	const [j, d] = presa(p, z.x, z.z);
+	if (!j) return;
+	const dx = j.x - z.x, dz = j.z - z.z, meta = Math.atan2(-dx, -dz), prisa = z.furia ? 1.28 : 1;
+	if (z.plan) { atacar(p, z, meta, prisa); return; }
+	z.descansa -= prisa;
+	if (z.descansa <= 0) {
+		const pocos = p.muertos.length < 6 + 2 * p.jugadores.length, a = p.azar.n();
+		z.vueltas++;
+		if (d < PALAZO.r * 0.85 && a < 0.72) z.plan = 1;
+		else if (z.vueltas % 4 === 0 && pocos) z.plan = 4;
+		else if (d < 11 && a < 0.6) z.plan = 2;
+		else if (d < 17) z.plan = 3;
+		if (z.plan) { z.pt = 0; atacar(p, z, meta, prisa); return; }
+	}
+	const c = d < 4 ? -1 : p.gente.baja(p.mundo, z.x, z.z, p.tapa);
+	let wx = dx / (d || 1), wz = dz / (d || 1);
+	if (c >= 0) { const [a, b] = centro(c), q = Math.hypot(a - z.x, b - z.z) || 1; wx = (a - z.x) / q; wz = (b - z.z) / q; }
+	const v = d < 2.4 ? 0 : m.paso * prisa;
+	z.vx += (wx * v - z.vx) * 0.1; z.vz += (wz * v - z.vz) * 0.1;
+	z.x += z.vx * DT; z.z += z.vz * DT;
+	p.mundo.empujar(z, 0.6, false);
+	const o = chocarObras(p, z, m.radio);
+	if (o) danarObra(p, o, p.t % 6 === 0 ? 40 : 0.01);
+	girar(z, d < 6 ? meta : Math.atan2(-z.vx, -z.vz), 0.07);
+}
+function atacar(p: Partida, z: Muerto, meta: number, prisa: number) {
+	const cap = z.clase === 'capitan', q = PLAN[z.plan as 1], avisa = Math.round(q.avisa / prisa), t = z.pt++;
+	z.vx = z.vz = 0;
+	if (t < avisa * 0.55) girar(z, meta, 0.09);
+	const fx = -Math.sin(z.giro), fz = -Math.cos(z.giro);
+	if (t === 0) {
+		avisar(p, 'suena', z.id, z.plan, z.x, 2, z.z);
+		if (z.plan === 3 && !cap) for (const j of p.jugadores.filter(dePie)) for (let i = 0; i < (z.furia ? 4 : 3); i++) {
+			const x = j.x + j.vx * 0.5 * i * 0.6 + p.azar.entre(-1.6, 1.6) * (i ? 1 : 0), w = j.z + j.vz * 0.5 * i * 0.6 + p.azar.entre(-1.6, 1.6) * (i ? 1 : 0), vuela = 60 + i * 12, s = vuela * DT;
+			p.vuelos.push({ id: p.sigue++, clase: 1, x: z.x, y: 3, z: z.z, vx: (x - z.x) / s, vy: (-3 + 0.5 * 16 * s * s) / s, vz: (w - z.z) / s, vive: 200, rebota: 0, de: 0, ya: [], dano: 26 });
+			p.avisos.push({ clase: 0, x, z: w, giro: 0, r: 1.9, ancho: 0, t: vuela, dura: vuela });
+		}
+	}
+	// El aviso se queda quieto cuando ya no puede corregir: desde ahí se le puede quitar el cuerpo.
+	if (t === Math.round(avisa * 0.55) && z.plan === 3 && cap) { const l = avisa - t; for (const g of olas(z)) p.avisos.push({ clase: 2, x: z.x, z: z.z, giro: g, r: MAREA.largo, ancho: MAREA.ancho, t: l, dura: l }); }
+	if (t === Math.round(avisa * 0.55) && z.plan < 3) { const l = avisa - t; if (z.plan === 1) p.avisos.push({ clase: 1, x: z.x, z: z.z, giro: z.giro, r: PALAZO.r, ancho: PALAZO.arco, t: l, dura: l }); else p.avisos.push({ clase: 2, x: z.x, z: z.z, giro: z.giro, r: cap ? ANCLA.largo : ZANJA.largo, ancho: cap ? ANCLA.ancho : ZANJA.ancho, t: l, dura: l }); }
+	if (t === 0 && z.plan === 4) p.avisos.push({ clase: 0, x: z.x, z: z.z, giro: 0, r: 3, ancho: 0, t: avisa, dura: avisa });
+	if (t === avisa) {
+		if (z.plan === 1) {
+			avisar(p, 'cae', z.id, 1, z.x + fx * 2.6, 0, z.z + fz * 2.6, 2.6);
+			for (const j of p.jugadores) { const dx = j.x - z.x, dz = j.z - z.z, d = Math.hypot(dx, dz) || 1; if (d < PALAZO.r + 0.2 && (d < 1.1 || (dx * fx + dz * fz) / d > Math.cos(PALAZO.arco))) lastimar(p, j, PALAZO.dano, z.x, z.z, 11); }
+			for (const o of [...p.obras]) { const dx = o.x - z.x, dz = o.z - z.z, d = Math.hypot(dx, dz) || 1; if (d < PALAZO.r && (dx * fx + dz * fz) / d > 0.2) danarObra(p, o, 90); }
+		} else if (z.plan === 2) {
+			// El ancla jala hacia él; la zanja empuja hacia afuera.
+			if (cap) { avisar(p, 'cae', z.id, 1, z.x + fx * ANCLA.largo * 0.92, 0, z.z + fz * ANCLA.largo * 0.92, 2); linea(p, z, z.giro, ANCLA.largo, ANCLA.ancho, ANCLA.dano, -15, 110); }
+			else { for (let k = 1.5; k < ZANJA.largo; k += 2) avisar(p, 'cae', z.id, 2, z.x + fx * k, 0, z.z + fz * k, 1.3); linea(p, z, z.giro, ZANJA.largo, ZANJA.ancho, ZANJA.dano, 9, 120); }
+		} else if (z.plan === 3 && cap) {
+			for (const g of olas(z)) { for (let k = 2; k < MAREA.largo; k += 2.6) avisar(p, 'cae', z.id, 2, z.x - Math.sin(g) * k, 0, z.z - Math.cos(g) * k, 1.4); linea(p, z, g, MAREA.largo, MAREA.ancho, MAREA.dano, 12, 70); }
+		} else if (z.plan === 4) {
+			avisar(p, 'cae', z.id, 1, z.x, 0, z.z, 3);
+			for (const j of p.jugadores) if (Math.hypot(j.x - z.x, j.z - z.z) < 3) lastimar(p, j, 22, z.x, z.z, 12);
+			for (let i = 0, n = 3 + p.jugadores.length + (z.furia ? 1 : 0); i < n; i++) { const a = (i / n) * 6.28 + p.azar.n(), x = Math.max(-19, Math.min(19, z.x + Math.cos(a) * 4)), w = Math.max(-19, Math.min(19, z.z + Math.sin(a) * 4)), s = { x, z: w }; p.mundo.empujar(s, 0.5, true); sacarMuerto(p, z.furia && i % 3 === 0 ? 'apurao' : 'tieso', 0, s.x, s.z); }
+		}
+	}
+	if (t >= Math.round(q.acaba / prisa)) { z.plan = 0; z.pt = 0; z.descansa = z.furia ? 34 : 62; }
+}
+/** Le pega a todo lo que esté en una franja que sale de él. Con empuje negativo, jala. */
+function linea(p: Partida, z: Muerto, g: number, largo: number, ancho: number, dano: number, empuja: number, rompe: number) {
+	const fx = -Math.sin(g), fz = -Math.cos(g), en = (x: number, w: number, extra: number) => { const dx = x - z.x, dz = w - z.z, a = dx * fx + dz * fz, l = Math.abs(dx * -fz + dz * fx); return a > -0.5 && a < largo && l < ancho / 2 + extra; }, s = Math.sign(empuja);
+	for (const j of p.jugadores) if (en(j.x, j.z, 0.25)) lastimar(p, j, dano, j.x - fx * s, j.z - fz * s, Math.abs(empuja));
+	for (const o of [...p.obras]) if (en(o.x, o.z, 0.5)) danarObra(p, o, rompe);
+}

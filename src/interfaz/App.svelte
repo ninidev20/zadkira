@@ -1,0 +1,44 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { Juego } from '../juego/juego.svelte';
+	import Ajustes from './Ajustes.svelte';
+	import Fin from './Fin.svelte';
+	import Mando from './Mando.svelte';
+	import Menu from './Menu.svelte';
+	import Sala from './Sala.svelte';
+	import Taller from './Taller.svelte';
+	const j = new Juego();
+	let lienzo: HTMLCanvasElement, campo = $state<HTMLElement>(), w = $state(innerWidth), h = $state(innerHeight), sale = $state(false);
+	onMount(() => { (window as unknown as { zadkira: Juego }).zadkira = j; return j.montar(lienzo); });
+	const jugando = $derived(j.pantalla === 'jugando');
+	$effect(() => { if (j.pantalla !== 'pausa') sale = false; });
+</script>
+
+<svelte:window onresize={() => { w = innerWidth; h = innerHeight; }} />
+<div class="todo">
+	<div class="campo" bind:this={campo}>
+		<canvas bind:this={lienzo} aria-label="La plaza, en 3D"></canvas>
+		{#if j.enLinea && j.red}<p class="red" role="status">{j.red}</p>{/if}
+		{#if jugando && campo}<Mando {j} {campo} {w} {h} />{/if}
+	</div>
+	{#if j.falla}<div class="hoja"><div role="alert"><h2>No abrió</h2><p>{j.falla}</p></div></div>
+	{:else if j.pantalla === 'menu' && j.listo}<Menu {j} />
+	{:else if j.pantalla === 'sala'}<Sala {j} />
+	{:else if j.pantalla === 'fin'}<Fin {j} />
+	{:else if j.pantalla === 'pausa'}
+		<div class="hoja" role="dialog" aria-modal="true" aria-label="Pausa"><div>
+			<h2>{j.enLinea ? 'La noche sigue' : 'En pausa'}</h2>
+			<button class="gordo" onclick={() => j.seguir()}>Seguir</button>
+			{#if j.hud.mias.length}<p class="mias">Llevas: {j.hud.mias.map((m) => (m.n > 1 ? `${m.nombre} ×${m.n}` : m.nombre)).join(', ')}</p>{/if}
+			<Ajustes {j} />
+			{#if sale}<p>{j.enLinea ? 'Tu puesto lo cuidará el juego. ¿Te vas?' : 'Se pierde esta noche. ¿Te vas?'}</p><div class="dos"><button class="flaco" onclick={() => j.salir()}>Sí, al menú</button><button class="flaco" onclick={() => (sale = false)}>No, me quedo</button></div>
+			{:else}<button class="flaco" onclick={() => (sale = true)}>Salir al menú</button>{/if}
+		</div></div>
+	{/if}
+	{#if j.taller}<Taller {j} />{/if}
+</div>
+
+<style>
+	.red { position: absolute; left: 50%; top: 45%; translate: -50% 0; background: var(--noche); padding: 8px 14px; font-weight: 600; z-index: 2; }
+	.mias { color: var(--humo); font-size: 15px; } .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+</style>

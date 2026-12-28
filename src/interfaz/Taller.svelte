@@ -1,0 +1,94 @@
+<script lang="ts">
+	// El taller: donde el hierro se vuelve armas, mejoras y modificaciones, y los puntos abren el árbol de tu clase.
+	import type { Juego } from '../juego/juego.svelte';
+	import { sonar } from '../juego/sonido';
+	import { ARMAS, armasDe, costoNivel, costoRama, MODS, modsDe, NIVEL_ARMA, NOMBRE_RAMA, puestos, RAMAS, ramasDe, type ClaveArma, type ClaveMod, type ClaveRama } from '../nucleo/armas';
+	import { LISTA_OFICIOS, OFICIOS, type Oficio } from '../nucleo/datos';
+	import { abrirRama, comprarArma, comprarMod, nivelClase, NIVEL_CLASE, ponerMod, puntos, reiniciarRamas, subirArma } from '../nucleo/progreso';
+	import Icono from './Icono.svelte';
+	import { PODERES } from './iconos';
+	let { j }: { j: Juego } = $props();
+	let hoja = $state<'armas' | 'clase'>('armas'), dice = $state(''), rama = $state<ClaveRama | null>(null), cierra: HTMLButtonElement;
+	const p = $derived(j.mio), o = $derived(j.ajustes.oficio);
+	/** La que se está viendo: empieza en la que lleva y cambia al tocar otra. */
+	let mira = $derived<ClaveArma>(p.lleva[o]);
+	const a = $derived(ARMAS[mira]), n = $derived(p.armas[mira] ?? 0), caben = $derived(puestos(n)), pone = $derived(p.puesto[mira] ?? []), libre = $derived(puntos(p, o)), xp = $derived(nivelClase(p.xp[o]));
+	const costo = $derived(n ? costoNivel(n) : a.precio);
+	function hace(no: string, si = '') { dice = no || si; sonar(no ? 'nope' : 'mejora', 0.6); if (!no) j.vestir(); }
+	function clase(k: Oficio) { if (j.sala) j.cambiarOficio(k); else { j.ajustes.oficio = k; j.guardar(); } mira = j.mio.lleva[k]; rama = null; dice = ''; }
+	function lleva(k: ClaveArma) { mira = k; dice = ''; if (p.armas[k]) { p.lleva[o] = k; j.vestir(); } sonar('boton', 0.5); }
+	function mejora() { if (!n) hace(comprarArma(p, mira), `${a.nombre}: ya es tuya`); else hace(subirArma(p, mira), `${a.nombre} subió a nivel ${n + 1}`); }
+	function mod(k: ClaveMod) { const es = p.mods.includes(k); hace(es ? ponerMod(p, mira, k) : comprarMod(p, k), es ? '' : `${MODS[k].nombre}: ya es tuya. Tócala para ponerla`); if (!es && p.mods.includes(k) && pone.length < caben) hace(ponerMod(p, mira, k), `${MODS[k].nombre}: puesta`); }
+	const abierta = (k: ClaveRama) => p.ramas[o].includes(k), sigue = (k: ClaveRama) => !abierta(k) && ramasDe(o).every((x) => RAMAS[x].rama !== RAMAS[k].rama || RAMAS[x].paso >= RAMAS[k].paso || abierta(x));
+	function cerrar() { j.taller = false; j.vestir(); }
+	function prueba() { j.ajustes.prueba = !j.ajustes.prueba; mira = j.mio.lleva[o]; dice = j.ajustes.prueba ? 'Todo abierto. Lo tuyo de verdad no se toca.' : 'De vuelta a lo tuyo.'; j.vestir(); }
+	$effect(() => { cierra.focus(); });
+</script>
+
+<svelte:window onkeydown={(e) => { if (e.key === 'Escape') cerrar(); }} />
+<div class="taller" role="dialog" aria-modal="true" aria-label="Taller">
+	<header>
+		<h2>Taller</h2>
+		<p class="hierro" aria-label="{p.hierro} de hierro"><Icono n="hierro" t={24} /><b>{p.hierro}</b></p>
+		<button class="flaco" bind:this={cierra} onclick={cerrar}>Listo</button>
+	</header>
+	<div class="clases" role="group" aria-label="Clase">{#each LISTA_OFICIOS as k (k)}<button class={{ va: o === k }} aria-pressed={o === k} onclick={() => clase(k)}>{OFICIOS[k].nombre}</button>{/each}</div>
+	<div class="hojas" role="tablist"><button role="tab" aria-selected={hoja === 'armas'} onclick={() => { hoja = 'armas'; dice = ''; }}>Armas</button><button role="tab" aria-selected={hoja === 'clase'} onclick={() => { hoja = 'clase'; dice = ''; }}>Clase{#if libre > 0}<i>{libre > 99 ? '' : libre}</i>{/if}</button></div>
+
+	<div class="cuerpo">
+		{#if hoja === 'armas'}
+			<div class="armas" role="group" aria-label="Armas de tu clase">
+				{#each armasDe(o) as k (k)}<button class={{ va: mira === k, no: !p.armas[k] }} aria-pressed={mira === k} onclick={() => lleva(k)}><Icono n={k} t={34} /><b>{ARMAS[k].nombre}</b><small>{p.armas[k] ? (p.lleva[o] === k ? 'La llevas' : `Nivel ${p.armas[k]}`) : `${ARMAS[k].precio} hierro`}</small></button>{/each}
+			</div>
+			<section>
+				<p>{a.que}</p>
+				<div class="nivel"><span class="pips" role="img" aria-label="Nivel {n} de {NIVEL_ARMA}">{#each Array(NIVEL_ARMA) as _, i (i)}<i class={{ si: i < n }}></i>{/each}</span>
+					{#if n < NIVEL_ARMA}<button class={['gordo', { no: p.hierro < costo }]} onclick={mejora}>{n ? 'Mejorar' : 'Comprar'}<span><Icono n="hierro" t={18} />{costo}</span></button>{:else}<b>Al máximo</b>{/if}</div>
+				{#if n && n < NIVEL_ARMA}<small class="que">Nivel {n + 1}: pega más{n === 1 || n === 3 ? ', y le cabe otra modificación' : ''}.</small>{/if}
+			</section>
+			{#if n}
+				<h3>Modificaciones <small>{caben ? `${pone.length} de ${caben} puestas` : 'Desde el nivel 2'}</small></h3>
+				<div class="mods">{#each modsDe(a.tipo) as k (k)}
+					<button class={{ va: pone.includes(k), no: !caben }} aria-pressed={pone.includes(k)} onclick={() => mod(k)}><b>{MODS[k].nombre}</b><span>{MODS[k].que}</span><small>{pone.includes(k) ? 'Puesta' : p.mods.includes(k) ? 'Ponerla' : `${MODS[k].precio} hierro`}</small></button>{/each}</div>
+			{/if}
+		{:else}
+			<section class="sube">
+				<p><b>Nivel {xp.nivel}</b>{xp.nivel < NIVEL_CLASE ? ` de ${NIVEL_CLASE}` : ', el más alto'}. {libre > 0 ? `Tienes ${libre} ${libre === 1 ? 'punto' : 'puntos'}.` : 'Cada nivel te da un punto.'}</p>
+				{#if xp.falta}<i class="xp"><em style:width="{(xp.va / xp.falta) * 100}%"></em></i>{/if}
+			</section>
+			<section class="detalle">
+				{#if rama}<p><b>{RAMAS[rama].nombre}.</b> {RAMAS[rama].que}</p>{#if !abierta(rama)}<button class={['gordo', { no: !sigue(rama) || libre < costoRama(rama) }]} onclick={() => hace(abrirRama(p, rama!), `${RAMAS[rama!].nombre}: abierta`)}>Abrir</button>{/if}
+				{:else}<p>Toca una para ver qué hace.</p>{/if}
+			</section>
+			<div class="arbol">{#each NOMBRE_RAMA[o] as nombre, i (nombre)}
+				<div><h3><Icono n={i === 0 ? PODERES[o][o === 'curandera' ? 1 : 0] : i === 1 ? (o === 'herrera' ? 'corazon' : o === 'curandera' ? 'humo' : p.lleva[o]) : o === 'herrera' ? 'barricada' : o === 'curandera' ? 'llama' : 'torreta'} t={18} />{nombre}</h3>
+					{#each ramasDe(o).filter((k) => RAMAS[k].rama === i) as k (k)}<button class={{ va: abierta(k), sigue: sigue(k), elegida: rama === k }} aria-pressed={abierta(k)} onclick={() => { if (rama === k && !abierta(k)) hace(abrirRama(p, k), `${RAMAS[k].nombre}: abierta`); else { rama = k; dice = ''; } }}>{RAMAS[k].nombre}{#if !abierta(k)}<small>{costoRama(k)} {costoRama(k) === 1 ? 'punto' : 'puntos'}</small>{/if}</button>{/each}</div>{/each}
+			</div>
+			{#if p.ramas[o].length}<button class="flaco" onclick={() => { reiniciarRamas(p, o); hace('', 'Puntos devueltos'); }}>Devolver los puntos</button>{/if}
+		{/if}
+		<label class="prueba"><input type="checkbox" checked={j.ajustes.prueba} onchange={prueba} />Abrir todo para probar</label>
+	</div>
+	<p class="dice" role="status">{dice}</p>
+</div>
+
+<style>
+	.taller { position: absolute; inset: 0; z-index: 5; background: var(--noche); display: flex; flex-direction: column; gap: 8px; padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+	.taller > * { width: min(720px, 100%); margin: 0 auto; flex: none; }
+	header { display: flex; align-items: center; gap: 12px; } h2 { flex: 1; } .hierro { display: flex; align-items: center; gap: 6px; color: var(--flor); } .hierro b { font-size: 22px; font-variant-numeric: tabular-nums; }
+	.clases, .hojas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; } .clases button { min-height: 44px; font-weight: 700; background: #ffffff10; color: var(--humo); padding: 4px 2px; } .clases .va { background: var(--violeta); color: #1d0b38; }
+	.hojas { grid-template-columns: 1fr 1fr; gap: 0; border-bottom: 2px solid #ffffff20; } .hojas button { min-height: 44px; font-weight: 700; font-size: 18px; color: var(--humo); margin-bottom: -2px; border-bottom: 3px solid transparent; } .hojas [aria-selected='true'] { color: var(--hueso); border-color: var(--flor); } .hojas i { font-style: normal; font-size: 14px; background: var(--flor); color: #2a1006; padding: 1px 6px; margin-left: 6px; }
+	.taller > .cuerpo { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+	.armas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .armas button { display: grid; justify-items: center; gap: 2px; padding: 9px 2px; background: #ffffff10; min-width: 0; } .armas .no { color: var(--humo); } .armas .va { box-shadow: inset 0 0 0 3px var(--flor); background: #ffffff1c; } small { font-size: 14px; color: var(--flor); font-weight: 600; }
+	.cuerpo > * { flex: none; } .detalle { grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 82px; }
+	section { background: #ffffff0d; padding: 11px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; } .que { color: var(--humo); }
+	.nivel { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .pips { display: flex; gap: 4px; } .pips i { width: 18px; height: 12px; background: #ffffff22; } .pips .si { background: var(--flor); }
+	.gordo { min-height: 46px; padding: 6px 14px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; } .gordo span { display: flex; align-items: center; gap: 3px; } .gordo.no { background: #6b5a86; color: #dcd0ee; box-shadow: 0 5px 0 #3b2d58; }
+	h3 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 6px; } h3 small { color: var(--humo); }
+	.mods { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 6px; } .mods button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 9px 12px; background: #ffffff10; text-align: left; line-height: 1.2; align-content: start; } .mods span { grid-row: 2; grid-column: 1 / 3; font-size: 15px; color: #dccfee; } .mods small { white-space: nowrap; } .mods .va { background: #4b2f86; box-shadow: inset 0 0 0 2px var(--violeta); } .mods .no { opacity: .72; }
+	.xp { display: block; height: 10px; background: #0007; } .xp em { display: block; height: 100%; background: var(--violeta); }
+	.arbol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .arbol > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; } .arbol h3 { font-size: 16px; min-height: 24px; justify-content: center; } .arbol button { position: relative; min-height: 62px; padding: 4px; background: #ffffff0d; color: var(--humo); font-weight: 600; line-height: 1.1; font-size: 15px; } .arbol button small { display: block; font-size: 13px; color: inherit; } .arbol button + button::before { content: ''; position: absolute; left: calc(50% - 2px); top: -12px; width: 4px; height: 12px; background: #ffffff22; }
+	.arbol .sigue { background: #ffffff1c; color: var(--hueso); } .arbol .sigue small { color: var(--flor); } .arbol .va { background: var(--violeta); color: #1d0b38; } .arbol .va + .va::before { background: var(--violeta); } .arbol .elegida { box-shadow: inset 0 0 0 3px var(--flor); }
+	.prueba { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--humo); font-size: 15px; } .prueba input { width: 20px; height: 20px; accent-color: var(--violeta); }
+	.dice { min-height: 22px; text-align: center; font-weight: 600; color: var(--flor); }
+	@media (max-height: 470px) { .taller { gap: 4px; } h2 { font-size: 28px; } header .flaco { min-height: 40px; padding: 6px 14px; } .dice { min-height: 18px; font-size: 14px; } }
+</style>

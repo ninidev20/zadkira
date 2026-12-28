@@ -1,0 +1,95 @@
+// Los números del juego. Tiempos en tics (60 por segundo), distancias en metros.
+export const TICS = 60, DT = 1 / TICS;
+
+// ── Gente ─────────────────────────────────────────────────────────────────────────────────────────
+export type Oficio = 'herrera' | 'electricista' | 'curandera';
+export interface DatosOficio { nombre: string; rol: string; que: string; vida: number; paso: number; segundo: string; habilidad: string; enfria2: number; enfria3: number }
+/** `rol`: para qué sirve en un equipo, dicho en dos palabras. */
+export const OFICIOS: Record<Oficio, DatosOficio> = {
+	herrera: { nombre: 'Herrera', rol: 'Aguanta y arregla', que: 'Pelea pegada a ellos. Resiste más, repara las obras y paga la mitad por las barricadas.', vida: 150, paso: 5.7, segundo: 'Herradura', habilidad: 'Yunque', enfria2: 200, enfria3: 480 },
+	electricista: { nombre: 'Electricista', rol: 'Tumba de lejos', que: 'Los para a distancia. Sus torretas cuestan menos y su corriente salta de uno a otro.', vida: 100, paso: 5.4, segundo: 'Corrientazo', habilidad: 'Cortocircuito', enfria2: 240, enfria3: 600 },
+	curandera: { nombre: 'Curandera', rol: 'Cura y levanta', que: 'Mantiene a todos de pie. Cura mientras pelea, duerme a los muertos y levanta a quien caiga.', vida: 115, paso: 5.5, segundo: 'Humo', habilidad: 'Corro', enfria2: 330, enfria3: 840 }
+};
+export const LISTA_OFICIOS = Object.keys(OFICIOS) as Oficio[];
+export const CUERPO = { radio: 0.38, hombro: 1.25, alto: 1.75 };
+export const ESQUIVE = { dura: 15, v: 14.5, limpio: 13, vuelve: 135, cargas: 2 };
+export const TUMBADO = { aguanta: 25 * TICS, levanta: 2 * TICS, cerca: 1.9, vela: 150, vida: 0.5 };
+
+/** Cuánto espera el siguiente golpe de la cadena antes de volver a empezar. */
+export const CADENA = 26;
+export const HERRADURA = { v: 21, dano: 32, rebotes: 2, salto: 7, aturde: 24, vive: 80 };
+export const YUNQUE = { vuela: 26, largo: 4.6, radio: 3.6, dano: 92, empuja: 11, aturde: 70, congela: 8 };
+export const CLAVADORA = { recarga: 78 };
+export const CORRIENTAZO = { dura: 22, pega: 6, alcance: 3.3, arco: 1.05, dano: 26, empuja: 12, aturde: 46, congela: 5 };
+export const CORTO = { alcance: 15, salto: 5.5, saltos: 7, dano: 58, aturde: 90, carga: 6 * TICS };
+
+/** El Humo de la Curandera duerme; su Corro cura y levanta a quien esté adentro. */
+export const HUMO = { alcance: 12, radio: 2.8, dura: 170 };
+export const CORRO = { radio: 5, dura: 330 };
+
+// ── Obras ─────────────────────────────────────────────────────────────────────────────────────────
+export type ClaseObra = 'barricada' | 'abrojos' | 'torreta' | 'barril';
+/** Las que se pueden poner. */
+export const LISTA_OBRAS: ClaseObra[] = ['barricada', 'abrojos', 'torreta'];
+/** Todas, con lo que ya trae el mapa. */
+export const TODAS_OBRAS: ClaseObra[] = [...LISTA_OBRAS, 'barril'];
+export const OBRAS: Record<ClaseObra, { nombre: string; que: string; precio: number; vida: number; w: number; d: number; tope: number }> = {
+	barricada: { nombre: 'Barricada', que: 'Los frena. Tú la saltas y los clavos pasan.', precio: 20, vida: 170, w: 2, d: 0.7, tope: 24 },
+	abrojos: { nombre: 'Abrojos', que: 'Hierros en el piso: cortan y hacen caminar lento.', precio: 30, vida: 60, w: 2, d: 2, tope: 12 },
+	torreta: { nombre: 'Torreta', que: 'Dispara sola a lo que se acerque.', precio: 100, vida: 130, w: 1, d: 1, tope: 2 },
+	barril: { nombre: 'Barril', que: 'Pégale y explota, con todos los que tenga cerca.', precio: 0, vida: 10, w: 0.8, d: 0.8, tope: 0 }
+};
+export const BARRIL = { radio: 3.6, dano: 120, quema: 200, duele: 14 };
+export const TORRETA = { alcance: 11.5, cada: 24, dano: 9, gira: 0.12 };
+export const ABROJOS = { cada: 26, dano: 7, lento: 0.45 };
+
+// ── Muertos ───────────────────────────────────────────────────────────────────────────────────────
+export type ClaseMuerto = 'tieso' | 'apurao' | 'soplon' | 'lapidao' | 'pala' | 'capitan';
+export const LISTA_MUERTOS: ClaseMuerto[] = ['tieso', 'apurao', 'soplon', 'lapidao', 'pala', 'capitan'];
+export const esJefe = (c: ClaseMuerto) => c === 'pala' || c === 'capitan';
+export interface DatosMuerto { nombre: string; vida: number; paso: number; radio: number; alto: number; dano: number; alcance: number; avisa: number; descansa: number; /** Qué tanto resiste empujones. */ peso: number; paga: number; /** Lo que le hace al farol o a una obra por golpe. */ rompe: number }
+export const MUERTOS: Record<ClaseMuerto, DatosMuerto> = {
+	tieso: { nombre: 'Tieso', vida: 56, paso: 2.75, radio: 0.38, alto: 1.72, dano: 14, alcance: 1.45, avisa: 20, descansa: 38, peso: 1, paga: 2, rompe: 12 },
+	apurao: { nombre: 'Apurao', vida: 34, paso: 5.5, radio: 0.34, alto: 1.35, dano: 11, alcance: 1.45, avisa: 13, descansa: 30, peso: 0.8, paga: 2, rompe: 7 },
+	soplon: { nombre: 'Soplón', vida: 58, paso: 2.7, radio: 0.42, alto: 1.8, dano: 7, alcance: 1.4, avisa: 30, descansa: 50, peso: 1.1, paga: 4, rompe: 5 },
+	lapidao: { nombre: 'Lapidao', vida: 105, paso: 2, radio: 0.5, alto: 1.95, dano: 26, alcance: 1.65, avisa: 32, descansa: 60, peso: 2.6, paga: 5, rompe: 26 },
+	pala: { nombre: 'Don Pala', vida: 3400, paso: 2.5, radio: 0.95, alto: 3.3, dano: 30, alcance: 3.5, avisa: 42, descansa: 60, peso: 14, paga: 150, rompe: 90 },
+	capitan: { nombre: 'El Capitán', vida: 3700, paso: 2.35, radio: 0.95, alto: 3.3, dano: 30, alcance: 3.5, avisa: 42, descansa: 60, peso: 14, paga: 150, rompe: 90 }
+};
+/** La lápida del Lapidao: para los clavos por delante hasta que se rompe. */
+export const LAPIDA = { vida: 85, clavo: 0.5, mazo: 1.6 };
+/** El Soplón no pega: sopla el farol desde lejos. */
+export const SOPLO = { lejos: 4.2, dano: 2, cada: 24 };
+export const VIVOS = 34;
+
+export const FAROL = { vida: 700, sana: 0.35 };
+export const CLAVOS = { empieza: 90, oleada: 30 };
+export const OLLA = { sale: 0.05, cura: 34, dura: 25 * TICS, cerca: 1.1 };
+/** Preparación: la primera es corta, para entrar rápido en calor. */
+export const PREPARA = { primera: 22 * TICS, otras: 30 * TICS, antes: 3 * TICS };
+
+export interface Oleada { muertos: Partial<Record<ClaseMuerto, number>>; puertas: number[]; ritmo: number }
+/** Ocho campanadas. Puertas: 0 cementerio, 1 callejón, 2 río, 3 cañaveral. */
+export const OLEADAS: Oleada[] = [
+	{ muertos: { tieso: 16 }, puertas: [0], ritmo: 50 },
+	{ muertos: { tieso: 24, apurao: 6 }, puertas: [0], ritmo: 38 },
+	{ muertos: { tieso: 26, apurao: 16 }, puertas: [0, 1], ritmo: 32 },
+	{ muertos: { tieso: 32, apurao: 12, soplon: 5 }, puertas: [1, 3], ritmo: 29 },
+	{ muertos: { tieso: 34, apurao: 14, lapidao: 9 }, puertas: [0, 2], ritmo: 27 },
+	{ muertos: { tieso: 38, apurao: 30, soplon: 6, lapidao: 5 }, puertas: [0, 1, 3], ritmo: 22 },
+	{ muertos: { tieso: 46, apurao: 28, soplon: 7, lapidao: 12 }, puertas: [0, 1, 2, 3], ritmo: 20 },
+	{ muertos: { pala: 1, tieso: 36, apurao: 18, lapidao: 4 }, puertas: [0, 1, 2, 3], ritmo: 80 }
+];
+/** El Puerto: 0 bodega, 1 muelle, 2 mar, 3 patio. Vienen más rápidos y casi siempre por dos lados. */
+export const OLEADAS_PUERTO: Oleada[] = [
+	{ muertos: { tieso: 18, apurao: 2 }, puertas: [1], ritmo: 48 },
+	{ muertos: { tieso: 20, apurao: 12 }, puertas: [1, 3], ritmo: 37 },
+	{ muertos: { tieso: 26, apurao: 14, soplon: 3 }, puertas: [2], ritmo: 33 },
+	{ muertos: { tieso: 30, apurao: 14, lapidao: 6 }, puertas: [0, 1], ritmo: 29 },
+	{ muertos: { tieso: 26, apurao: 28, soplon: 6 }, puertas: [2, 3], ritmo: 25 },
+	{ muertos: { tieso: 38, apurao: 24, soplon: 4, lapidao: 9 }, puertas: [0, 1, 2], ritmo: 22 },
+	{ muertos: { tieso: 44, apurao: 34, soplon: 7, lapidao: 10 }, puertas: [0, 1, 2, 3], ritmo: 20 },
+	{ muertos: { capitan: 1, tieso: 34, apurao: 24, soplon: 2 }, puertas: [0, 1, 2, 3], ritmo: 78 }
+];
+export const vidaDe = (c: ClaseMuerto, oleada: number, gente: number) => Math.round(MUERTOS[c].vida * (esJefe(c) ? 0.35 + 0.65 * gente : (1 + 0.12 * (oleada - 1)) * (0.9 + 0.1 * gente)));
+export const cuantos = (n: number, gente: number) => Math.round(n * (0.35 + 0.65 * gente));

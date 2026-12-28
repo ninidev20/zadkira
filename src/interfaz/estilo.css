@@ -1,0 +1,16 @@
+:root { --noche: #120b22; --noche2: #1f1438; --hueso: #f6ecd8; --humo: #b9a9d6; --violeta: #b98aff; --flor: #ff9d3c; --flor2: #c4561b; --verde: #7be0a6; --rojo: #ff5b5b; --cian: #6fe3ff;
+	--titulo: 'Grenze Gotisch', 'Old English Text MT', 'UnifrakturCook', Georgia, serif; --letra: 'Barlow Semi Condensed', 'Roboto Condensed', 'Arial Narrow', 'Segoe UI', system-ui, sans-serif; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--noche); color: var(--hueso); font: 500 16px/1.35 var(--letra); }
+#app, .todo { position: fixed; inset: 0; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--violeta); outline-offset: 2px; }
+.campo { position: absolute; inset: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.gordo { background: var(--flor); color: #2a1006; font-weight: 700; font-size: 20px; padding: 12px 22px; min-height: 52px; box-shadow: 0 5px 0 var(--flor2); }
+.gordo:hover { background: #ffb15f; } .gordo:active { translate: 0 4px; box-shadow: 0 1px 0 var(--flor2); }
+.flaco { background: #ffffff14; font-weight: 600; padding: 10px 16px; min-height: 46px; } .flaco:hover { background: #ffffff26; }
+.hoja { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; overflow: auto; padding: 16px; background: #0d0719d0; }
+.hoja > div { width: min(460px, 100%); background: var(--noche2); padding: 22px; display: grid; grid-template-columns: minmax(0, 1fr);  gap: 14px; }
+h2 { font: 700 40px/1 var(--titulo); text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; } }

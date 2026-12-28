@@ -1,0 +1,64 @@
+// Juega el juego compilado (dist/) de punta a punta, sin navegador. Se corre con `bun run humo`.
+import assert from 'node:assert/strict';
+import { abrir } from '../herramientas/mesa';
+const parte = process.argv[2] ?? '';
+const m = await abrir(parte === '2' ? 240 : 480, parte === '2' ? 135 : 270), paso = (n: string) => console.log('✓', n), j = m.j;
+await m.pasar(0.4);
+assert.equal(j.falla, ''); assert.equal(j.pantalla, 'menu'); assert.match(m.texto(), /Zadkira/);
+paso(`abre en el menú (${Math.round(m.arranque)} ms con gráficos por software)`);
+let yo = j.yo;
+const sano = () => { yo.vida = yo.vidaMax; j.p.farol.vida = j.p.farol.max; };
+if (parte === '1' || !parte) {
+m.boton('A la plaza'); await m.pasar(0.4);
+assert.equal(j.pantalla, 'jugando');
+yo = j.yo; const x = yo.x, z = yo.z;
+m.tecla('KeyW'); await m.pasar(0.8); m.tecla('KeyW', false);
+assert.ok(Math.hypot(yo.x - x, yo.z - z) > 2, 'W camina');
+paso('A la plaza entra a la partida y W camina');
+m.tecla('Digit1'); await m.pasar(0.2); m.tecla('Digit1', false); assert.equal(j.obrando(), 1);
+m.raton(0, 60); for (let i = 0; i < 12 && !j.p.obras.length; i++) { m.raton(180, 0); m.clic(0); await m.pasar(0.3); m.clic(0, false); }
+assert.ok(j.p.obras.length > 0, 'pone la barricada'); m.clic(2); await m.pasar(0.1); m.clic(2, false); assert.equal(j.obrando(), 0);
+paso('pone una barricada con 1 y clic, y la suelta con clic derecho');
+m.tecla('Enter'); await m.pasar(0.2); m.tecla('Enter', false); await m.pasar(5);
+assert.equal(j.p.fase, 'pelea'); assert.ok(j.p.muertos.length > 0, 'salen');
+const cerca = () => { let q: any, b = 99; for (const o of j.p.muertos) { const d = Math.hypot(o.x - yo.x, o.z - yo.z); if (o.sale <= 0 && d < b) { b = d; q = o; } } return q; };
+m.clic(0); await m.pasar(14, () => { sano(); const q = cerca(); if (q) { const d = Math.hypot(q.x - yo.x, q.z - yo.z); j.controles.giro = Math.atan2(-(q.x - yo.x), -(q.z - yo.z)); if (d > 2) { yo.x += ((q.x - yo.x) / d) * 0.12; yo.z += ((q.z - yo.z) / d) * 0.12; } } }); m.clic(0, false);
+assert.ok(yo.bajas > 3, `el mazo tumba (${yo.bajas})`);
+paso(`suena la campana, salen y el mazo tumba a ${yo.bajas}`);
+j.pausar(); await m.pasar(0.1); assert.equal(j.pantalla, 'pausa'); assert.match(m.texto(), /En pausa/); m.boton('Seguir'); await m.pasar(0.1); assert.equal(j.pantalla, 'jugando');
+paso('pausa y sigue');
+for (let i = 0; i < 40 && j.p.fase === 'pelea'; i++) await m.pasar(2, () => { sano(); for (const q of j.p.muertos) if (q.sale <= 0) q.vida = 0.1; const q = cerca(); if (q) { yo.x = q.x; yo.z = q.z + 1.2; j.controles.giro = 0; m.clic(0); } });
+m.clic(0, false); assert.equal(j.p.fase, 'prepara'); assert.equal(j.p.oleada, 2); await m.pasar(1.4);
+assert.equal(j.hud.ofrece.length, 3); m.tecla('Digit2'); await m.pasar(0.2); m.tecla('Digit2', false); await m.pasar(0.2);
+assert.equal(Object.keys(yo.mejoras).length, 1); assert.equal(j.hud.ofrece.length, 0);
+paso('acaba la primera campanada y se escoge una mejora con el 2');
+j.p.reloj = 2; await m.pasar(3); assert.equal(j.p.fase, 'pelea'); j.p.farol.vida = 0; await m.pasar(3.5);
+assert.equal(j.pantalla, 'fin'); assert.match(m.texto(), /Se apagó el farol/);
+m.boton('Otra noche'); await m.pasar(0.3); assert.equal(j.pantalla, 'jugando'); yo = j.yo;
+paso('se apaga el farol, sale el final y deja echar otra');
+}
+// La electricista, el jefe y el amanecer.
+if (parte === '2' || !parte) {
+j.salir(); j.ajustes.oficio = 'electricista'; j.ajustes.companeros = 3; j.jugar(3); await m.pasar(0.3); yo = j.yo; assert.equal(j.p.jugadores.length, 4);
+const balas = yo.balas; m.clic(0); await m.pasar(0.6, sano); m.clic(0, false); assert.ok(yo.balas < balas, 'el clic clava');
+j.p.oleada = 8; j.p.reloj = 2; let jefe = false; await m.pasar(12, () => { sano(); jefe ||= j.p.muertos.some((q: any) => q.clase === 'pala'); });
+assert.ok(jefe, 'sale Don Pala'); assert.match(m.texto(), /Don Pala/);
+await m.pasar(100, () => { sano(); for (const q of j.p.jugadores) q.vida = q.vidaMax; for (const q of j.p.muertos) if (q.sale <= 0) q.vida = Math.min(q.vida, q.clase === 'pala' ? 40 : 5); }, 20);
+assert.equal(j.p.fase, 'gana'); await m.pasar(1); assert.equal(j.pantalla, 'fin'); assert.match(m.texto(), /Amaneció/);
+paso('con tres compañeros sale Don Pala, cae y amanece');
+}
+// El taller, la Curandera, el Puerto y El Capitán.
+if (parte === '3' || !parte) {
+if (parte !== '3') j.salir(); j.progreso.hierro = 300; const boton = (t: RegExp) => { const b = [...m.win.document.querySelectorAll('.taller button')].find((q: any) => t.test(q.textContent)) as any; assert.ok(b, 'botón ' + t); b.click(); };
+([...m.win.document.querySelectorAll('nav ~ button, .salir button')].find((q: any) => q.textContent.startsWith('Taller')) as any).click(); await m.pasar(0.1); assert.match(m.texto(), /Machete/); boton(/^Machete/); await m.pasar(0.05); boton(/^Comprar/); await m.pasar(0.05); assert.equal(j.progreso.lleva.herrera, 'machete'); boton(/^Mejorar/); await m.pasar(0.05); boton(/^Eco/); await m.pasar(0.05);
+assert.equal(j.progreso.hierro, 300 - 90 - 40 - 80); assert.deepEqual(j.equipo(), { arma: 'machete', nivel: 2, mods: ['eco'], ramas: [] }); assert.equal(j.p.jugadores[0].equipo.arma, 'machete'); paso('en el taller compra el machete, lo sube y le pone Eco');
+j.progreso.xp.curandera = 400; boton(/^Curandera/); await m.pasar(0.05); boton(/^Clase/); await m.pasar(0.05); assert.match(m.texto(), /Buenas manos/); boton(/^Buenas manos/); await m.pasar(0.05); boton(/^Abrir/); await m.pasar(0.05); assert.deepEqual(j.progreso.ramas.curandera, ['c1']); boton(/^Listo/); await m.pasar(0.1); assert.equal(j.taller, false);
+const guardado = JSON.parse(m.win.localStorage.getItem('juego-zombis:progreso') ?? 'null'); assert.ok(guardado?.mods.includes('eco'), 'queda guardado'); paso('abre una mejora del árbol y queda guardado');
+m.boton('El Puerto'); await m.pasar(0.3); assert.equal(j.mundo.datos.id, 'puerto'); m.boton('Al puerto'); await m.pasar(0.4); yo = j.yo; assert.equal(yo.oficio, 'curandera'); assert.equal(j.p.obras.length, 8); const h = j.progreso.hierro;
+m.clic(0); await m.pasar(1.2, sano); m.clic(0, false); m.clic(2); await m.pasar(0.1); m.clic(2, false); await m.pasar(0.4); assert.ok(j.p.nubes.length > 0, 'suelta humo'); m.tecla('KeyQ'); await m.pasar(0.2); m.tecla('KeyQ', false); assert.ok(j.p.nubes.some((n: any) => n.clase === 5), 'hace el corro'); paso('en el Puerto la Curandera tira frascos, humo y corro');
+j.p.oleada = 8; j.p.reloj = 2; let cap = false; await m.pasar(9, () => { sano(); cap ||= j.p.muertos.some((q: any) => q.clase === 'capitan'); }); assert.ok(cap, 'sale El Capitán'); assert.match(m.texto(), /El Capitán/);
+await m.pasar(60, () => { sano(); for (const q of j.p.muertos) if (q.sale <= 0) { q.vida = Math.min(q.vida, q.clase === 'capitan' ? 40 : 1); if (q.clase === 'capitan') { q.quema = 90; q.mal = yo.id; } } }, 20); assert.equal(j.p.fase, 'gana'); await m.pasar(1); assert.equal(j.pantalla, 'fin'); assert.match(m.texto(), /de hierro/); assert.ok(j.progreso.hierro > h + 100, 'paga la noche'); paso(`cae El Capitán, amanece y la noche paga ${j.progreso.hierro - h} de hierro`);
+}
+assert.deepEqual(m.errores, []); assert.equal(m.gl.getError(), 0);
+paso('sin errores de WebGL ni promesas rotas');
+process.exit(0);

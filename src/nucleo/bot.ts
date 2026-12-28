@@ -1,0 +1,106 @@
+// El compañero automático. Mira lo mismo que cualquiera y pide lo mismo que cualquiera: sirve para
+// jugar acompañado sin internet y para medir si las oleadas están parejas.
+import { Azar } from './azar';
+import { esJefe, LISTA_OBRAS, MUERTOS, PREPARA, type Oficio } from './datos';
+import type { Muerto } from './muertos';
+import { armaDe, cuadrar, dePie, noPone, precio, puertasDe, QUIETO, type Entrada, type Jugador, type Partida } from './partida';
+
+/** Qué tan buena mano tiene: 1 es alguien que ya jugó varias veces. */
+export interface Mano { punteria: number; reflejo: number }
+export const MANOS = { nueva: { punteria: 0.35, reflejo: 0.35 }, normal: { punteria: 0.7, reflejo: 0.65 }, buena: { punteria: 1, reflejo: 0.95 } };
+
+export class Bot {
+	private z: Azar;
+	private giro = 0; private alza = 0;
+	private meta: Muerto | null = null;
+	private lado = 1; private piensa = 0;
+	private error = 0;
+	private puso = 0;
+	constructor(readonly id: number, private mano: Mano = MANOS.normal, semilla = 7) { this.z = new Azar(semilla ^ (id * 7919)); }
+
+	decidir(p: Partida): Entrada {
+		const j = p.jugadores.find((q) => q.id === this.id), e: Entrada = { ...QUIETO };
+		if (!j || !dePie(j)) return e;
+		e.giro = this.giro; e.alza = this.alza;
+		if (j.ofrece.length) e.elige = this.z.entero(j.ofrece.length);
+		if (p.fase === 'prepara') { this.preparar(p, j, e); return e; }
+		this.pelear(p, j, e);
+		return e;
+	}
+	private ir(j: Jugador, e: Entrada, x: number, z: number, cerca = 0.6) { const dx = x - j.x, dz = z - j.z, l = Math.hypot(dx, dz); if (l < cerca) return true; e.x += dx / l; e.z += dz / l; return false; }
+
+	private preparar(p: Partida, j: Jugador, e: Entrada) {
+		// Torreta junto al farol y barricadas en la puerta que viene.
+		const puertas = puertasDe(p), g = p.mundo.datos.puertas[puertas[(this.puso + j.id) % puertas.length]], reserva = j.oficio === 'electricista' ? 0 : 10;
+		const quiere = (c: 1 | 2 | 3, x: number, z: number, og: number) => {
+			const [a, b] = cuadrar(LISTA_OBRAS[c - 1], x, z, og), no = noPone(p, { ...j, x: a, z: b } as Jugador, LISTA_OBRAS[c - 1], a, b, og);
+			if (no) return false;
+			if (Math.hypot(a - j.x, b - j.z) > 4.5) { this.ir(j, e, a - Math.sign(a) * 2, b - Math.sign(b) * 2, 0.4); return true; }
+			if (p.t % 14 === 0) { e.obra = c; e.ox = a; e.oz = b; e.og = og; this.puso++; }
+			return true;
+		};
+		if (j.clavos >= precio(j, 'torreta') + reserva) for (const [x, z] of [[3, -3], [-3, 3], [3, 3], [-3, -3]]) if (quiere(3, x + g.dx * -2, z + g.dz * -2, 0)) return;
+		if (j.clavos >= precio(j, 'barricada')) for (const k of [0, -1, 1]) for (const f of [13, 9]) { const og = g.dx ? 1 : 0; if (quiere(1, g.dx ? -g.dx * f : k * 2, g.dx ? k * 2 : -g.dz * f, og)) return; }
+		if (this.ir(j, e, p.mundo.datos.farol.x - g.dx * 4, p.mundo.datos.farol.z - g.dz * 4, 1.5) || p.reloj < PREPARA.antes) e.listo = true;
+		this.apuntar(j, g.x, 1, g.z, 0.2); e.giro = this.giro;
+	}
+	private apuntar(j: Jugador, x: number, y: number, z: number, k: number) {
+		const g = Math.atan2(-(x - j.x), -(z - j.z)), d = Math.atan2(Math.sin(g - this.giro), Math.cos(g - this.giro));
+		this.giro += d * k; this.alza += (Math.atan2(y - 1.25, Math.hypot(x - j.x, z - j.z)) - this.alza) * k;
+		return Math.abs(d);
+	}
+	private pelear(p: Partida, j: Jugador, e: Entrada) {
+		const w = armaDe(j), melee = w.tipo === 'golpe', lanza = w.tipo === 'lanza', cura = j.oficio === 'curandera', corta = !!w.tiro && w.tiro.alcance < 20, m = this.mano;
+		if (--this.piensa <= 0) { this.piensa = 20 + this.z.entero(30); if (this.z.n() < 0.4) this.lado = -this.lado; this.error = (this.z.n() - 0.5) * 0.16 * (1.15 - m.punteria); }
+		// Escoge: lo cercano primero, y los que le soplan al farol pesan más.
+		let nota = Infinity; this.meta = null;
+		for (const z of p.muertos) {
+			if (z.sale > 10) continue;
+			const d = Math.hypot(z.x - j.x, z.z - j.z), df = Math.hypot(z.x, z.z), n = d - (z.clase === 'soplon' ? 5 : 0) - (df < 4 ? 4 : 0) + (z.lapida > 0 && !melee ? 5 : 0) - (esJefe(z.clase) ? 3 : 0);
+			if (n < nota && (melee || p.mundo.ve(j.x, j.z, z.x, z.z, 1.2))) { nota = n; this.meta = z; }
+		}
+		// Quitarse de lo que está marcado en el piso.
+		let peligro = false;
+		for (const a of p.avisos) {
+			if (a.t > 40 * m.reflejo + 6 || a.t < 0) continue;
+			const dx = j.x - a.x, dz = j.z - a.z, d = Math.hypot(dx, dz) || 1, fx = -Math.sin(a.giro), fz = -Math.cos(a.giro), va = dx * fx + dz * fz, cruza = dx * -fz + dz * fx;
+			if (a.clase === 2 ? va > -0.5 && va < a.r && Math.abs(cruza) < a.ancho / 2 + 0.6 : d < a.r + 0.5) { peligro = true; const s = Math.sign(cruza) || 1; if (a.clase === 2) { e.x += -fz * s * 3; e.z += fx * s * 3; } else { e.x += (dx / d) * 3; e.z += (dz / d) * 3; } }
+		}
+		if (peligro && this.z.n() < 0.12 * m.reflejo) e.esquivar = true;
+		// Alguien tumbado: ir por él.
+		const caido = p.jugadores.find((q) => q !== j && q.derribo > 0 && !q.fuera && Math.hypot(q.x - j.x, q.z - j.z) < 16);
+		const olla = j.vida < j.vidaMax * 0.6 ? p.ollas.find((o) => Math.hypot(o.x - j.x, o.z - j.z) < 9) : undefined;
+		const z = this.meta;
+		let cerca = 0, ex = 0, ez = 0;
+		for (const q of p.muertos) { const dx = j.x - q.x, dz = j.z - q.z, d = Math.hypot(dx, dz) || 1; if (d < 3.4 && q.sale <= 0) { cerca++; ex += dx / d / d; ez += dz / d / d; } }
+		if (!z) { const q = p.muertos.filter((o) => o.sale <= 0).sort((a, b) => Math.hypot(a.x - j.x, a.z - j.z) - Math.hypot(b.x - j.x, b.z - j.z))[0]; if (q) { const g = Math.atan2(q.x - j.x, q.z - j.z) + 0.7 * this.lado; e.x = Math.sin(g); e.z = Math.cos(g); } else this.ir(j, e, 0, 4.5, 2); e.giro = this.giro; e.alza = this.alza; if (j.balas < 16) e.recargar = true; if (caido) this.ir(j, e, caido.x, caido.z, 1); return; }
+		const d = Math.hypot(z.x - j.x, z.z - j.z), a = MUERTOS[z.clase], dx = (z.x - j.x) / (d || 1), dz = (z.z - j.z) / (d || 1);
+		const falla = this.apuntar(j, z.x, (melee ? 0.6 : lanza ? 0.45 : m.punteria > 0.8 ? 0.84 : 0.62) * a.alto, z.z, 0.1 + 0.16 * m.punteria);
+		e.giro = this.giro + this.error; e.alza = this.alza + this.error * 0.3;
+		if (caido && !peligro) this.ir(j, e, caido.x, caido.z, 1);
+		else if (olla && !peligro) this.ir(j, e, olla.x, olla.z, 0.2);
+		else if (!peligro) {
+			if (melee) {
+				if (d > a.radio + 1.5) { e.x += dx; e.z += dz; } else { e.x += -dz * this.lado * 0.5; e.z += dx * this.lado * 0.5; }
+				if (j.vida < j.vidaMax * 0.3 && cerca > 2) { e.x = ex * 2; e.z = ez * 2; }
+			} else {
+				const lejos = esJefe(z.clase) ? 8 : corta ? 4.4 : 7;
+				if (d < lejos - 1.5) { e.x -= dx; e.z -= dz; } else if (d > lejos + 4) { e.x += dx; e.z += dz; }
+				e.x += -dz * this.lado * 0.7 + ex; e.z += dx * this.lado * 0.7 + ez;
+				// No dejarse arrinconar.
+				const c = Math.hypot(j.x, j.z); if (c > 14) { e.x -= (j.x / c) * 1.4; e.z -= (j.z / c) * 1.4; }
+			}
+		}
+		e.atacar = melee ? d < a.radio + 2.6 && falla < 0.8 : falla < 0.14 + a.radio / Math.max(2, d) && d < (lanza ? 13 : corta ? 9 : 99);
+		if (j.oficio === 'herrera') { e.segundo = d > 3 && d < 11 && falla < 0.2; e.habilidad = (cerca >= 3 || esJefe(z.clase)) && d < 6 && falla < 0.5; }
+		else if (cura) { e.segundo = p.muertos.filter((q) => q.sale <= 0 && Math.hypot(q.x - z.x, q.z - z.z) < 3).length >= 3 && d < 10 && falla < 0.5; e.habilidad = j.vida < j.vidaMax * 0.45 || p.jugadores.some((q) => q !== j && !q.fuera && (q.derribo > 0 || q.vida < q.vidaMax * 0.4) && Math.hypot(q.x - j.x, q.z - j.z) < 4.5); }
+		else { e.segundo = cerca >= 2; e.habilidad = p.muertos.length > 5 && d < 11 && falla < 0.3; }
+		if (cerca >= 4 && j.cargas > 0 && this.z.n() < 0.03 * m.reflejo) { e.esquivar = true; e.x = ex; e.z = ez; }
+	}
+}
+export const nombreBot = (o: Oficio, i: number) => ({ herrera: ['Chela', 'Fragua', 'Nita'], electricista: ['Voltio', 'Cusín', 'Tito'], curandera: ['Doña Mica', 'Altagracia', 'Yeya'] }[o])[i % 3];
+/** Las clases que mejor completan un equipo: primero las que faltan. */
+export function completar(hay: Oficio[], n: number): Oficio[] {
+	const r = [...hay]; while (r.length < n) r.push((['herrera', 'curandera', 'electricista'] as Oficio[]).sort((a, b) => r.filter((o) => o === a).length - r.filter((o) => o === b).length)[0]);
+	return r.slice(hay.length);
+}
