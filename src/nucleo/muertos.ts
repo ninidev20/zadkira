@@ -2,7 +2,8 @@
 import { ABROJOS, DT, esJefe, LAPIDA, MUERTOS, SOPLO, vidaDe, type ClaseMuerto } from './datos';
 import { moverJefe } from './jefe';
 import { celda, centro, sacar } from './mundo';
-import { avisar, danarObra, dePie, herir, lastimar, type Jugador, type Obra, type Partida } from './partida';
+import { DUREZAS, jefeDe } from './modos';
+import { avisar, danarObra, dePie, herir, lastimar, oleadaDe, rigor, type Jugador, type Obra, type Partida } from './partida';
 
 export interface Muerto {
 	id: number; clase: ClaseMuerto; x: number; z: number; vx: number; vz: number; ix: number; iz: number; giro: number;
@@ -23,10 +24,10 @@ export interface Muerto {
 }
 
 export function sacarMuerto(p: Partida, clase: ClaseMuerto, puerta: number, x?: number, z?: number): Muerto {
-	const g = p.mundo.datos.puertas[puerta], a = p.azar, lado = a.entre(-2, 2), v = vidaDe(clase, p.oleada, p.jugadores.length);
+	const g = p.mundo.datos.puertas[puerta], a = p.azar, lado = a.entre(-2, 2), q = DUREZAS[p.reglas.dureza], corren = oleadaDe(p).sena === 'carrera', v = Math.round(vidaDe(clase, p.oleada, p.jugadores.length) * q.vida * (corren ? 0.75 : 1) * (esJefe(clase) && p.reglas.modo === 'desvelo' ? jefeDe(p.oleada) : 1));
 	const m: Muerto = {
 		id: p.sigue++, clase, x: x ?? g.x + (g.dz ? lado : a.entre(-1, 1)), z: z ?? g.z + (g.dx ? lado : a.entre(-1, 1)), vx: 0, vz: 0, ix: 0, iz: 0, giro: x === undefined ? Math.atan2(-g.dx, -g.dz) : a.entre(0, 6), vida: v, vidaMax: v, lapida: clase === 'lapidao' ? LAPIDA.vida : 0,
-		sale: esJefe(clase) ? 110 : 42, ataca: 0, contra: 0, obra: 0, enfria: 20, aturde: 0, lento: 0, congela: 0, aire: a.entre(0.86, 1.16) * (1 + 0.022 * (p.oleada - 1)), brinca: a.entero(60), atasco: 0, ax: 0, az: 0, ultimo: 0, dolio: -99, quema: 0, veneno: 0, sangra: 0, dormido: 0, mal: 0, clavos: 0, plan: 0, pt: 0, aguante: 520, rendido: 0, furia: false, descansa: 90, vueltas: 0
+		sale: esJefe(clase) ? 110 : 42, ataca: 0, contra: 0, obra: 0, enfria: 20, aturde: 0, lento: 0, congela: 0, aire: a.entre(0.86, 1.16) * (1 + 0.022 * Math.min(14, p.oleada - 1)) * q.paso * (corren ? 1.25 : 1), brinca: a.entero(60), atasco: 0, ax: 0, az: 0, ultimo: 0, dolio: -99, quema: 0, veneno: 0, sangra: 0, dormido: 0, mal: 0, clavos: 0, plan: 0, pt: 0, aguante: 520, rendido: 0, furia: false, descansa: 90, vueltas: 0
 	};
 	p.muertos.push(m);
 	avisar(p, 'sale', m.id, 0, m.x, 0, m.z);
@@ -73,7 +74,7 @@ export function moverMuerto(p: Partida, z: Muerto) {
 	const farol = z.clase === 'soplon' ? !(j && d < 1.5) : !j || (z.id % 4 === 0 && d > 5) || (d > 20 && df < d);
 	if (z.clase === 'soplon' && df < SOPLO.lejos && p.mundo.ve(z.x, z.z, f.x + Math.sign(z.x) * 1.02 * (Math.abs(z.x) > Math.abs(z.z) ? 1 : 0), f.z + Math.sign(z.z) * 1.02 * (Math.abs(z.z) >= Math.abs(z.x) ? 1 : 0), 1.4) && farol) {
 		girar(z, Math.atan2(-(f.x - z.x), -(f.z - z.z)), 0.1); z.vx = z.vz = 0; z.brinca++;
-		if (z.brinca % SOPLO.cada === 0) { p.farol.vida -= SOPLO.dano; avisar(p, 'sopla', z.id, 0, z.x, 1.4, z.z, f.x, f.z); }
+		if (z.brinca % SOPLO.cada === 0) { p.farol.vida -= SOPLO.dano * rigor(p); avisar(p, 'sopla', z.id, 0, z.x, 1.4, z.z, f.x, f.z); }
 		return;
 	}
 	const tx = farol ? f.x : j!.x, tz = farol ? f.z : j!.z, dx = tx - z.x, dz = tz - z.z, l = Math.hypot(dx, dz) || 1, cerca = farol ? df : d;
@@ -107,7 +108,7 @@ function derecho(p: Partida, x: number, z: number, a: number, b: number) {
 function pegar(p: Partida, z: Muerto) {
 	const m = MUERTOS[z.clase];
 	z.enfria = m.descansa;
-	if (z.contra === 1) { p.farol.vida -= m.rompe * 0.36; avisar(p, 'farol', z.id, Math.round(m.rompe * 0.36), z.x, 1, z.z); return; }
+	if (z.contra === 1) { p.farol.vida -= m.rompe * 0.36 * rigor(p); avisar(p, 'farol', z.id, Math.round(m.rompe * 0.36), z.x, 1, z.z); return; }
 	if (z.contra === 2) { const o = p.obras.find((q) => q.id === z.obra); if (o && Math.hypot(o.x - z.x, o.z - z.z) < 2.4) { danarObra(p, o, m.rompe); if (o.pua) herir(p, z, 12 * o.pua, p.jugadores.find((j) => j.id === o.de) ?? null, { ix: 0, iz: 0, aturde: 0, congela: 2, tipo: 8 }); } return; }
 	const fx = -Math.sin(z.giro), fz = -Math.cos(z.giro);
 	for (const j of p.jugadores) {

@@ -25,6 +25,7 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 	await p.waitForTimeout(1200); await p.screenshot({ path: `${n}-1-menu.png` });
 	const revisa = async (donde: string) => { for (const m of await cabe(p)) fallas.push(`${w}×${h} ${donde}: ${m}`); };
 	await revisa('menú');
+	await p.locator('button.noche').click(); await p.waitForTimeout(400); await p.screenshot({ path: `${n}-2-noche.png` }); await revisa('tu noche'); await p.getByRole('button', { name: 'Listo' }).click();
 	await p.locator('.taller').first().click(); await p.waitForTimeout(400); await p.screenshot({ path: `${n}-2-taller.png` }); await revisa('taller'); await j(p, 'j.taller = false');
 	await p.locator('.jugar').click(); await p.waitForTimeout(1500); assert.equal(await j(p, 'return j.pantalla'), 'jugando'); await p.screenshot({ path: `${n}-3-prepara.png` }); if (dedos) await revisa('jugando');
 	const antes = await j(p, 'return [j.yo.x, j.yo.z]');
@@ -43,8 +44,8 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 }
 // Dos hojas con todas las fotos, para revisarlas de un vistazo.
 for (const [hoja, l, alto] of [['parado', ['320x568', '360x640', '390x844'], 620], ['acostado', ['844x390', '1280x720'], 330]] as const) {
-	const fotos = (await Promise.all(l.flatMap((t) => ['1-menu', '2-taller', '3-prepara', '4-pelea', '5-fin'].map(async (n) => { const f = Bun.file(`${D}/${cual}-${t}-${n}.png`); return (await f.exists()) ? `<img height=${alto} src="data:image/png;base64,${Buffer.from(await f.arrayBuffer()).toString('base64')}">` : ''; })))).join('');
-	const p = await nav.newPage({ viewport: { width: hoja === 'parado' ? 1830 : 2990, height: 700 } }); await p.setContent(`<body style="margin:4px;background:#444;display:flex;flex-wrap:wrap;gap:4px">${fotos}`); await p.waitForTimeout(500); await p.screenshot({ path: `${D}/hoja-${cual}-${hoja}.jpg`, type: 'jpeg', quality: 78, fullPage: true });
+	const fotos = (await Promise.all(l.flatMap((t) => ['1-menu', '2-noche', '2-taller', '3-prepara', '4-pelea', '5-fin'].map(async (n) => { const f = Bun.file(`${D}/${cual}-${t}-${n}.png`); return (await f.exists()) ? `<img height=${alto} src="data:image/png;base64,${Buffer.from(await f.arrayBuffer()).toString('base64')}">` : ''; })))).join('');
+	const p = await nav.newPage({ viewport: { width: hoja === 'parado' ? 2230 : 3590, height: 700 } }); await p.setContent(`<body style="margin:4px;background:#444;display:flex;flex-wrap:wrap;gap:4px">${fotos}`); await p.waitForTimeout(500); await p.screenshot({ path: `${D}/hoja-${cual}-${hoja}.jpg`, type: 'jpeg', quality: 78, fullPage: true });
 }
 await nav.close(); s.stop(true);
 for (const f of fallas) console.error('✗', f);

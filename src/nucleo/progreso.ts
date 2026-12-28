@@ -2,10 +2,16 @@
 // Se guarda entre noches: cada una te deja un poco más fuerte.
 import { ARMAS, armasDe, costoNivel, costoRama, equipoSano, LISTA_ARMAS, LISTA_MODS, LISTA_RAMAS, MODS, modsDe, NIVEL_ARMA, puestos, RAMAS, type ClaveArma, type ClaveMod, type ClaveRama, type Equipo } from './armas';
 import { LISTA_OFICIOS, type Oficio } from './datos';
+import { LISTA_MAPAS, type ClaveMapa } from './mundo';
+import { CADA_JEFE, DUREZAS, LISTA_DUREZAS, LISTA_MODOS, type Reglas } from './modos';
 
-export interface Progreso { v: 1; hierro: number; /** Nivel de cada arma que ya es tuya. */ armas: Partial<Record<ClaveArma, number>>; mods: ClaveMod[]; /** Lo que lleva puesto cada arma. */ puesto: Partial<Record<ClaveArma, ClaveMod[]>>; lleva: Record<Oficio, ClaveArma>; xp: Record<Oficio, number>; ramas: Record<Oficio, ClaveRama[]> }
+/** Lo mejor que has hecho en un mapa, un modo y una dificultad. */
+export interface Marca { llego: number; gano: number; veces: number }
+export type ClaveMarca = `${ClaveMapa}:${Reglas['modo']}:${Reglas['dureza']}`;
+export const marcaDe = (m: ClaveMapa, r: Reglas): ClaveMarca => `${m}:${r.modo}:${r.dureza}`;
+export interface Progreso { v: 1; marcas: Partial<Record<ClaveMarca, Marca>>; hierro: number; /** Nivel de cada arma que ya es tuya. */ armas: Partial<Record<ClaveArma, number>>; mods: ClaveMod[]; /** Lo que lleva puesto cada arma. */ puesto: Partial<Record<ClaveArma, ClaveMod[]>>; lleva: Record<Oficio, ClaveArma>; xp: Record<Oficio, number>; ramas: Record<Oficio, ClaveRama[]> }
 const por = <T>(f: (o: Oficio) => T) => Object.fromEntries(LISTA_OFICIOS.map((o) => [o, f(o)])) as Record<Oficio, T>;
-export const progresoNuevo = (): Progreso => ({ v: 1, hierro: 0, armas: Object.fromEntries(LISTA_OFICIOS.map((o) => [armasDe(o)[0], 1])), mods: [], puesto: {}, lleva: por((o) => armasDe(o)[0]), xp: por(() => 0), ramas: por(() => []) });
+export const progresoNuevo = (): Progreso => ({ v: 1, marcas: {}, hierro: 0, armas: Object.fromEntries(LISTA_OFICIOS.map((o) => [armasDe(o)[0], 1])), mods: [], puesto: {}, lleva: por((o) => armasDe(o)[0]), xp: por(() => 0), ramas: por(() => []) });
 /** Todo abierto, para probar. No toca lo que de verdad tienes. */
 export const progresoLleno = (): Progreso => ({ ...progresoNuevo(), hierro: 9999, armas: Object.fromEntries(LISTA_ARMAS.map((k) => [k, NIVEL_ARMA])), mods: [...LISTA_MODS], xp: por(() => 99999) });
 
@@ -15,7 +21,15 @@ export function nivelClase(xp: number): { nivel: number; va: number; falta: numb
 export const puntos = (p: Progreso, o: Oficio) => nivelClase(p.xp[o]).nivel - 1 - p.ramas[o].reduce((a, k) => a + costoRama(k), 0);
 
 /** Lo que deja una noche. Perder también paga: siempre se avanza algo. */
-export function paga(oleada: number, gana: boolean, bajas: number): { hierro: number; xp: number } { const pasadas = gana ? oleada : oleada - 1; return { hierro: Math.round(8 * pasadas + bajas * 0.2 + (gana ? 50 : 0)), xp: Math.round(14 * pasadas + bajas * 0.25 + (gana ? 60 : 0)) }; }
+export function paga(oleada: number, gana: boolean, bajas: number, r?: Reglas): { hierro: number; xp: number } {
+	const pasadas = gana ? oleada : oleada - 1, k = r ? DUREZAS[r.dureza].paga : 1, jefes = r?.modo === 'desvelo' ? Math.floor(pasadas / CADA_JEFE) : 0;
+	return { hierro: Math.round((8 * pasadas + bajas * 0.2 + (gana ? 50 : 0) + 20 * jefes) * k), xp: Math.round((14 * pasadas + bajas * 0.25 + (gana ? 60 : 0) + 24 * jefes) * k) };
+}
+/** Anota la noche en su marca. Devuelve si es la mejor que has hecho ahí. */
+export function anotar(p: Progreso, k: ClaveMarca, llego: number, gana: boolean): boolean {
+	const m = p.marcas[k] ?? { llego: 0, gano: 0, veces: 0 }, mejor = llego > m.llego || (gana && !m.gano);
+	p.marcas[k] = { llego: Math.max(m.llego, llego), gano: m.gano + (gana ? 1 : 0), veces: m.veces + 1 }; return mejor;
+}
 
 // Cada compra devuelve por qué no, o vacío si se hizo.
 const pagar = (p: Progreso, n: number) => { if (p.hierro < n) return `Te faltan ${n - p.hierro} de hierro`; p.hierro -= n; return ''; };
@@ -38,6 +52,7 @@ export function equipoDe(p: Progreso, o: Oficio): Equipo { const a = p.lleva[o];
 export function progresoSano(d: unknown): Progreso {
 	const b = progresoNuevo(), q = (d && typeof d === 'object' ? d : {}) as Partial<Progreso>, num = (x: unknown, m: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(0, Math.min(m, Math.round(x))) : 0);
 	b.hierro = num(q.hierro, 99999); for (const k of LISTA_ARMAS) { const n = num(q.armas?.[k], NIVEL_ARMA); if (n) b.armas[k] = n; const l = q.puesto?.[k]; if (Array.isArray(l) && b.armas[k]) b.puesto[k] = modsDe(ARMAS[k].tipo).filter((m) => l.includes(m)).slice(0, puestos(b.armas[k]!)); }
+	for (const a of LISTA_MAPAS) for (const modo of LISTA_MODOS) for (const dureza of LISTA_DUREZAS) { const k = marcaDe(a, { modo, dureza }), m = q.marcas?.[k]; if (m && num(m.veces, 99999)) b.marcas[k] = { llego: num(m.llego, 255), gano: num(m.gano, 99999), veces: num(m.veces, 99999) }; }
 	b.mods = Array.isArray(q.mods) ? LISTA_MODS.filter((m) => q.mods!.includes(m)) : [];
 	for (const o of LISTA_OFICIOS) { b.xp[o] = num(q.xp?.[o], 99999); const a = q.lleva?.[o]; if (a && armasDe(o).includes(a) && b.armas[a]) b.lleva[o] = a; b.ramas[o] = equipoSano(o, { ramas: q.ramas?.[o] }).ramas; if (puntos(b, o) < 0) b.ramas[o] = []; }
 	return b;

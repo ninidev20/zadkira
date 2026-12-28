@@ -66,7 +66,7 @@ export const FAROL = { vida: 700, sana: 0.35 };
 export const CLAVOS = { empieza: 90, oleada: 30 };
 export const OLLA = { sale: 0.05, cura: 34, dura: 25 * TICS, cerca: 1.1 };
 /** Preparación: la primera es corta, para entrar rápido en calor. */
-export const PREPARA = { primera: 22 * TICS, otras: 30 * TICS, antes: 3 * TICS };
+export const PREPARA = { primera: 22 * TICS, otras: 30 * TICS, desvelo: 20 * TICS, antes: 3 * TICS };
 
 export interface Oleada { muertos: Partial<Record<ClaseMuerto, number>>; puertas: number[]; ritmo: number }
 /** Ocho campanadas. Puertas: 0 cementerio, 1 callejón, 2 río, 3 cañaveral. */

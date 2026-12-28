@@ -21,7 +21,7 @@ export interface Figura {
 }
 export interface Camara { x: number; y: number; z: number; giro: number; alza: number; ladeo: number; fov: number }
 export interface Luz { x: number; y: number; z: number; r: number; g: number; b: number; radio: number }
-export interface Escena { camara: Camara; t: number; /** 0 noche cerrada, 1 amanecer. */ alba: number; centro: { x: number; z: number }; figuras: Figura[]; luces: Luz[]; piso: Quads; chispas: Quads; /** Sangrado de color al caer: 0 normal, 1 gris. */ gris: number }
+export interface Escena { camara: Camara; t: number; /** 0 noche con luna, 1 amanecer, -1 sin luna. */ alba: number; centro: { x: number; z: number }; figuras: Figura[]; luces: Luz[]; piso: Quads; chispas: Quads; /** Sangrado de color al caer: 0 normal, 1 gris. */ gris: number }
 
 /** Bolsa de cuadros que se llena en cada vuelta sin crear basura: x y z, u v, r g b a, suma. */
 export class Quads {
@@ -35,10 +35,12 @@ export class Quads {
 const CIELO = `
 const vec3 LUNA=vec3(.46,.72,1.02),ALBA=vec3(1.5,.86,.56);
 uniform float uAlba;uniform vec3 uSol;
-vec3 arriba(){return mix(vec3(.115,.15,.31),vec3(.42,.40,.60),uAlba);}
-vec3 abajo(){return mix(vec3(.055,.055,.13),vec3(.30,.20,.24),uAlba);}
-vec3 bruma(){return mix(vec3(.07,.075,.19),vec3(.86,.52,.50),uAlba);}
-vec3 astro(){return mix(LUNA,ALBA,uAlba);}`;
+float dia(){return max(uAlba,0.);}
+float luna(){return 1.+min(uAlba,0.);}
+vec3 arriba(){return mix(vec3(.115,.15,.31),vec3(.42,.40,.60),dia())*luna();}
+vec3 abajo(){return mix(vec3(.055,.055,.13),vec3(.30,.20,.24),dia())*luna();}
+vec3 bruma(){return mix(vec3(.07,.075,.19),vec3(.86,.52,.50),dia())*luna();}
+vec3 astro(){return mix(LUNA,ALBA,dia())*luna();}`;
 const FIN = `
 vec3 tono(vec3 c){c*=.94;c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(.4545));float g=dot(c,vec3(.3,.6,.1));c=mix(vec3(g),c,1.12);return mix(c,vec3(g*.9,g*.86,g*1.05),uGris);}`;
 const COMUN = (n: number, s: boolean) => `precision highp float;
@@ -54,7 +56,7 @@ ${s ? `	vec4 q=uMS*vec4(p+n*.05,1.);vec3 s=q.xyz*.5+.5;if(s.x<.01||s.y<.01||s.x>
 vec3 luces(vec3 p,vec3 n){vec3 s=vec3(0.);for(int i=0;i<${n};i++){vec3 d=uL[i].xyz-p;float l=length(d),k=max(0.,1.-l/uL[i].w);s+=uLc[i]*k*k*(.28+.72*max(0.,dot(n,d/max(l,.01))));}return s;}
 vec3 sale(vec3 c,vec3 p){
 	vec3 d=p-uOjo;float l=length(d),borde=max(abs(p.x),abs(p.z));
-	float f=(1.-exp(-l*mix(.014,.009,uAlba)))*.75+smoothstep(21.,27.,borde)*.6*exp(-p.y*.22);
+	float f=(1.-exp(-l*(mix(.014,.009,dia())+.085*(1.-luna()))))*(.75+.2*(1.-luna()))+smoothstep(21.,27.,borde)*.6*exp(-p.y*.22);
 	return tono(mix(c,bruma(),min(.96,f)));
 }`;
 const NITIDO = `
@@ -73,7 +75,7 @@ void main(){
 	vec4 t=texture2D(uT,nitido(vT*uTam)/uTam);vec3 a=pow(t.rgb*vC,vec3(2.2)),n=normalize(vN);
 	float s=max(0.,dot(n,uSol));if(s>0.)s*=sombra(vP,n);
 	vec3 l=mix(abajo(),arriba(),n.y*.5+.5)+astro()*s+luces(vP,n);
-	vec3 c=a*l;c=mix(pow(t.rgb,vec3(2.2))*mix(2.6,1.1,uAlba),c,smoothstep(.25,.95,t.a));
+	vec3 c=a*l;c=mix(pow(t.rgb,vec3(2.2))*mix(2.6,1.1,dia()),c,smoothstep(.25,.95,t.a));
 	gl_FragColor=vec4(sale(c,vP),1.);
 }`;
 const VS_COSA = `attribute vec3 aP,aN;attribute vec4 aC;attribute vec2 aH;uniform mat4 uVP,uB[${HUESOS}];uniform vec3 uPal[8];varying vec3 vP,vN,vC,vO,vM;varying vec2 vE;
@@ -104,14 +106,14 @@ float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
 float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){
 	vec3 d=normalize(vD);float y=max(d.y,0.),k=dot(d,uSol);
-	vec3 c=mix(mix(vec3(.16,.10,.32),vec3(.028,.04,.13),smoothstep(0.,.55,y)),mix(vec3(1.5,.78,.52),vec3(.34,.34,.72),smoothstep(0.,.5,y)),uAlba);
-	c+=mix(vec3(.24,.10,.34),vec3(.5,.2,.1),uAlba)*pow(1.-y,7.);
-	vec2 e=floor(d.xz/(y+.34)*70.);float s=h(e);c+=step(.988,s)*smoothstep(.06,.35,y)*(1.-uAlba)*(.5+.5*sin(uTm*2.+s*900.))*vec3(.8,.85,1.1);
+	vec3 c=mix(mix(vec3(.16,.10,.32),vec3(.028,.04,.13),smoothstep(0.,.55,y)),mix(vec3(1.5,.78,.52),vec3(.34,.34,.72),smoothstep(0.,.5,y)),dia())*(.08+.92*luna());
+	c+=mix(vec3(.24,.10,.34),vec3(.5,.2,.1),dia())*luna()*pow(1.-y,7.);
+	vec2 e=floor(d.xz/(y+.34)*70.);float s=h(e);c+=step(.988,s)*smoothstep(.06,.35,y)*(1.-dia())*(.5+.5*sin(uTm*2.+s*900.))*vec3(.8,.85,1.1);
 	vec3 u=normalize(cross(vec3(0,1,0),uSol)),w=cross(uSol,u);vec2 m=vec2(dot(d,u),dot(d,w));m=floor(m*150.)/150.;float r=length(m);
-	if(k>0.){float cr=step(.032,length(m-vec2(.022,.014)))+step(.018,length(m+vec2(.03,.006)))*0.;c=mix(c,mix(vec3(1.9,1.95,2.3)*(cr>.5?1.:.8),vec3(3.2,2.2,1.4),uAlba),step(r,.085));c+=astro()*.34*exp(-r*7.);}
+	if(k>0.&&uAlba>-.5){float cr=step(.032,length(m-vec2(.022,.014)))+step(.018,length(m+vec2(.03,.006)))*0.;c=mix(c,mix(vec3(1.9,1.95,2.3)*(cr>.5?1.:.8),vec3(3.2,2.2,1.4),dia()),step(r,.085));c+=astro()*.34*exp(-r*7.);}
 	vec2 q=d.xz/(y+.16);float nu=ru(q*1.3+uTm*.012)*.6+ru(q*3.1-uTm*.008)*.4;c=mix(c,bruma()*1.7+astro()*.12*pow(max(0.,k),4.),smoothstep(.52,.8,nu)*smoothstep(0.,.2,y)*.6);
 	// Cerros en el horizonte.
-	float a=atan(d.x,d.z),ce=.05+.035*sin(a*3.+1.)+.022*sin(a*7.)+.01*floor(sin(a*31.)*2.);if(d.y<ce)c=mix(vec3(.055,.045,.12),vec3(.36,.22,.30),uAlba);
+	float a=atan(d.x,d.z),ce=.05+.035*sin(a*3.+1.)+.022*sin(a*7.)+.01*floor(sin(a*31.)*2.);if(d.y<ce)c=mix(vec3(.055,.045,.12),vec3(.36,.22,.30),dia())*luna();
 	c=mix(c,bruma(),smoothstep(.1,-.04,d.y)*.8);gl_FragColor=vec4(tono(c),1.);
 }`;
 const VS_CHISPA = `attribute vec3 aP;attribute vec2 aT;attribute vec4 aC;attribute float aS;uniform mat4 uVP;varying vec2 vT;varying vec4 vC;varying float vS;void main(){vT=aT;vC=aC;vS=aS;gl_Position=uVP*vec4(aP,1.);}`;
@@ -284,7 +286,7 @@ export class Pintor {
 	pintar(e: Escena) {
 		const gl = this.gl, c = e.camara; this.dibujos = 0;
 		// La luna está atrás de la iglesia; el sol sale del mismo lado.
-		const k = 1 - e.alba * 0.45, s = [-0.42, 0.72 * k + 0.02, -0.5], l = Math.hypot(...s), sol = s.map((v) => v / l);
+		const k = 1 - Math.max(0, e.alba) * 0.45, s = [-0.42, 0.72 * k + 0.02, -0.5], l = Math.hypot(...s), sol = s.map((v) => v / l);
 		const V = vista(c.x, c.y, c.z, c.giro, c.alza, c.ladeo), P = lente(c.fov, this.ancho / this.alto, 0.1, 130), vp = por(P, V); this.vp = vp;
 		if (this.finura.sombras && this.plaza) {
 			const R = 19, giro = Math.atan2(sol[0], sol[2]), alza = -Math.asin(sol[1]), paso = (R * 2) / this.lado;

@@ -16,6 +16,8 @@
 8. Con lo que gano compro otra arma, la subo y la modifico, y se nota al jugar.
 9. Mi clase crece como yo escojo, y puedo arrepentirme.
 10. En un equipo, cada quien hace algo que los otros no.
+11. Escojo dónde, cómo y qué tan difícil, y veo mi marca ahí.
+12. En Desvelo llego lo más lejos que pueda, y puedo terminar cuando quiera sin perder lo ganado.
 
 ## Decisiones técnicas
 - Motor propio en WebGL 1, sin bibliotecas 3D. Todo se dibuja con código: cero descargas de arte. Texturas pixel art sin suavizar.
@@ -24,10 +26,11 @@
 - El acomodo de la pantalla es una cuenta (`src/juego/acomodo.ts`), para probar sin navegador que nada se monte.
 
 - Armas, modificaciones y ramas son datos (`armas.ts`); un arma nueva de un tipo que ya existe no pide código nuevo de pelea.
+- Lo que trae cada campanada de Desvelo sale de la semilla (`modos.ts`): el navegador y el servidor arman lo mismo sin contárselo.
 - El servidor corrige equipos imposibles (`equipoSano`), y lo guardado en el navegador se lee sin creerle (`progresoSano`).
 
 ## Fuera de esta versión
-Cobro, cuentas, marcador, chat, modos Desvelo y Procesión, y lo que falta en el plan.
+Cobro, cuentas, marcador, chat, Procesión y lo que falta en el plan.
 
 ## Pruebas
-`bun run test` (reglas, acomodo de 320 px a 4K, red y salas), `bun run humo 1`, `humo 2` y `humo 3` (el juego compilado de punta a punta), `pruebas/enlinea.humo.mts` (dos juegos contra el servidor local), `bun run red-falsa 80 25` (red mala), `bun run parejo` (equilibrio), `bun run armas` y `bun run vista` (fotos para revisar).
+`bun run test` (reglas, acomodo de 320 px a 4K, red y salas), `bun run humo 1`, `humo 2`, `humo 3` y `humo 4` (el juego compilado de punta a punta), `pruebas/enlinea.humo.mts` (dos juegos contra el servidor local), `bun run red-falsa 80 25` (red mala), `bun run parejo` (equilibrio), `bun run armas` y `bun run vista` (fotos para revisar). En GitHub, `pruebas/navegador.mts` lo abre y lo juega en Chromium, Firefox y WebKit.

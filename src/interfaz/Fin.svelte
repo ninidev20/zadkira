@@ -1,23 +1,26 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
-	import { OFICIOS, OLEADAS } from '../nucleo/datos';
+	import { OFICIOS } from '../nucleo/datos';
+	import { DUREZAS, MODOS } from '../nucleo/modos';
 	import Icono from './Icono.svelte';
 	let { j }: { j: Juego } = $props();
 	const f = $derived(j.fin);
+	const POR = { '': ['Amaneció', 'El farol sigue prendido y el pueblo ya descansa.'], farol: ['Se apagó el farol', 'Sin su llama, los muertos se quedan con el pueblo.'], gente: ['Cayeron todos', 'No quedó nadie de pie para cuidar la llama.'], sueno: ['Hasta aquí por hoy', 'El farol queda prendido. Te llevas lo ganado.'] };
 	const t = (n: number) => `${Math.floor(n / 60)} min ${n % 60} s`;
 </script>
 
 {#if f}
-	<div class={['fin', { gana: f.gana }]} role="dialog" aria-modal="true" aria-label="Final">
+	<div class={['fin', { gana: f.gana || f.porque === 'sueno' }]} role="dialog" aria-modal="true" aria-label="Final">
 		<div>
-			<h2>{f.gana ? 'Amaneció' : f.porque === 'farol' ? 'Se apagó el farol' : 'Cayeron todos'}</h2>
-			<p>{f.gana ? 'El farol sigue prendido y el pueblo ya descansa.' : f.porque === 'farol' ? 'Sin su llama, los muertos se quedan con el pueblo.' : 'No quedó nadie de pie para cuidar la llama.'}</p>
+			<h2>{POR[f.porque][0]}</h2>
+			<p>{POR[f.porque][1]}</p>
 			<dl>
-				<div><dt>Campanada</dt><dd>{f.oleada} de {OLEADAS.length}</dd></div>
+				<div><dt>Campanada</dt><dd>{f.de ? `${f.oleada} de ${f.de}` : f.oleada}</dd></div>
+				<div><dt>{MODOS[f.como.modo].nombre}</dt><dd>{f.donde}, {DUREZAS[f.como.dureza].nombre.toLowerCase()}</dd></div>
 				<div><dt>Ya descansan</dt><dd>{f.bajas}</dd></div>
 				<div><dt>Aguantaste</dt><dd>{t(f.tiempo)}</dd></div>
 			</dl>
-			{#if f.mejor && f.oleada > 1}<p class="nuevo">{f.gana ? 'Tu primera noche completa.' : 'Nunca habías llegado tan lejos.'}</p>{/if}
+			{#if f.mejor && f.oleada > 1}<p class="nuevo">{f.gana ? 'Tu primera noche completa aquí.' : f.de ? 'Nunca habías llegado tan lejos aquí.' : `Marca nueva en ${f.donde}: campanada ${f.oleada}.`}</p>{/if}
 			<p class="paga"><Icono n="hierro" t={22} /><b>+{f.hierro} de hierro</b><span>{f.subio ? `¡Subiste a nivel ${f.nivel}! Tienes un punto nuevo para tu clase.` : `+${f.xp} de experiencia`}</span></p>
 			{#if f.gente.length > 1}<ul>{#each f.gente as g (g.nombre)}<li class={{ yo: g.yo }}><span>{g.nombre}, {OFICIOS[g.oficio].nombre.toLowerCase()}</span><b>{g.bajas}</b></li>{/each}</ul>{/if}
 			<div class="botones"><button class="gordo" onclick={() => j.otra()}>{j.enLinea ? 'Volver a la sala' : 'Otra noche'}</button><button class="flaco" onclick={() => (j.taller = true)}>Taller</button><button class="flaco" onclick={() => j.salir()}>Menú</button></div>
@@ -31,5 +34,5 @@
 	p { text-wrap: balance; } dl { display: grid; gap: 2px; } dl div { display: flex; justify-content: space-between; background: #150c27c8; padding: 9px 14px; } dt { color: var(--humo); } dd { font-weight: 700; font-variant-numeric: tabular-nums; } 	.paga { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 8px; color: var(--flor); font-size: 19px; } .paga span { color: var(--hueso); font-size: 16px; } .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; } .botones .gordo { grid-column: 1 / 3; }
 	.nuevo { color: var(--flor); font-weight: 700; }
 	ul { list-style: none; padding: 0; } li { display: flex; justify-content: space-between; padding: 4px 14px; } .yo { color: var(--flor); }
-	@media (max-height: 470px) { .botones { grid-template-columns: 2fr 1fr 1fr; } .botones .gordo { grid-column: auto; padding: 6px; min-height: 46px; } .fin > div { gap: 6px; } h2 { font-size: 40px; } dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } dl div { display: grid; padding: 4px; } }
+	@media (max-height: 470px) { .botones { grid-template-columns: 2fr 1fr 1fr; } .botones .gordo { grid-column: auto; padding: 6px; min-height: 46px; } .fin > div { gap: 6px; } h2 { font-size: 40px; } dl { grid-template-columns: repeat(4, minmax(0, 1fr)); } dl div { display: grid; padding: 4px; } }
 </style>

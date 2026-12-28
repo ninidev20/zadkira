@@ -8,7 +8,8 @@ bun run dev        # jugar mientras se programa
 bun run test       # reglas, pantallas y red
 bun run check      # tipos
 bun run build      # dist/index.html, una sola página
-bun run humo 1     # el juego compilado, sin navegador (partes 1, 2 y 3)
+bun run humo 1     # el juego compilado, sin navegador (partes 1 a 4)
+bun run navegador chromium  # en un navegador de verdad, si tienes Playwright
 bun run servidor   # dist/ y salas en http://localhost:8787, abrir con #local-8787
 ```
 

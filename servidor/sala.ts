@@ -4,6 +4,7 @@ import { equipoSano, type Equipo } from '../src/nucleo/armas';
 import { Bot, completar, MANOS, nombreBot } from '../src/nucleo/bot';
 import { LISTA_OFICIOS, TICS, type Oficio } from '../src/nucleo/datos';
 import { LISTA_MAPAS, MAPAS, Mundo, type ClaveMapa } from '../src/nucleo/mundo';
+import { REGLAS, reglasSanas, type Reglas } from '../src/nucleo/modos';
 import { avanzar, crearPartida, meter, type Entrada, type Partida } from '../src/nucleo/partida';
 import { CADA, conAcuse, escribirFoto, GENTE, Lee, leerEntradas, limpiarNombre, OBRAS_CADA, TIPO, VERSION, type DeAlla, type DeAqui, type EventoCon, type Orden, type Quien } from '../src/red/cable';
 
@@ -23,7 +24,7 @@ export class Sala {
 	puestos: Puesto[] = []; estado: 'espera' | 'jugando' | 'fin' = 'espera'; p: Partida | null = null;
 	private arranca = -1; private reloj = 0; private debe = 0; private n = 0; private pasado: EventoCon[] = []; private historia: { t: number; de: Map<number, [number, number]> }[] = []; private robots: Bot[] = []; private sigue = 1; private avisada = -1;
 	/** En la de amigos lo escoge quien la hizo; con gente toca al azar. */
-	mapa: ClaveMapa = 'plaza';
+	mapa: ClaveMapa = 'plaza'; reglas: Reglas = REGLAS;
 	constructor(readonly codigo: string, readonly publica: boolean, private alCambiar: () => void = () => {}) { if (publica) this.mapa = LISTA_MAPAS[Math.floor(Math.random() * LISTA_MAPAS.length)]; }
 
 	get presentes() { return this.puestos.filter((q) => q.cuerda).length; }
@@ -67,17 +68,17 @@ export class Sala {
 		if (d.length > LARGO) return;
 		let m: DeAqui; try { m = JSON.parse(d) as DeAqui; } catch { return; }
 		if (m?.q === 'oficio' && this.estado !== 'jugando') { q.oficio = oficioSano(m.oficio); q.equipo = equipoSano(q.oficio, m.equipo); this.contar(); }
-		else if (m?.q === 'mapa' && this.estado === 'espera' && !this.publica && q === this.manda()) { this.mapa = LISTA_MAPAS.find((k) => k === m.mapa) ?? 'plaza'; this.contar(); }
+		else if (m?.q === 'reglas' && this.estado === 'espera' && !this.publica && q === this.manda()) { this.mapa = LISTA_MAPAS.find((k) => k === m.mapa) ?? 'plaza'; this.reglas = reglasSanas(m.reglas); this.contar(); }
 		else if (m?.q === 'empezar' && this.estado === 'espera' && !this.publica && q === this.manda()) this.empezar(ahora);
 		else if (m?.q === 'otra' && this.estado === 'fin') { this.estado = 'espera'; this.p = null; if (this.publica) this.arranca = ahora + ESPERA / 2; this.contar(); }
 	}
 	private manda() { return this.puestos.find((q) => q.cuerda) ?? this.puestos[0]; }
 	private quienes(): Quien[] { return [...this.puestos.map((q) => ({ id: q.id, nombre: q.nombre, oficio: q.oficio, equipo: q.equipo, bot: false, esta: !!q.cuerda })), ...(this.p?.jugadores.filter((j) => this.robots.some((b) => b.id === j.id)).map((j) => ({ id: j.id, nombre: j.nombre, oficio: j.oficio, equipo: j.equipo, bot: true, esta: true })) ?? [])]; }
-	private contar() { for (const q of this.puestos) q.cuerda?.manda(JSON.stringify({ q: 'sala', codigo: this.codigo, publica: this.publica, mapa: this.mapa, estado: this.estado, yo: q.id, manda: this.manda()?.id ?? 0, gente: this.quienes(), falta: this.arranca < 0 ? -1 : Math.max(0, this.avisada) } satisfies DeAlla)); this.alCambiar(); }
-	private empieza(q: Puesto) { return JSON.stringify({ q: 'empieza', mapa: this.mapa, semilla: this.p!.semilla, gente: this.quienes(), yo: q.id } satisfies DeAlla); }
+	private contar() { for (const q of this.puestos) q.cuerda?.manda(JSON.stringify({ q: 'sala', codigo: this.codigo, publica: this.publica, mapa: this.mapa, reglas: this.reglas, estado: this.estado, yo: q.id, manda: this.manda()?.id ?? 0, gente: this.quienes(), falta: this.arranca < 0 ? -1 : Math.max(0, this.avisada) } satisfies DeAlla)); this.alCambiar(); }
+	private empieza(q: Puesto) { return JSON.stringify({ q: 'empieza', mapa: this.mapa, reglas: this.reglas, semilla: this.p!.semilla, gente: this.quienes(), yo: q.id } satisfies DeAlla); }
 
 	empezar(ahora: number) {
-		const p = (this.p = crearPartida(mundoDe(this.mapa), crypto.getRandomValues(new Uint32Array(1))[0] | 0)); this.robots = [];
+		const p = (this.p = crearPartida(mundoDe(this.mapa), crypto.getRandomValues(new Uint32Array(1))[0] | 0, this.reglas)); this.robots = [];
 		for (const q of this.puestos) { q.id = meter(p, q.nombre, q.oficio, false, q.equipo).id; q.cola = []; q.ya = 0; q.credito = 0; }
 		if (this.publica) completar(p.jugadores.map((j) => j.oficio), COMPLETA).forEach((o, i) => { this.robots.push(new Bot(meter(p, nombreBot(o, i), o, true).id, MANOS.normal, i + 9)); });
 		this.sigue = Math.max(this.sigue, p.sigue);

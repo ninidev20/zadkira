@@ -31,8 +31,8 @@
 			<button class="gordo" onclick={() => j.seguir()}>Seguir</button>
 			{#if j.hud.mias.length}<p class="mias">Llevas: {j.hud.mias.map((m) => (m.n > 1 ? `${m.nombre} ×${m.n}` : m.nombre)).join(', ')}</p>{/if}
 			<Ajustes {j} />
-			{#if sale}<p>{j.enLinea ? 'Tu puesto lo cuidará el juego. ¿Te vas?' : 'Se pierde esta noche. ¿Te vas?'}</p><div class="dos"><button class="flaco" onclick={() => j.salir()}>Sí, al menú</button><button class="flaco" onclick={() => (sale = false)}>No, me quedo</button></div>
-			{:else}<button class="flaco" onclick={() => (sale = true)}>Salir al menú</button>{/if}
+			{#if sale}<p>{j.enLinea ? 'Tu puesto lo cuidará el juego. ¿Te vas?' : 'Te llevas lo ganado hasta aquí. ¿Terminas?'}</p><div class="dos"><button class="flaco" onclick={() => (j.enLinea ? j.salir() : j.dormir())}>{j.enLinea ? 'Sí, al menú' : 'Sí, terminar'}</button><button class="flaco" onclick={() => (sale = false)}>No, me quedo</button></div>
+			{:else}<button class="flaco" onclick={() => (sale = true)}>{j.enLinea ? 'Salir al menú' : 'Terminar por hoy'}</button>{/if}
 		</div></div>
 	{/if}
 	{#if j.taller}<Taller {j} />{/if}

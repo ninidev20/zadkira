@@ -1,4 +1,5 @@
 // Dibujitos de 12×12 para los botones: '#' lleno, '+' a media tinta. Salen como un solo trazo de SVG.
+import type { ClaveMapa } from '../nucleo/mundo';
 import type { Oficio } from '../nucleo/datos';
 const D = {
 	mazo: '........##..,.......####,......#####+,.....#####++,.....####++.,....+###++..,...++.++....,..++........,.++.........,++..........,+...........,............',
@@ -44,3 +45,6 @@ export function trazo(n: Icono): [string, string] {
 	const saca = (c: string) => D[n].split(',').map((f, y) => [...f.matchAll(new RegExp('\\' + c + '+', 'g'))].map((m) => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`).join('')).join('');
 	r = [saca('#'), saca('+')]; hechos.set(n, r); return r;
 }
+
+/** Lo que dice el botón de salir a jugar. */
+export const IR: Record<ClaveMapa, string> = { plaza: 'A la plaza', puerto: 'Al puerto' };
