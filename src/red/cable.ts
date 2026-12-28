@@ -2,13 +2,14 @@
 // lo que pasa de vez en cuando (entrar, quién está, empezar) va en JSON.
 import type { Equipo } from '../nucleo/armas';
 import type { ClaveMapa } from '../nucleo/mundo';
-import { LISTA_MUERTOS, TODAS_OBRAS, type Oficio } from '../nucleo/datos';
+import type { Reglas } from '../nucleo/modos';
+import { esJefe, LISTA_MUERTOS, TODAS_OBRAS, type Oficio } from '../nucleo/datos';
 import { LISTA_MEJORAS } from '../nucleo/mejoras';
 import type { Muerto } from '../nucleo/muertos';
 import { QUE, type Aviso, type Entrada, type Evento, type Jugador, type Nube, type Obra, type Olla, type Partida, type Vuelo } from '../nucleo/partida';
 
 /** Sube cada vez que cambia lo que viaja: una página vieja se entera y pide recargar. */
-export const VERSION = 2;
+export const VERSION = 3;
 /** Cada cuántos tics sale una foto de la partida, y cada cuántas fotos van las obras. */
 export const CADA = 3, OBRAS_CADA = 4, GENTE = 4;
 export const TIPO = { entradas: 1, foto: 2, eco: 3 } as const;
@@ -51,7 +52,8 @@ function saca<T>(r: Lee, l: Lista<T>): T {
 }
 const JUGADOR: Lista<Jugador> = [['id', 's'], ['x', 'f'], ['z', 'f'], ['vx', 'f'], ['vz', 'f'], ['ix', 'f'], ['iz', 'f'], ['ex', 'f'], ['ez', 'f'], ['at', 'f'], ['abre', 'f'], ['giro', 'g'], ['alza', 'f'], ['vida', 'f'], ['vidaMax', 's'], ['derribo', 's'], ['ayuda', 's'], ['fuera', 'l'], ['velas', 'b'], ['clavos', 's'], ['listo', 'l'], ['accion', 'b'], ['combo', 'b'], ['cadena', 'b'], ['pide', 'b'], ['congela', 'b'], ['limpio', 'b'], ['dolor', 'b'], ['esquive', 'b'], ['cargas', 'b'], ['vuelve', 's'], ['e2', 's'], ['e3', 's'], ['balas', 'b'], ['recarga', 'b'], ['enfria', 'b'], ['cuenta', 's'], ['bajas', 's'], ['salto', 'b'], ['brio', 'b'], ['terca', 's']];
 const MUERTO: Lista<Muerto> = [['id', 's'], ['x', 'm'], ['z', 'm'], ['vx', 'm'], ['vz', 'm'], ['giro', 'g'], ['vida', 'f'], ['vidaMax', 's'], ['lapida', 'b'], ['sale', 'b'], ['ataca', 'b'], ['aturde', 'b'], ['congela', 'b'], ['brinca', 'b']];
-const PALA: Lista<Muerto> = [['plan', 'b'], ['pt', 'b'], ['rendido', 's'], ['furia', 'l']];
+/** Lo que solo llevan los jefes. */
+const JEFE: Lista<Muerto> = [['plan', 'b'], ['pt', 'b'], ['rendido', 's'], ['furia', 'l']];
 const OBRA: Lista<Obra> = [['id', 's'], ['x', 'm'], ['z', 'm'], ['g', 'b'], ['vida', 's'], ['vidaMax', 's'], ['giro', 'g'], ['carga', 's']];
 const VUELO: Lista<Vuelo> = [['id', 's'], ['clase', 'b'], ['x', 'm'], ['y', 'm'], ['z', 'm']];
 const AVISO: Lista<Aviso> = [['clase', 'b'], ['x', 'm'], ['z', 'm'], ['giro', 'g'], ['r', 'm'], ['ancho', 'm'], ['t', 'b'], ['dura', 'b']];
@@ -69,7 +71,7 @@ export function escribirFoto(p: Partida, eventos: EventoCon[], obras: boolean): 
 	const w = new Escribe();
 	w.u8(FASES.indexOf(p.fase)); w.u8(p.oleada); w.u16(Math.max(0, p.reloj)); w.f32(p.farol.vida); w.u16(p.cola.length);
 	w.u8(p.jugadores.length); for (const j of p.jugadores) { pon(w, j, JUGADOR); const m = Object.entries(j.mejoras); w.u8(m.length); for (const [k, n] of m) { w.u8(LISTA_MEJORAS.indexOf(k as never)); w.u8(n!); } w.u8(j.ofrece.length); for (const k of j.ofrece) w.u8(LISTA_MEJORAS.indexOf(k)); }
-	w.u8(p.muertos.length); for (const z of p.muertos) { w.u8(LISTA_MUERTOS.indexOf(z.clase)); pon(w, z, MUERTO); w.u8(Math.min(255, p.t - z.dolio)); w.u8((z.quema > 0 ? 1 : 0) | (z.veneno > 0 ? 2 : 0) | (z.sangra > 0 ? 4 : 0) | (z.dormido > 0 ? 8 : 0) | (z.lento > 6 ? 16 : 0)); if (z.clase === 'pala') pon(w, z, PALA); }
+	w.u8(p.muertos.length); for (const z of p.muertos) { w.u8(LISTA_MUERTOS.indexOf(z.clase)); pon(w, z, MUERTO); w.u8(Math.min(255, p.t - z.dolio)); w.u8((z.quema > 0 ? 1 : 0) | (z.veneno > 0 ? 2 : 0) | (z.sangra > 0 ? 4 : 0) | (z.dormido > 0 ? 8 : 0) | (z.lento > 6 ? 16 : 0)); if (esJefe(z.clase)) pon(w, z, JEFE); }
 	w.u8(obras ? 1 : 0); if (obras) { w.u8(p.obras.length); for (const o of p.obras) { w.u8(TODAS_OBRAS.indexOf(o.clase)); pon(w, o, OBRA); } }
 	w.u8(p.vuelos.length); for (const v of p.vuelos) pon(w, v, VUELO);
 	w.u8(p.avisos.length); for (const a of p.avisos) pon(w, a, AVISO);
@@ -84,7 +86,7 @@ export function leerFoto(r: Lee): Foto {
 	const t = r.u32(), ya = r.u16(), n = <T>(k: number, f: () => T) => Array.from({ length: k }, f);
 	const f: Foto = { t, ya, fase: FASES[r.u8()], oleada: r.u8(), reloj: r.u16(), farol: r.f32(), cola: r.u16(), jugadores: [], muertos: [], obras: null, vuelos: [], avisos: [], ollas: [], nubes: [], eventos: [] };
 	f.jugadores = n(r.u8(), () => { const j = saca<JugadorFoto>(r, JUGADOR as Lista<JugadorFoto>); j.mejoras = Object.fromEntries(n(r.u8(), () => [LISTA_MEJORAS[r.u8()], r.u8()])); j.ofrece = n(r.u8(), () => LISTA_MEJORAS[r.u8()]); return j; });
-	f.muertos = n(r.u8(), () => { const clase = LISTA_MUERTOS[r.u8()], z = saca<Muerto>(r, MUERTO); z.clase = clase; z.dolio = t - r.u8(); const m = r.u8(), si = (b: number) => (m & b ? 9 : 0); Object.assign(z, { quema: si(1), veneno: si(2), sangra: si(4), dormido: si(8), lento: si(16), mal: 0, clavos: 0, ix: 0, iz: 0, contra: 0, obra: 0, enfria: 0, aire: 1, atasco: 0, ax: 0, az: 0, ultimo: 0, plan: 0, pt: 0, aguante: 0, rendido: 0, furia: false, descansa: 0, vueltas: 0 }); if (clase === 'pala') Object.assign(z, saca<Muerto>(r, PALA)); return z; });
+	f.muertos = n(r.u8(), () => { const clase = LISTA_MUERTOS[r.u8()], z = saca<Muerto>(r, MUERTO); z.clase = clase; z.dolio = t - r.u8(); const m = r.u8(), si = (b: number) => (m & b ? 9 : 0); Object.assign(z, { quema: si(1), veneno: si(2), sangra: si(4), dormido: si(8), lento: si(16), mal: 0, clavos: 0, ix: 0, iz: 0, contra: 0, obra: 0, enfria: 0, aire: 1, atasco: 0, ax: 0, az: 0, ultimo: 0, plan: 0, pt: 0, aguante: 0, rendido: 0, furia: false, descansa: 0, vueltas: 0 }); if (esJefe(clase)) Object.assign(z, saca<Muerto>(r, JEFE)); return z; });
 	if (r.u8()) f.obras = n(r.u8(), () => { const clase = TODAS_OBRAS[r.u8()]; return { ...saca<Obra>(r, OBRA), clase, de: 0, enfria: 0, pua: 0, rapida: 0 }; });
 	f.vuelos = n(r.u8(), () => ({ ...saca<Vuelo>(r, VUELO), vx: 0, vy: 0, vz: 0, vive: 9, rebota: 0, de: 0, ya: [], dano: 0 }));
 	f.avisos = n(r.u8(), () => saca<Aviso>(r, AVISO)); f.ollas = n(r.u8(), () => saca<Olla>(r, OLLA)); f.nubes = n(r.u8(), () => ({ ...saca<Nube>(r, NUBE), de: 0, k: 1 }));
@@ -119,8 +121,8 @@ export function leerEntradas(r: Lee): Orden[] {
 
 // ── De vez en cuando, en JSON ─────────────────────────────────────────────────────────────────────
 export interface Quien { id: number; nombre: string; oficio: Oficio; equipo: Equipo; bot: boolean; esta: boolean }
-export type DeAqui = { q: 'hola'; v: number; nombre: string; oficio: Oficio; equipo: Equipo; llave: string } | { q: 'oficio'; oficio: Oficio; equipo: Equipo } | { q: 'mapa'; mapa: ClaveMapa } | { q: 'empezar' } | { q: 'otra' };
-export type DeAlla = { q: 'sala'; codigo: string; publica: boolean; mapa: ClaveMapa; estado: 'espera' | 'jugando' | 'fin'; yo: number; manda: number; gente: Quien[]; /** Segundos para que arranque sola; -1 si espera a quien la hizo. */ falta: number } | { q: 'empieza'; mapa: ClaveMapa; semilla: number; gente: Quien[]; yo: number } | { q: 'no'; porque: 'llena' | 'vieja' | 'empezada' };
+export type DeAqui = { q: 'hola'; v: number; nombre: string; oficio: Oficio; equipo: Equipo; llave: string } | { q: 'oficio'; oficio: Oficio; equipo: Equipo } | { q: 'reglas'; mapa: ClaveMapa; reglas: Reglas } | { q: 'empezar' } | { q: 'otra' };
+export type DeAlla = { q: 'sala'; codigo: string; publica: boolean; mapa: ClaveMapa; reglas: Reglas; estado: 'espera' | 'jugando' | 'fin'; yo: number; manda: number; gente: Quien[]; /** Segundos para que arranque sola; -1 si espera a quien la hizo. */ falta: number } | { q: 'empieza'; mapa: ClaveMapa; reglas: Reglas; semilla: number; gente: Quien[]; yo: number } | { q: 'no'; porque: 'llena' | 'vieja' | 'empezada' };
 /** Los nombres son lo único que un desconocido ve de otro: cortos y sin nada raro. */
 export function limpiarNombre(s: unknown): string { return (typeof s === 'string' ? s : '').normalize('NFC').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Vecino'; }
 export const LETRAS = 'abcdefghjkmnpqrstuvwxyz23456789';

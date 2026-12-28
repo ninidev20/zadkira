@@ -8,9 +8,9 @@ if (rol === 'b') await m.vivir(1.2);
 void j.entrar(amigos ? 'zadpru' : 'gente');
 const espera = async (f: () => boolean, s: number, que: string) => { for (let i = 0; i < s * 5 && !f(); i++) await m.vivir(0.2); assert.ok(f(), `${nombre}: ${que} (${j.red}, ${j.pantalla})`); };
 await espera(() => j.sala?.gente.length === 2, 8, 'se ven los dos en la sala'); paso(`en la sala con ${j.sala.gente.map((g: { nombre: string }) => g.nombre).join(' y ')}`);
-if (amigos) { if (rol === 'a') m.boton('El Puerto'); await espera(() => j.sala.mapa === 'puerto' && j.mundo.datos.id === 'puerto', 5, 'los dos ven el mapa escogido'); paso('van al Puerto'); }
+if (amigos) { if (rol === 'a') { m.boton('El Puerto'); m.boton('Desvelo'); m.boton('Brava'); } await espera(() => j.sala.mapa === 'puerto' && j.sala.reglas.modo === 'desvelo' && j.sala.reglas.dureza === 'brava' && j.mundo.datos.id === 'puerto', 5, 'los dos ven el mapa escogido'); paso('van al Puerto'); }
 if (rol === 'a' && amigos) { await m.vivir(0.8); m.boton('Al puerto'); }
-await espera(() => j.pantalla === 'jugando', amigos ? 6 : 26, 'entra a la plaza'); assert.equal(j.p.jugadores.length, amigos ? 2 : 4); paso(`juega con ${j.p.jugadores.length - 1} más`);
+await espera(() => j.pantalla === 'jugando', amigos ? 6 : 26, 'entra a la plaza'); assert.equal(j.p.jugadores.length, amigos ? 2 : 4); if (amigos) assert.equal(j.p.reglas.modo + j.p.reglas.dureza, 'desvelobrava'); paso(`juega con ${j.p.jugadores.length - 1} más`);
 const x = j.yo.x, z = j.yo.z; m.tecla('KeyS'); await m.vivir(1); m.tecla('KeyS', false); await m.vivir(0.4); assert.ok(Math.hypot(j.yo.x - x, j.yo.z - z) > 1.5, 'camina'); 
 const otro = j.p.jugadores.find((q: any) => q !== j.yo && !q.bot); assert.equal(otro.equipo.arma, rol === 'a' ? 'honda' : 'machete'); assert.deepEqual(otro.equipo.mods, [rol === 'a' ? 'miel' : 'eco']); paso(`el otro lleva ${otro.equipo.arma} con ${otro.equipo.mods}`);
 await m.vivir(0.5); j.sonarCampana(); await m.vivir(0.3); m.tecla('Enter'); await m.vivir(0.2); m.tecla('Enter', false);

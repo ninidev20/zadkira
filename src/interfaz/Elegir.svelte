@@ -1,0 +1,27 @@
+<script lang="ts">
+	// Dónde y cómo se juega la noche. Sirve en el menú y en la sala, para quien la hizo.
+	import type { Juego } from '../juego/juego.svelte';
+	import { DUREZAS, LISTA_DUREZAS, LISTA_MODOS, MODOS, type Reglas } from '../nucleo/modos';
+	import { LISTA_MAPAS, MAPAS, type ClaveMapa } from '../nucleo/mundo';
+	import { marcaDe } from '../nucleo/progreso';
+	let { j, mapa, reglas }: { j: Juego; mapa: ClaveMapa; reglas: Reglas } = $props();
+	const mapas = LISTA_MAPAS.map((k) => MAPAS[k]());
+	const marca = $derived(j.progreso.marcas[marcaDe(mapa, reglas)]);
+</script>
+
+{#snippet fila(titulo: string, l: { k: string; nombre: string }[], va: string, que: string, pone: (k: string) => void)}
+	<div class="grupo">
+		<div class="botones" role="group" aria-label={titulo}>{#each l as o (o.k)}<button class={{ va: o.k === va }} aria-pressed={o.k === va} onclick={() => pone(o.k)}>{o.nombre}</button>{/each}</div>
+		<p>{que}</p>
+	</div>
+{/snippet}
+{@render fila('Dónde', mapas.map((m) => ({ k: m.id, nombre: m.nombre })), mapa, mapas.find((m) => m.id === mapa)!.que, (k) => j.elegir({ mapa: k as ClaveMapa }))}
+{@render fila('Cómo', LISTA_MODOS.map((k) => ({ k, nombre: MODOS[k].nombre })), reglas.modo, MODOS[reglas.modo].que, (k) => j.elegir({ modo: k as Reglas['modo'] }))}
+{@render fila('Qué tan difícil', LISTA_DUREZAS.map((k) => ({ k, nombre: DUREZAS[k].nombre })), reglas.dureza, DUREZAS[reglas.dureza].que, (k) => j.elegir({ dureza: k as Reglas['dureza'] }))}
+{#if marca}<p class="marca">{marca.gano ? `Aquí has visto amanecer ${marca.gano === 1 ? 'una vez' : `${marca.gano} veces`}.` : `Aquí lo más lejos ha sido la campanada ${marca.llego}.`}</p>{/if}
+
+<style>
+	.grupo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; } .botones { display: flex; gap: 4px; }
+	button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 6px; background: #ffffff14; color: var(--humo); font-weight: 700; font-size: 17px; } .va { background: var(--violeta); color: #1d0b38; }
+	p { font-size: 15px; color: var(--hueso); min-height: 2.7em; } .marca { color: var(--flor); min-height: 0; font-weight: 600; }
+</style>

@@ -1,6 +1,9 @@
 # Palabras de Zadkira
 - **Farol:** lo que se cuida. Arde con la llama violeta. Si se apaga, se pierde.
-- **Campanada:** una oleada. Son ocho por noche.
+- **Campanada:** una oleada. Son ocho por noche; en Desvelo no se acaban.
+- **Modo:** cómo se juega: Noche o Desvelo. **Dureza:** la dificultad: tranquila, normal o brava. Los dos juntos son las **reglas**.
+- **Desvelo:** noche sin final, con un jefe cada cinco campanadas. **Seña:** lo que hace distinta a una campanada de Desvelo.
+- **Marca:** lo más lejos que has llegado en un mapa, un modo y una dificultad.
 - **Noche:** una partida completa, hasta que amanece.
 - **Clase:** el papel de cada quien (Herrera, Electricista, Curandera). En el código se llama `oficio`.
 - **Arma:** con qué pega cada clase; tres por clase. Son de golpe, de tiro o de lanza.
@@ -14,7 +17,7 @@
 - **Clavos:** lo que se gana y se gasta en obras.
 - **Mejora:** una de tres al acabar cada campanada; dura la noche.
 - **Muerto:** el enemigo. Clases: Tieso, Apurao, Soplón, Lapidao y los jefes Don Pala y El Capitán.
-- **Vela:** lo que te levanta una vez si juegas solo.
+- **Vela:** lo que te levanta una vez si juegas solo. En Desvelo, cada jefe la devuelve.
 - **Olla:** sancocho que deja un muerto y cura.
 - **Tic:** un sesentavo de segundo.
 - **Foto:** el estado de la partida que manda el servidor.

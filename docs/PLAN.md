@@ -16,8 +16,8 @@ Se paga una vez y te llevas esto:
 | Mapas | La Plaza | 4 °: Plaza, Puerto, Cafetal y Feria | 2 |
 | Jefes | Don Pala | 4 ° | 2 |
 | Muertos distintos, sin contar jefes | 4 | 8 ° | 4 |
-| Modos | Noche | 3 °: Noche, Desvelo y Procesión | 1 |
-| Dificultades | 2 | 3 ° | 1 |
+| Modos | Noche | 3 °: Noche, Desvelo y Procesión | 2 |
+| Dificultades | 2 | 3 ° | 3 |
 | Obras para defenderte | 3 | 6 ° | 3 |
 | Mejoras que salen en la noche | todas las de sus clases | 40 ° | 25 |
 | Con quién | solo o con compañeros del juego | y hasta 4 por enlace o en la fila | hecho y apagado |
@@ -42,8 +42,8 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 ### ✓ 0.1 · Una noche en la plaza
 ### ✓ 0.2 · Clases, taller y El Puerto
 
-### 0.3 · Desvelo y dificultades
-- **Entra:** el modo **Desvelo**, campanadas sin fin, con una seña distinta cada noche y un jefe cada cinco; tres dificultades (**Tranquila, Normal y Brava**) que también cambian la paga; tus marcas por mapa; y poder irse a dormir sin perder lo ganado. El juego se prueba en Chrome y Firefox de verdad con cada cambio.
+### ✓ 0.3 · Desvelo y dificultades
+- **Entra:** el modo **Desvelo**, campanadas sin fin, con señas que cambian cada campanada y un jefe cada cinco; tres dificultades (**Tranquila, Normal y Brava**) que también cambian la paga; tus marcas por mapa; y poder irse a dormir sin perder lo ganado. El juego se prueba en Chrome y Firefox de verdad con cada cambio.
 - **Lista cuando:** Desvelo llega a la campanada 30 sin trabarse, cada dificultad se nota al medirla, y la sala en línea entiende el modo y la dificultad.
 
 ### 0.4 · El primer rato

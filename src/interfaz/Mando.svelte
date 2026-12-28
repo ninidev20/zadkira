@@ -41,7 +41,7 @@
 <div class={['barra farol', { mal: u.farol < 0.3, sopla: u.soplan }]} style={en(s.farol)}><Icono n="llama" t={24} /><div><b>Farol {Math.round(u.farol * 100)} %</b><i><em style:width="{u.farol * 100}%"></em></i></div></div>
 {#if dedos}<button class="pausa" data-b="pausa" aria-label="Pausa" style={en(s.pausa)}><Icono n="pausa" t={22} /></button>{/if}
 <div class="clavos" style={en(dedos ? s.clavos : { ...s.clavos, x: s.vida.x })} aria-label="Clavos"><Icono n="clavo" t={20} />{u.clavos}</div>
-<div class="oleada" style={en(s.oleada)}><b>Campanada {u.oleada} de {u.de}</b><span>{u.fase === 'prepara' ? `Suena en ${mmss(u.reloj)}` : u.fase === 'pelea' ? (u.jefe ? u.jefe.nombre : `Quedan ${u.quedan}`) : ''}</span></div>
+<div class="oleada" style={en(s.oleada)}><b>Campanada {u.oleada}{u.de ? ` de ${u.de}` : ''}</b><span>{u.fase === 'prepara' ? `Suena en ${mmss(u.reloj)}` : u.fase === 'pelea' ? (u.jefe ? u.jefe.nombre : `Quedan ${u.quedan}`) : ''}</span></div>
 
 {#if u.jefe}<div class={['jefe', { cansado: u.jefe.rendido }]} style={en(s.jefe)}><b>{u.jefe.nombre}</b><i><em style:width="{u.jefe.vida * 100}%"></em></i></div>{/if}
 {#if !eligiendo && !u.jefe && u.consejo}<p class="aviso" style="left:{s.aviso.x}px;top:{s.aviso.y}px;width:{s.aviso.w}px">{u.consejo}</p>{/if}
