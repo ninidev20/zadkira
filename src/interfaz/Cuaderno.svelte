@@ -51,5 +51,5 @@
 	@media (min-aspect-ratio: 1/1) {
 		.cuaderno.muertos { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 8px 16px; } .muertos > * { width: 100%; } .muertos > header, .muertos > .hojas { grid-column: 2; } .muertos > .ventana { grid-column: 1; grid-row: 1 / 4; margin: calc(-1 * max(10px, env(safe-area-inset-top))) 0 calc(-1 * max(10px, env(safe-area-inset-bottom))) calc(-1 * max(12px, env(safe-area-inset-left))); width: auto; } .muertos > .detalle { grid-column: 2; overflow: auto; align-content: start; max-width: 620px; margin: 0; }
 	}
-	@media (max-height: 470px) { .cuaderno { gap: 4px; } h2 { font-size: 28px; } header .flaco { min-height: 44px; padding: 6px 14px; } .quienes { grid-template-columns: repeat(4, minmax(0, 1fr)); } section { min-height: 0; } h3 { font-size: 24px; } }
+	@media (max-height: 470px) { .cuaderno { gap: 4px; } h2 { font-size: 28px; } header .flaco { min-height: 44px; padding: 6px 14px; } .quienes { grid-template-columns: repeat(4, minmax(0, 1fr)); } section { min-height: auto; } h3 { font-size: 24px; } }
 </style>
