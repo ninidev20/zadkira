@@ -10,7 +10,7 @@ import type { Farol } from '../nucleo/procesion';
 import { QUE, type Aviso, type Entrada, type Evento, type Jugador, type Nube, type Obra, type Olla, type Partida, type Vuelo } from '../nucleo/partida';
 
 /** Sube cada vez que cambia lo que viaja: una página vieja se entera y pide recargar. */
-export const VERSION = 9;
+export const VERSION = 10;
 /** Cada cuántos tics sale una foto de la partida, y cada cuántas fotos van las obras. */
 export const CADA = 3, OBRAS_CADA = 4, GENTE = 4;
 export const TIPO = { entradas: 1, foto: 2, eco: 3 } as const;

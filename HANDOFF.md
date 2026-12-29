@@ -1,6 +1,6 @@
 # Cómo está Zadkira · 29 dic 2026
 
-**Versión 0.11.** Se juega solo, con amigos o con gente al azar, y se escoge en el menú; las salas están hechas y apagadas. Cuatro mapas, seis clases con tres armas cada una, taller, tres modos (Noche, Desvelo y Procesión), tres dificultades, guía de la primera campanada, teclas a gusto, noche a medias y copia de lo ganado. No está publicado: se juega compilándolo o en una página privada de prueba.
+**Versión 0.12.** Tiene treinta logros, ropa, la noche del día, el cuaderno y un final. Se juega solo, con amigos o con gente al azar, y se escoge en el menú; las salas están hechas y apagadas. Cuatro mapas, seis clases con tres armas cada una, taller, tres modos (Noche, Desvelo y Procesión), tres dificultades, guía de la primera campanada, teclas a gusto, noche a medias y copia de lo ganado. No está publicado: se juega compilándolo o en una página privada de prueba.
 
 ## Dónde está cada cosa
 - `src/nucleo/armas.ts` armas, modificaciones y árbol, en datos · `pelea.ts` cómo se usan · `progreso.ts` hierro, experiencia y taller · `jefe.ts` los cuatro jefes · `juegos.ts` los de la Feria · `mundo.ts` los cuatro mapas y `MAPAS` · `modos.ts` modos, dificultades y las campanadas de Desvelo · `procesion.ts` la ruta, el vecino, cargar y alzar el farol, los altares. `p.farol` dice dónde está el farol en todos los modos.
@@ -10,8 +10,8 @@
 - `src/interfaz/Taller.svelte` el taller. «Abrir todo para probar» usa un progreso aparte (`ajustes.prueba`): quitarlo antes de publicar.
 
 ## Probado
-- 331 pruebas: reglas, cada arma, cada modificación, cada rama del árbol, los cuatro mapas, los cuatro jefes, los juegos de la Feria, las cuatro noches seguidas, taller, guardado roto, acomodo de 320 px a 4K, red y salas.
-- El juego compilado sin navegador, en diez partes: noche completa, Don Pala, taller más Puerto más El Capitán, Desvelo, la guía con la noche guardada, la Procesión, el Pescador, el Cafetal, la Bombera con el Cocinero, y la Feria. También con toques de mentira en 360×640.
+- 346 pruebas: reglas, cada arma, cada modificación, cada rama del árbol, los cuatro mapas, los cuatro jefes, los juegos de la Feria, las cuatro noches seguidas, taller, guardado roto, acomodo de 320 px a 4K, red y salas.
+- El juego compilado sin navegador, en once partes: noche completa, Don Pala, taller más Puerto más El Capitán, Desvelo, la guía con la noche guardada, la Procesión, el Pescador, el Cafetal, la Bombera con el Cocinero, la Feria, y la noche del día con los logros, la ropa y el cierre. También con toques de mentira en 360×640.
 - Lo que iría al sitio, compilado (`bun run build:cf`) y corriendo sobre el motor de Cloudflare en una máquina local (`bun run sitio`): la página en /zadkira/, la fila, la sala por código y llegar a mitad de la noche, con dos juegos a la vez.
 - Dos juegos compilados contra el servidor local: mapa escogido, arma y modificaciones de cada quien, sala por código, fila, llegar tarde y señas; en Procesión, uno carga el farol y el otro lo ve en sus manos.
 - Red mala simulada (más de 200 ms de ida y vuelta, con tembleque): sin brincos, 2 cm de corrección media.

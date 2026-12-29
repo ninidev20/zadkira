@@ -146,6 +146,6 @@ export const equipoBase = (o: Oficio): Equipo => ({ arma: armasDe(o)[0], nivel: 
 /** Deja un equipo posible: nada de otra clase, ni más puestos, ni más puntos de los que existen. También lo usa el servidor. */
 export function equipoSano(o: Oficio, e: unknown): Equipo {
 	const q = (e && typeof e === 'object' ? e : {}) as Partial<Record<keyof Equipo, unknown>>, k = armasDe(o).find((a) => a === q.arma) ?? armasDe(o)[0], nivel = Math.max(1, Math.min(NIVEL_ARMA, Math.round(Number(q.nivel)) || 1));
-	const lista = <T extends string>(l: unknown, vale: T[]) => (Array.isArray(l) ? vale.filter((x) => l.includes(x)) : []), ramas = lista(q.ramas, ramasDe(o));
-	return { arma: k, nivel, mods: lista(q.mods, modsDe(k)).slice(0, puestos(nivel)), ramas: ramas.filter((x) => ramas.filter((y) => RAMAS[y].rama === RAMAS[x].rama && RAMAS[y].paso < RAMAS[x].paso).length === RAMAS[x].paso), ...(q.ropa ? { ropa: ropaSana(q.ropa) } : {}) };
+	const lista = <T extends string>(l: unknown, vale: T[]) => (Array.isArray(l) ? vale.filter((x) => l.includes(x)) : []), ramas = lista(q.ramas, ramasDe(o)), ropa = ropaSana(q.ropa);
+	return { arma: k, nivel, mods: lista(q.mods, modsDe(k)).slice(0, puestos(nivel)), ramas: ramas.filter((x) => ramas.filter((y) => RAMAS[y].rama === RAMAS[x].rama && RAMAS[y].paso < RAMAS[x].paso).length === RAMAS[x].paso), ...(ropa.traje || ropa.espalda ? { ropa } : {}) };
 }

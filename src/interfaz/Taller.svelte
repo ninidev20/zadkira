@@ -1,15 +1,19 @@
 <script lang="ts">
 	// El taller: donde el hierro se vuelve armas, mejoras y modificaciones, y los puntos abren el árbol de tu clase.
+	import { onDestroy } from 'svelte';
 	import { PRIVADA } from '../juego/ajustes';
 	import type { Juego } from '../juego/juego.svelte';
 	import { sonar } from '../juego/sonido';
 	import { ARMAS, armasDe, costoNivel, costoRama, MODS, modsDe, NIVEL_ARMA, NOMBRE_RAMA, puestos, RAMAS, ramasDe, type ClaveArma, type ClaveMod, type ClaveRama } from '../nucleo/armas';
 	import { LISTA_OFICIOS, OFICIOS, type Oficio } from '../nucleo/datos';
-	import { abrirRama, comprarArma, comprarMod, nivelClase, NIVEL_CLASE, ponerMod, puntos, reiniciarRamas, subirArma } from '../nucleo/progreso';
+	import { abrirRama, comprarArma, comprarMod, nivelClase, NIVEL_CLASE, ponerMod, puntos, reiniciarRamas, subirArma, vestirse } from '../nucleo/progreso';
+	import { LISTA_LOGROS, logro, ropero } from '../nucleo/logros';
+	import { ESPALDAS, LISTA_ESPALDAS, LISTA_TRAJES, TRAJES, type Ropa } from '../nucleo/ropa';
+	import { ventana } from './ventana';
 	import Icono from './Icono.svelte';
 	import type { Icono as Dibujo } from './iconos';
 	let { j }: { j: Juego } = $props();
-	let hoja = $state<'armas' | 'clase'>('armas'), dice = $state(''), rama = $state<ClaveRama | null>(null), cierra: HTMLButtonElement;
+	let hoja = $state<'armas' | 'clase' | 'ropa'>('armas'), dice = $state(''), rama = $state<ClaveRama | null>(null), cierra: HTMLButtonElement;
 	/** El dibujo de cada rama; sin dibujo, sale el arma que lleva. */
 	const DE_RAMA: Record<Oficio, (Dibujo | undefined)[]> = { herrera: ['herradura', 'corazon', 'barricada'], electricista: ['corriente', undefined, 'torreta'], curandera: ['corro', 'humo', 'llama'], pescador: ['red', 'ola', 'clavo'], bombera: ['sirena', 'cortina', 'hacha'], cocinero: ['sazon', 'carnada', 'cuchillos'] };
 	const p = $derived(j.mio), o = $derived(j.ajustes.oficio);
@@ -25,21 +29,35 @@
 	const abierta = (k: ClaveRama) => p.ramas[o].includes(k), sigue = (k: ClaveRama) => !abierta(k) && ramasDe(o).every((x) => RAMAS[x].rama !== RAMAS[k].rama || RAMAS[x].paso >= RAMAS[k].paso || abierta(x));
 	function cerrar() { j.taller = false; j.vestir(); }
 	function prueba() { j.ajustes.prueba = !j.ajustes.prueba; mira = j.mio.lleva[o]; dice = j.ajustes.prueba ? 'Todo abierto. Lo tuyo de verdad no se toca.' : 'De vuelta a lo tuyo.'; j.vestir(); }
+	const hay = $derived(ropero(p.hoja.logros)), puesta = $derived(p.hoja.ropa[o]);
+	/** Con qué logro se gana cada prenda. */
+	const conCual = (k: string) => { const l = LISTA_LOGROS.map(logro).find((q) => ('traje' in q.da && q.da.traje === k) || ('espalda' in q.da && q.da.espalda === k)); return l ? l.que : ''; };
+	function ir(h: typeof hoja) { hoja = h; dice = ''; j.mostrar(h === 'ropa' ? 'ropa' : ''); }
+	function poner(q: { traje?: string; espalda?: string }) { const no = vestirse(p, o, q), k = (q.traje || q.espalda) as string; j.mostrar('ropa', { atras: !!q.espalda }); hace(no && k ? `Se gana así: ${conCual(k)}` : no); if (no) j.probar({ ...$state.snapshot(puesta), ...q } as Ropa); }
+	onDestroy(() => j.mostrar(''));
 	$effect(() => { cierra.focus(); });
 </script>
 
 <svelte:window onkeydown={(e) => { if (e.key === 'Escape') cerrar(); }} />
-<div class="taller" role="dialog" aria-modal="true" aria-label="Taller">
+<div class={['taller', { deja: hoja === 'ropa' }]} role="dialog" aria-modal="true" aria-label="Taller">
 	<header>
 		<h2>Taller</h2>
 		<p class="hierro" aria-label="{p.hierro} de hierro"><Icono n="hierro" t={24} /><b>{p.hierro}</b></p>
 		<button class="flaco" bind:this={cierra} onclick={cerrar}>Listo</button>
 	</header>
 	<div class="clases" role="group" aria-label="Clase">{#each LISTA_OFICIOS as k (k)}<button class={{ va: o === k }} aria-pressed={o === k} onclick={() => clase(k)}>{OFICIOS[k].nombre}</button>{/each}</div>
-	<div class="hojas" role="tablist"><button role="tab" aria-selected={hoja === 'armas'} onclick={() => { hoja = 'armas'; dice = ''; }}>Armas</button><button role="tab" aria-selected={hoja === 'clase'} onclick={() => { hoja = 'clase'; dice = ''; }}>Clase{#if libre > 0}<i>{libre > 99 ? '' : libre}</i>{/if}</button></div>
+	<div class="hojas" role="tablist"><button role="tab" aria-selected={hoja === 'armas'} onclick={() => ir('armas')}>Armas</button><button role="tab" aria-selected={hoja === 'ropa'} onclick={() => ir('ropa')}>Ropa</button><button role="tab" aria-selected={hoja === 'clase'} onclick={() => ir('clase')}>Clase{#if libre > 0}<i>{libre > 99 ? '' : libre}</i>{/if}</button></div>
 
+	{#if hoja === 'ropa'}<div class="ventana" {@attach ventana(j)}></div>{/if}
 	<div class="cuerpo">
-		{#if hoja === 'armas'}
+		{#if hoja === 'ropa'}
+			<h3>Trajes <small>{hay.trajes.length} de {LISTA_TRAJES.length}</small></h3>
+			<div class="prendas" role="group" aria-label="Trajes"><button class={{ va: !puesta.traje }} aria-pressed={!puesta.traje} onclick={() => poner({ traje: '' })}><span class="telas"></span><b>El de siempre</b></button>
+				{#each LISTA_TRAJES as k (k)}<button class={{ va: puesta.traje === k, no: !hay.trajes.includes(k) }} aria-pressed={puesta.traje === k} onclick={() => poner({ traje: k })}><span class="telas">{#each TRAJES[k].tela.slice(0, 4) as c, i (i)}<i style:background="#{c.toString(16).padStart(6, '0')}"></i>{/each}</span><b>{TRAJES[k].nombre}</b></button>{/each}</div>
+			<h3>En la espalda <small>{hay.espaldas.length} de {LISTA_ESPALDAS.length}</small></h3>
+			<div class="prendas" role="group" aria-label="En la espalda"><button class={{ va: !puesta.espalda }} aria-pressed={!puesta.espalda} onclick={() => poner({ espalda: '' })}><b>Nada</b></button>
+				{#each LISTA_ESPALDAS as k (k)}<button class={{ va: puesta.espalda === k, no: !hay.espaldas.includes(k) }} aria-pressed={puesta.espalda === k} onclick={() => poner({ espalda: k })}><b>{ESPALDAS[k]}</b></button>{/each}</div>
+		{:else if hoja === 'armas'}
 			<div class="armas" role="group" aria-label="Armas de tu clase">
 				{#each armasDe(o) as k (k)}<button class={{ va: mira === k, no: !p.armas[k] }} aria-pressed={mira === k} onclick={() => lleva(k)}><Icono n={k} t={34} /><b>{ARMAS[k].nombre}</b><small>{p.armas[k] ? (p.lleva[o] === k ? 'La llevas' : `Nivel ${p.armas[k]}`) : `${ARMAS[k].precio} hierro`}</small></button>{/each}
 			</div>
@@ -79,7 +97,9 @@
 	.taller > * { width: min(720px, 100%); margin: 0 auto; flex: none; }
 	header { display: flex; align-items: center; gap: 12px; } h2 { flex: 1; } .hierro { display: flex; align-items: center; gap: 6px; color: var(--flor); } .hierro b { font-size: 22px; font-variant-numeric: tabular-nums; }
 	.hojas, .clases { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } .clases button { min-height: 44px; font-weight: 700; font-size: clamp(13px, 4.2vw, 17px); background: #ffffff10; color: var(--humo); padding: 4px 2px; } .clases .va { background: var(--violeta); color: #1d0b38; }
-	.hojas { grid-template-columns: 1fr 1fr; gap: 0; border-bottom: 2px solid #ffffff20; } .hojas button { min-height: 44px; font-weight: 700; font-size: 18px; color: var(--humo); margin-bottom: -2px; border-bottom: 3px solid transparent; } .hojas [aria-selected='true'] { color: var(--hueso); border-color: var(--flor); } .hojas i { font-style: normal; font-size: 14px; background: var(--flor); color: #2a1006; padding: 1px 6px; margin-left: 6px; }
+	.hojas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-bottom: 2px solid #ffffff20; } .hojas button { min-height: 44px; font-weight: 700; font-size: 18px; color: var(--humo); margin-bottom: -2px; border-bottom: 3px solid transparent; } .hojas [aria-selected='true'] { color: var(--hueso); border-color: var(--flor); } .hojas i { font-style: normal; font-size: 14px; background: var(--flor); color: #2a1006; padding: 1px 6px; margin-left: 6px; }
+	.deja { background: none; overflow: hidden; } .taller > .ventana { position: relative; z-index: -1; flex: 1 1 0; min-height: 130px; width: 100%; box-shadow: 0 0 0 200vmax var(--noche); }
+	.prendas { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 5px; } .prendas button { display: grid; gap: 4px; align-content: center; min-height: 50px; padding: 5px 6px; background: #ffffff10; font-size: 15px; line-height: 1.1; } .prendas .no { color: var(--humo); } .prendas .no .telas { opacity: .45; } .prendas .va { box-shadow: inset 0 0 0 3px var(--flor); background: #ffffff1c; } .telas { display: flex; height: 12px; } .telas i { flex: 1; }
 	.taller > .cuerpo { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
 	.armas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .armas button { display: grid; justify-items: center; gap: 2px; padding: 9px 2px; background: #ffffff10; min-width: 0; } .armas .no { color: var(--humo); } .armas .va { box-shadow: inset 0 0 0 3px var(--flor); background: #ffffff1c; } small { font-size: 14px; color: var(--flor); font-weight: 600; }
 	.cuerpo > * { flex: none; } .detalle { grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 82px; }
@@ -93,6 +113,8 @@
 	.arbol .sigue { background: #ffffff1c; color: var(--hueso); } .arbol .sigue small { color: var(--flor); } .arbol .va { background: var(--violeta); color: #1d0b38; } .arbol .va + .va::before { background: var(--violeta); } .arbol .elegida { box-shadow: inset 0 0 0 3px var(--flor); }
 	.prueba { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--humo); font-size: 15px; } .prueba input { width: 20px; height: 20px; accent-color: var(--violeta); }
 	.dice { min-height: 22px; text-align: center; font-weight: 600; color: var(--flor); }
+	.deja > .cuerpo { flex: 1.25 1 0; }
+	@media (min-aspect-ratio: 1/1) { .deja { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto; column-gap: 16px; } .deja > * { grid-column: 2; width: 100%; } .deja > .ventana { grid-column: 1; grid-row: 1 / 6; margin: calc(-1 * max(10px, env(safe-area-inset-top))) 0 calc(-1 * max(10px, env(safe-area-inset-bottom))) calc(-1 * max(12px, env(safe-area-inset-left))); width: auto; } }
 	@media (max-width: 560px) { .clases { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 	@media (max-height: 470px) { .taller { gap: 4px; } h2 { font-size: 28px; } header .flaco { min-height: 40px; padding: 6px 14px; } .dice { min-height: 18px; font-size: 14px; } }
 </style>

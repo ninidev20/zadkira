@@ -35,4 +35,10 @@
 - **Fila:** manda a los desconocidos a una sala que ya tenga a alguien. **Sala:** hasta cuatro personas en la misma noche; las de la fila son públicas y su código empieza por q.
 - **Compañero del juego:** el que maneja el juego. Cubre los puestos libres y el de quien se cae.
 - **Relevar:** tomar un puesto a mitad de la noche.
+- **Logro:** algo que se cumple una vez y da hierro o una prenda. Se cuenta al terminar la noche.
+- **Hoja:** los logros, el cuaderno, la ropa y las noches del día de cada quien, dentro de su progreso.
+- **Traje:** colores para el uniforme de cualquier clase. **Espalda:** lo que se lleva atrás. Ninguno cambia la pelea.
+- **Noche del día (La de hoy):** mapa, modo, clase y semilla que salen de la fecha, iguales para todos.
+- **Cuaderno:** los logros y los muertos que ya conoces.
+- **Muestra:** lo que la vitrina enseña de cerca, por una ventana de la hoja que esté abierta.
 - **Seña rápida:** una de las cuatro cosas que se le pueden decir a otro. No es la seña de Desvelo.
