@@ -28,6 +28,7 @@
 	{#if j.aparato !== 'tactil'}<button class="flaco" aria-expanded={abre === 'teclas'} onclick={() => abrir('teclas')}>Teclas</button>{/if}
 	<button class="flaco" aria-expanded={abre === 'copia'} onclick={() => abrir('copia')}>Copia de lo tuyo</button>
 </div>
+<p><a href="https://ninidev20.dev/privacidad" target="_blank">Contamos cuánta gente juega, sin saber quién eres</a></p>
 {#if abre === 'teclas'}<Teclas {j} />
 {:else if abre === 'copia'}
 	<p>Lo que ganas vive en este navegador. Con este texto te lo llevas a otro.</p>
