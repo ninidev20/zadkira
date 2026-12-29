@@ -18,11 +18,12 @@ const boton = (p: Page, name: string) => p.getByRole('button', { name, exact: tr
 // Solo.
 {
 	const { c, p, ms, r } = await abre(390, 844); dice(`abre en ${ms} ms, respuesta ${r?.status()}, ${(await r?.allHeaders())?.['content-encoding'] ?? 'sin comprimir'}`); if (await p.getByText('Abrir todo para probar').count()) fallas.push('se ve el interruptor de probar'); await retrata(p, 'menu');
+	if (await listo(p, 'window.zadkira.demo === true', 'no salió la demo')) { await boton(p, 'Cocinero'); if (!(await p.getByText('Muy pronto. Todavía no se puede comprar.').isVisible())) fallas.push('demo: no dice «Muy pronto»'); if (await p.getByText('USD').count()) fallas.push('demo: enseña un precio'); await retrata(p, 'completo'); await boton(p, 'Seguir con la demo'); dice('demo: con candados y «Muy pronto»'); }
 	await boton(p, 'Solo'); await boton(p, 'A la plaza'); if (await listo(p, 'window.zadkira.pantalla === "jugando"', 'solo: no entró a la plaza')) { const a = await j(p, 'return [j.yo.x, j.yo.z]'); await p.keyboard.down('KeyS'); await p.waitForTimeout(2500); await p.keyboard.up('KeyS'); const b = await j(p, 'return [j.yo.x, j.yo.z]'), m = Math.hypot(a[0] - b[0], a[1] - b[1]); if (m < 0.8) fallas.push('solo: no camina'); dice(`solo: entró y caminó ${m.toFixed(1)} m`); await retrata(p, 'solo'); } await c.close();
 }
 const junta = async (con: string, a: Page, b: Page) => {
 	if (!(await listo(b, 'window.zadkira.pantalla === "jugando"', `${con}: Beto no entró`)) || !(await listo(a, 'window.zadkira.p.jugadores.some((q) => q.nombre === "Beto" && !q.bot)', `${con}: Ana no vio llegar a Beto`))) return;
-	const donde = 'return (({ x, z }) => [x, z])(j.p.jugadores.find((q) => q.nombre === "Beto"))'; await b.waitForTimeout(1500); const d = await j(a, donde); await b.keyboard.down('KeyS'); await b.waitForTimeout(2500); await b.keyboard.up('KeyS'); await a.waitForTimeout(1500); const e = await j(a, donde), m = Math.hypot(e[0] - d[0], e[1] - d[1]); if (m < 0.8) fallas.push(`${con}: Ana no vio caminar a Beto`); await retrata(a, con); dice(`${con}: se encontraron y Ana vio caminar a Beto ${m.toFixed(1)} m`);
+	const donde = 'return (({ x, z }) => [x, z])(j.p.jugadores.find((q) => q.nombre === "Beto"))'; await b.waitForTimeout(1500); const d = await j(a, donde); let m = 0; await b.keyboard.down('KeyS'); for (let i = 0; i < 40 && m < 0.8; i++) { await a.waitForTimeout(500); const e = await j(a, donde); m = Math.hypot(e[0] - d[0], e[1] - d[1]); } await b.keyboard.up('KeyS'); if (m < 0.8) fallas.push(`${con}: Ana no vio caminar a Beto`); await retrata(a, con); dice(`${con}: se encontraron y Ana vio caminar a Beto ${m.toFixed(1)} m`);
 };
 // Con amigos: Ana hace la sala y Beto entra con el código.
 {

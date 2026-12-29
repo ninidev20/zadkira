@@ -154,9 +154,8 @@ export class Juego {
 	// ── Salas ─────────────────────────────────────────────────────────────────────────────────────
 	/** Entra a una sala: con código, a la de los amigos; sin código, hace una; `gente` busca la fila. */
 	async entrar(a: string, veces = 0) {
-		// En la demo se entra a la sala de un amigo; hacer una o buscar gente es del juego completo.
-		if (this.demo && !esCodigo(a)) { this.ofrece = true; return; }
-		if (!this.abierto({ oficio: this.ajustes.oficio })) this.ajustes.oficio = DEMO.oficios[0];
+		// En la demo también se juega con amigos y con gente, con lo que trae la demo. En la sala de quien tiene el juego completo se juega lo que esa persona escoja.
+		this.acomodarDemo(); if (!this.abierto({ oficio: this.ajustes.oficio })) this.ajustes.oficio = DEMO.oficios[0];
 		despertar(); this.guardar(); this.red = 'Conectando'; this.sala = null; this.pantalla = 'sala';
 		try {
 			const codigo = a === 'gente' ? ((await (await fetch(`${this.servidor}/fila`, { method: 'POST' })).json()) as { sala: string }).sala : esCodigo(a) ? a : codigoNuevo();

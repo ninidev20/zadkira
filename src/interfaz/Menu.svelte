@@ -52,7 +52,7 @@
 		{:else}
 			<div class="datos"><label><span>Tu nombre</span><input maxlength="14" bind:value={j.ajustes.nombre} placeholder="Tu nombre" autocomplete="off" /></label>
 			{#if con === 'amigos'}<label><span>Código, si tienes</span><input maxlength="7" bind:value={codigo} placeholder="Código" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>{/if}</div>
-			<p class={['explica', con]}>{con === 'amigos' ? 'Hasta cuatro. Haces una sala y mandas el enlace o el código.' : 'Hasta cuatro, en un mapa al azar. Si falta gente, completa el juego.'}</p>
+			<p class={['explica', con]}>{con === 'amigos' ? 'Hasta cuatro. Haces una sala y mandas el enlace o el código.' : 'Hasta cuatro, en La Plaza. Si falta gente, completa el juego.'}</p>
 		{/if}
 		<div class="salir">{#if con === 'solo'}<button class="gordo jugar" onclick={() => j.jugar()}>{IR[j.ajustes.mapa]}</button>
 			{:else if !j.servidor}<button class="gordo jugar" onclick={() => j.conCompaneros()}>Salir con tres</button>

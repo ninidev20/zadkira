@@ -14,7 +14,7 @@
 		<li><b>Cuatro mapas</b> con su jefe: La Plaza, El Puerto, El Cafetal y La Feria</li>
 		<li><b>Seis clases</b> y dieciocho armas, con todas sus mejoras</li>
 		<li><b>Desvelo, Procesión</b> y la dificultad Brava</li>
-		<li><b>Con amigos o con gente</b>, hasta cuatro. Tus amigos entran gratis a tus salas</li>
+		<li><b>Invita gratis:</b> tus amigos entran a tus salas y juegan contigo cualquier mapa</li>
 	</ul>
 	<p>Lo que ya ganaste sigue contigo.</p>
 	<div class="pie">

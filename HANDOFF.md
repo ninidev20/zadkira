@@ -42,8 +42,9 @@ No lleva variables ni secretos: la dirección, las salas y el freno están en `c
 
 Las salas se apagan poniendo `SALAS = false` en `publicar.ts`. La copia del sitio sale sin «Abrir todo para probar». `trustedDependencies` va vacío para que Cloudflare no intente compilar `gl`, que solo hace falta en las pruebas de uno (`bun install` y después `cd node_modules/gl && npx prebuild-install`).
 
-### La demo y la compra (apagadas)
-El juego no decide si se vende: le pregunta a `/cuenta/api/yo` del sitio (`src/juego/tienda.ts`). Si `ventas.zadkira` no viene, va completo. Se enciende en el repo ninidev20.dev, en `catalogo.ts`, dándole `venta` a Zadkira: con `pronto: true` queda la demo sin poder comprar, y sin él se compra. **Las dos cosas esperan el sí del dueño**, porque cierran partes del juego que hoy están abiertas para todos. El servidor de salas no revisa quién compró: el candado está en el navegador.
+### La demo y la compra
+En ninidev20.dev el juego va de **demo**, y completo para quien lo tenga en su cuenta (`juegos` en `/cuenta/api/yo`). Fuera de `/zadkira` (la página suelta, la vista previa) va completo. Todo está en `src/juego/tienda.ts`: qué trae la demo (`DEMO`) y qué se dice mientras no se vende (`PRONTO`: sin precio y sin botón). La fila de gente al azar junta a todos en los mapas de `DE_GENTE` (`publicar.ts`), para que nadie quede fuera.
+La compra está hecha y apagada. Se enciende en el repo ninidev20.dev, en `catalogo.ts`, dándole `venta` a Zadkira, y **espera el sí del dueño**. El servidor de salas no revisa quién compró: el candado está en el navegador.
 
 Para probarlo en tu máquina: `bun run build:cf`, `bun run sitio` y abrir http://localhost:8790/zadkira/ en dos ventanas.
 

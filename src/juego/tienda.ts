@@ -1,6 +1,6 @@
-// La cuenta y la compra viven en ninidev20.dev/cuenta, una sola para todos los juegos. Mientras allá no se
-// venda este, el juego va completo y no se habla de comprar. Si allá dice `pronto`, queda la demo y todavía
-// no se puede comprar. Aquí no se cobra nada ni pasa ninguna tarjeta.
+// La cuenta y la compra viven en ninidev20.dev/cuenta, una sola para todos los juegos. En el sitio el juego va
+// de demo (el dueño, 29 dic 2026), salvo para quien lo tenga en su cuenta. Mientras allá no se venda, dice
+// «Muy pronto» y no se puede comprar. Aquí no se cobra nada ni pasa ninguna tarjeta.
 import { LLAVE } from '../nombre';
 import type { Oficio } from '../nucleo/datos';
 import type { ClaveMapa } from '../nucleo/mundo';
@@ -9,8 +9,10 @@ import { juntar, progresoSano, type Progreso } from '../nucleo/progreso';
 
 export interface Tienda { precio: string; pronto: boolean }
 export interface Cuenta { nombre: string; comprado: boolean }
-/** Una noche entera con su jefe, y todo lo del taller de dos clases. Nunca corta a media partida. */
+/** Una noche entera con su jefe, y todo lo del taller de dos clases, solo, con amigos o con gente. Nunca corta a media partida. */
 export const DEMO = { mapas: ['plaza'] as ClaveMapa[], oficios: ['herrera', 'electricista'] as Oficio[], modos: ['noche'] as ClaveModo[], durezas: ['tranquila', 'normal'] as Dureza[], obras: 3 };
+/** Lo que se dice mientras el sitio no lo venda: sin precio y sin botón. */
+const PRONTO: Tienda = { precio: '', pronto: true };
 const JUEGO = 'zadkira', API = '/cuenta/api/', YA = LLAVE + ':tienda';
 export const CUENTA = '/cuenta', COMPRAR = `/cuenta?comprar=${JUEGO}`;
 /** Solo el sitio tiene cuenta: la página suelta y la de prueba van completas. */
@@ -19,14 +21,14 @@ export const enSitio = () => typeof location === 'object' && /^\/zadkira(\/|$)/.
 export interface Noticia { tienda: Tienda | null; cuenta: Cuenta | null; hay: boolean }
 const NADA: Noticia = { tienda: null, cuenta: null, hay: false };
 /** Lo último que se supo: así nadie ve candados que no le tocan, ni al revés, mientras contesta el sitio. */
-export function recordar(): Noticia { if (!enSitio()) return NADA; try { const d = JSON.parse(localStorage.getItem(YA) ?? 'null') as Noticia | null; return d && typeof d === 'object' ? { ...NADA, ...d } : NADA; } catch { return NADA; } }
+export function recordar(): Noticia { if (!enSitio()) return NADA; const nuevo = { ...NADA, tienda: PRONTO }; try { const d = JSON.parse(localStorage.getItem(YA) ?? 'null') as Noticia | null; return d && typeof d === 'object' ? { ...nuevo, ...d } : nuevo; } catch { return nuevo; } }
 /** Pregunta en el sitio. Nulo si no contestó: se sigue con lo último que se supo. */
 export async function preguntar(): Promise<Noticia | null> {
 	if (!enSitio()) return null;
 	try {
 		const r = await fetch(API + 'yo'); if (!r.ok || !r.headers.get('content-type')?.includes('json')) return null;
 		const d = (await r.json()) as { ventas?: Record<string, { precio?: unknown; pronto?: unknown } | undefined>; cuenta?: { nombre?: unknown; juegos?: unknown } | null; puertas?: Record<string, unknown> }, v = d.ventas?.[JUEGO];
-		const n: Noticia = { tienda: v ? { precio: String(v.precio ?? ''), pronto: v.pronto === true } : null, cuenta: d.cuenta ? { nombre: String(d.cuenta.nombre ?? ''), comprado: Array.isArray(d.cuenta.juegos) && d.cuenta.juegos.includes(JUEGO) } : null, hay: Object.values(d.puertas ?? {}).some(Boolean) };
+		const n: Noticia = { tienda: v ? { precio: String(v.precio ?? ''), pronto: v.pronto === true } : PRONTO, cuenta: d.cuenta ? { nombre: String(d.cuenta.nombre ?? ''), comprado: Array.isArray(d.cuenta.juegos) && d.cuenta.juegos.includes(JUEGO) } : null, hay: Object.values(d.puertas ?? {}).some(Boolean) };
 		try { localStorage.setItem(YA, JSON.stringify(n)); } catch { /* sin guardar */ } return n;
 	} catch { return null; }
 }

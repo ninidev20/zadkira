@@ -3,6 +3,7 @@
 import { equipoSano, type Equipo } from '../src/nucleo/armas';
 import { Bot, completar, MANOS, nombreBot } from '../src/nucleo/bot';
 import { LISTA_OFICIOS, TICS, type Oficio } from '../src/nucleo/datos';
+import { DE_GENTE } from '../publicar';
 import { LISTA_MAPAS, MAPAS, Mundo, type ClaveMapa } from '../src/nucleo/mundo';
 import { REGLAS, reglasSanas, type Reglas } from '../src/nucleo/modos';
 import { avanzar, crearPartida, meter, relevar, total, type Entrada, type Partida } from '../src/nucleo/partida';
@@ -28,7 +29,7 @@ export class Sala {
 	/** En la de amigos lo escoge quien la hizo; con gente toca al azar. */
 	mapa: ClaveMapa = 'plaza'; reglas: Reglas = REGLAS; /** Completar con compañeros del juego. Con gente, siempre. */ llenar: boolean;
 	constructor(readonly codigo: string, readonly publica: boolean, private alCambiar: () => void = () => {}) { this.llenar = publica; this.sortear(); }
-	private sortear() { if (this.publica) this.mapa = LISTA_MAPAS[Math.floor(Math.random() * LISTA_MAPAS.length)]; }
+	private sortear() { if (this.publica) this.mapa = DE_GENTE[Math.floor(Math.random() * DE_GENTE.length)]; }
 
 	get presentes() { return this.puestos.filter((q) => q.cuerda).length; }
 	/** Si todavía recibe gente. Ya empezada también, menos cuando está por acabar. */
