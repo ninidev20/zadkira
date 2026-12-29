@@ -1,5 +1,5 @@
-// Zadkira viviría en ninidev20.dev/zadkira, con el mismo esquema que Noctara y Myria. TODAVÍA NO SE HA
-// DESPLEGADO: hacerlo espera el sí del dueño. En Workers Builds: `bun run build:cf` y `bunx cf deploy --prebuilt`.
+// Zadkira vive en ninidev20.dev/zadkira, con el mismo esquema que Pumzaka, Noctara y Myria.
+// Workers Builds: build `bun run build:cf`, deploy `bunx cf deploy --prebuilt`.
 import { bindings, defineConfig, exports, triggers } from 'cf/config';
 import { prendidas, RUTA } from './publicar.ts';
 export default defineConfig({

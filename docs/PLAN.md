@@ -20,7 +20,7 @@ Se paga una vez y te llevas esto:
 | Dificultades | 2 | 3 ° | 3 |
 | Obras para defenderte | 3 | 6 ° | 6 |
 | Mejoras que salen en la noche | todas las de sus clases | 40 ° | 40 |
-| Con quién | solo o con compañeros del juego | y hasta 4: con amigos por enlace o código, o con gente al azar | hecho y apagado |
+| Con quién | solo o con compañeros del juego | y hasta 4: con amigos por enlace o código, o con gente al azar | encendido, en pruebas |
 
 - **No se acaba en una tarde.** Cada mapa se juega en tres modos y tres dificultades, cada clase pelea distinto, y Desvelo no tiene final.
 - **Lo que ganas es tuyo.** El hierro y la experiencia salen de jugar. Nunca se venden, no hay monedas ni suscripción.
@@ -82,7 +82,7 @@ Lo pidió el dueño el 28 dic 2026: que se pueda jugar solo, con amigos o con ge
 - **Entra:** el menú pregunta con quién juegas (**Solo, Con amigos, Con gente**) y cada una lleva a lo suyo: tu noche, una sala con enlace y código, o la fila. Señas rápidas en vez de chat °.
 - **Quedó así °:** en la fila puedes salir de una vez con compañeros del juego, y si alguien llega después toma el puesto de uno de ellos, a mitad de la noche y con las mejoras que le tocarían. También entra tarde un amigo con el enlace. Quien hace la sala decide si los puestos libres los cubre el juego. Las señas son cuatro: Aquí, Ayuda, Al farol y Gracias. Los nombres groseros se cambian solos.
 - **Lista cuando:** dos navegadores de verdad se encuentran, uno llegando a mitad, contra el servidor de aquí, y dos juegos juegan juntos sobre el motor de Cloudflare en una máquina local.
-- **Falta, y espera el sí del dueño:** desplegar en ninidev20.dev/zadkira y encender las salas. Después, cuatro personas en casas distintas tienen que terminar una noche.
+- **Sí del dueño, 28 dic 2026:** publicar en ninidev20.dev/zadkira, en pruebas, completa y gratis por ahora, con las salas encendidas. Falta que cuatro personas en casas distintas terminen una noche.
 
 ### 0.12 · Ganas de volver
 - **Entra:** 30 logros que saltan al conseguirlos y dan ropa para tu clase; la noche del día, igual para todos; el cuaderno, con todo lo que has visto y tumbado; un final para quien complete los cuatro mapas.
