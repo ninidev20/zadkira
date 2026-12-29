@@ -54,9 +54,9 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 - **Entra:** el farol sale de su pedestal a prender siete altares y vuelve con el jefe del mapa encima. Lo lleva un vecino, despacio y solo si lo acompañan, o alguien del grupo, más rápido pero sin poder pelear: solo alzarlo para apartarlos °. Lo construido se recoge en cada altar y devuelve casi todos los clavos °. La ruta cambia cada noche. En los dos mapas.
 - **Lista cuando:** cada clase tiene algo que hacer en la marcha y se gana y se pierde por razones claras.
 
-### 0.6 · Que suene
-- **Entra:** una música por mapa que crece con el peligro, un tema para cada jefe, voces de los muertos por clase, ambiente (grillos, mar, viento) y volumen aparte para música, efectos y ambiente. Todo fabricado por código, sin descargas.
-- **Lista cuando:** con los ojos cerrados se sabe qué viene, por dónde y si el farol sufre, y nada satura.
+### ✓ 0.6 · Que suene
+- **Entra:** una música por mapa que crece con el peligro, otra para la Procesión, un tema para cada jefe, voces de los muertos por clase, ambiente (grillos, mar, viento y cosas lejos) y volumen aparte para música, efectos y ambiente. Todo fabricado por código, sin descargas.
+- **Lista cuando:** cada voz es distinta al medirla, lo de atrás suena tapado, el farol se oye sufrir y nada satura. Que guste se comprueba oyéndolo: el dueño primero, y gente en la 0.15.
 
 ### 0.7 · El Pescador
 - **Entra:** la cuarta clase. Amarra y junta: Arpón, Remo y Atarraya; Red y Ola; nueve mejoras en tres ramas; cuatro modificaciones nuevas.

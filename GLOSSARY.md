@@ -4,6 +4,7 @@
 - **Modo:** cómo se juega: Noche, Desvelo o Procesión. **Dureza:** la dificultad: tranquila, normal o brava. Los dos juntos son las **reglas**.
 - **Desvelo:** noche sin final, con un jefe cada cinco campanadas. **Seña:** lo que hace distinta a una campanada de Desvelo.
 - **Procesión:** el farol sale a prender siete altares y vuelve. **Tramo:** de un altar al siguiente; en el código es la `oleada`. **Vecino:** quien lleva el farol si nadie más lo carga. **Alzar:** lo único que puede hacer quien lo carga: aparta a los que tenga cerca.
+- **Tema:** la música de un mapa, de la Procesión o de un jefe. **Capa:** un instrumento del tema, que entra cuando el peligro llega a su punto.
 - **Guía:** la primera campanada como maestra, un paso a la vez. **Noche a medias:** la que se guardó para seguirla.
 - **Copia:** un texto con todo lo ganado, para llevarlo a otro navegador.
 - **Marca:** lo más lejos que has llegado en un mapa, un modo y una dificultad.

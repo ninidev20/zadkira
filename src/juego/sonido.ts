@@ -1,6 +1,8 @@
 // Todos los sonidos se fabrican al abrir: ruido, golpes y tonos sumados a mano. No se descarga nada.
 // La fábrica viene de Pumzaka; las recetas son de aquí.
 import { Azar } from '../nucleo/azar';
+import type { ClaveMapa } from '../nucleo/mundo';
+import { notasDe, segundosPaso, TEMAS, type ClaveTema } from './musica';
 
 const FS = 32000;
 type Onda = (t: number, z: Azar) => number;
@@ -77,22 +79,57 @@ const RECETAS: Record<string, [number, () => Onda]> = {
 	bombo: [0.34, () => junta((t) => baja(t, 150, 52, 26) * ex(t, 11) * 1.1, ruido(() => 1200, (t) => ex(t, 90) * 0.4))],
 	caja: [0.16, () => junta((t) => baja(t, 330, 190, 50) * ex(t, 30) * 0.6, ruido((t) => 2600 + 2000 * ex(t, 40), (t) => ex(t, 34) * 0.8))],
 	maraca: [0.08, () => ruido(() => 9000, (t) => Math.min(1, t * 200) * ex(t, 60) * 0.9)],
-	bajo: [0.5, () => (t) => Math.tanh(Math.sin(T * 55 * t) * 1.8 + Math.sin(T * 110 * t) * 0.4) * ex(t, 5) * 0.7 * Math.min(1, t * 200)]
+	bajo: [0.5, () => (t) => Math.tanh(Math.sin(T * 55 * t) * 1.8 + Math.sin(T * 110 * t) * 0.4) * ex(t, 5) * 0.7 * Math.min(1, t * 200)],
+	// Instrumentos. La nota de cada uno está en BASE, en `musica.ts`.
+	clave: [0.09, () => junta(clic(2480, 60, 0.6), clic(3900, 90, 0.2))],
+	platillo: [1.1, () => junta(ruido((t) => 5200 + 4600 * ex(t, 4), (t) => ex(t, 4.5)), (t) => Math.sin(T * 3170 * t) * Math.sin(T * 4410 * t) * ex(t, 6) * 0.3)],
+	cuerda: [0.9, () => { const n = Math.floor(FS / 220), b = new Float32Array(n + 1); let i = -1; return (t, z) => { if (i < 0) { for (let k = 0; k <= n; k++) b[k] = z.n() * 2 - 1; i = 0; } const y = b[i], k = (i + 1) % n; b[i] = (y + b[k]) * 0.4985; i = k; return y * Math.min(1, t * 500) * ex(t, 1.5); }; }],
+	marimba: [0.7, () => (t) => (Math.sin(T * 440 * t) * ex(t, 6.5) + Math.sin(T * 1760 * t) * ex(t, 20) * 0.32 + Math.sin(T * 4312 * t) * ex(t, 60) * 0.12) * Math.min(1, t * 700)],
+	acordeon: [0.46, () => (t) => { let s = 0; for (const f of [438.4, 441.7]) for (let h = 1; h < 8; h++) s += (Math.sin(T * f * h * t) / h) * (h % 2 ? 1 : 0.6); return s * 0.3 * Math.min(1, t * 38) * Math.min(1, (0.46 - t) * 14); }],
+	flauta: [0.6, () => { const a = ruido(() => 2600, () => 1); return (t, z) => { const v = 440 * t + 0.35 * Math.sin(T * 5.2 * t) * Math.min(1, t * 3); return (Math.sin(T * v) + Math.sin(T * 2 * v) * 0.22 + Math.sin(T * 3 * v) * 0.07 + a(t, z) * 0.3) * Math.min(1, t * 26) * Math.min(1, (0.6 - t) * 7); }; }],
+	clarinete: [0.85, () => (t) => { let s = 0; for (const [h, a] of [[1, 1], [2, 0.08], [3, 0.55], [5, 0.3], [7, 0.16], [9, 0.07]]) s += Math.sin(T * 440 * h * t + 0.02 * Math.sin(T * 5 * t) * h) * a; return s * 0.5 * Math.min(1, t * 24) * Math.min(1, (0.85 - t) * 5); }],
+	tuba: [0.6, () => (t) => Math.tanh((Math.sin(T * 110 * t) + Math.sin(T * 220 * t) * 0.5 + Math.sin(T * 330 * t) * 0.28) * (1 + 1.6 * ex(t, 7))) * Math.min(1, t * 32) * ex(t, 2.4) * Math.min(1, (0.6 - t) * 9)],
+	coro: [2.2, () => (t) => { let s = 0; for (const [f, d] of [[219.1, 0], [220.6, 1.1], [221.4, 2.3]]) for (const [h, a] of [[1, 1], [2, 0.7], [3, 0.55], [4, 0.22], [5, 0.1]]) s += Math.sin(T * f * h * t + d * h + 0.12 * h * Math.sin(T * 4.6 * t + d)) * a; return s * 0.2 * Math.min(1, t * 6) * Math.min(1, (2.2 - t) * 1.4); }],
+	campanon: [3, () => bronce(220, 1.3, 1)],
+	// Voces: cada clase de muerto se reconoce sin verla.
+	jadeo: [0.62, () => junta(...[0, 0.2, 0.38].map((d) => tras(d, junta(ruido((t) => 1300 + 1500 * Math.sin(Math.min(1, t * 8) * 3.14), (t) => Math.sin(Math.min(1, t * 7) * 3.14) * 0.9), (t) => garganta(330 - 300 * t, 52, 1.4)(t, null as never) * Math.sin(Math.min(1, t * 8) * 3.14) * 0.22))))],
+	susurro: [1.5, () => { const a = ruido((t) => 1500 + 500 * Math.sin(t * 5), () => 1); return (t, z) => { const e = Math.sin(Math.min(1, t / 1.5) * 3.14); return (a(t, z) * 0.8 + Math.sin(T * (820 * t + 26 * Math.sin(t * 4.4))) * (0.4 + a(t, z)) * 0.4) * e; }; }],
+	arrastra: [1.3, () => { let g = 0; const a = ruido((t) => 700 + 500 * Math.sin(t * 9), () => 1); return (t, z) => { if (z.n() < 0.002) g = 0.4 + z.n() * 0.9; g *= 0.9993; return (a(t, z) * g * 1.7 + garganta(66 + 10 * Math.sin(t * 5), 17, 2)(t, z) * 0.28) * Math.min(1, t * 8) * Math.min(1, (1.3 - t) * 4); }; }],
+	rasca: [1.1, () => junta(ruido((t) => 900 + 2400 * t, (t) => Math.min(1, t * 12) * ex(t, 2.2) * 1.1), tras(0.7, bronce(420, 7, 0.6)), (t) => garganta(62, 15, 2.4)(t, null as never) * Math.min(1, t * 5) * ex(t, 2) * 0.4)],
+	burbuja: [1.3, () => junta(...[0, 0.13, 0.22, 0.4, 0.52, 0.66, 0.9].map((d, i) => tras(d, (t: number) => Math.sin(T * (150 + i * 23) * t * (1 + t * 5)) * Math.min(1, t * 60) * ex(t, 17) * 0.8)), (t) => garganta(58 + 8 * Math.sin(t * 6), 13, 2.2)(t, null as never) * Math.min(1, t * 5) * ex(t, 1.8) * 0.4)],
+	// El farol: arde bajito, y cuando le queda poco se le oye el corazón.
+	arde: [0.9, () => { let g = 0; const a = ruido(() => 2600, () => 1); return (t, z) => { if (z.n() < 0.0012) g = 0.5 + z.n(); g *= 0.994; return (a(t, z) * (0.12 + g) + Math.sin(T * 523 * t) * 0.05) * Math.sin(Math.min(1, t / 0.9) * 3.14); }; }],
+	latido: [0.55, () => junta((t) => baja(t, 92, 42, 24) * ex(t, 13) * 1.2, tras(0.2, (t) => baja(t, 78, 38, 24) * ex(t, 14) * 0.9))],
+	// Fondo. Los tres primeros se repiten sin que se note la costura.
+	grillos: [4, () => (t) => { let s = 0; for (const [f, r, c, d] of [[4180, 31, 1, 0], [4610, 27, 0.75, 0.31], [3890, 34, 0.5, 0.62], [5030, 29, 1.25, 0.15]]) { const u = (t * c + d) % 1; if (u < 0.42) s += Math.sin(T * f * t) * Math.max(0, Math.sin(T * r * u)) * Math.sin((u / 0.42) * 3.14); } return s * 0.3; }],
+	viento: [7, () => ruido((t) => 260 + 190 * Math.sin((t / 7) * T) + 90 * Math.sin((t / 7) * T * 3), (t) => 0.62 + 0.38 * Math.sin((t / 7) * T + 1))],
+	mar: [8, () => { const a = ruido((t) => 380 + 900 * Math.max(0, Math.sin((t / 8) * T * 2)) ** 2, () => 1), b = ruido(() => 4200, () => 1); return (t, z) => { const o = Math.max(0, Math.sin((t / 8) * T * 2)) ** 2; return a(t, z) * (0.45 + 0.75 * o) + b(t, z) * o * 0.16; }; }],
+	buho: [1.6, () => junta(...[[0, 0.22], [0.42, 0.7]].map(([d, l]) => tras(d, (t: number) => Math.sin(T * (392 * t - 14 * t * t)) * Math.sin(Math.min(1, t / l) * 3.14) * 0.7)))],
+	perro: [0.9, () => junta(...[0, 0.34].map((d) => tras(d, (t: number) => garganta(310 - 420 * t, 40, 1.2)(t, null as never) * Math.min(1, t * 60) * ex(t, 15) * 0.7)))],
+	viga: [1.4, () => (t) => Math.sin(T * (190 + 60 * Math.sin(t * 5) + 30 * Math.sin(t * 13)) * t * 0.6) * Math.max(0, Math.sin(T * 23 * t)) ** 3 * Math.sin(Math.min(1, t / 1.4) * 3.14) * 0.6],
+	boya: [2.6, () => junta(bronce(660, 2.2, 0.6), tras(0.9, bronce(587, 2.4, 0.4)))],
+	sirena: [2.8, () => (t) => Math.tanh((Math.sin(T * 98 * t) + Math.sin(T * 147 * t) * 0.7) * 1.4) * Math.min(1, t * 3) * Math.min(1, (2.8 - t) * 1.2) * 0.7]
 };
-/** Fabrica una onda. Va aparte para poder revisarla en las pruebas sin parlantes. */
-export function fabricar(n: string, semilla = 1): Float32Array {
+/** Los que se repiten: la punta se mezcla con el principio. */
+export const LAZOS = ['grillos', 'viento', 'mar'];
+/** Fabrica una onda de a poco: suelta cada tanto para que el juego no se trabe. */
+function* fabrica(n: string, semilla = 1): Generator<undefined, Float32Array> {
 	const [dura, f] = RECETAS[n], o = f(), z = new Azar(semilla), d = new Float32Array(Math.floor(dura * FS));
 	let pico = 0;
-	for (let i = 0; i < d.length; i++) { const v = Math.tanh(o(i / FS, z) * 1.5); d[i] = v; pico = Math.max(pico, Math.abs(v)); }
+	for (let i = 0; i < d.length; i++) { const v = Math.tanh(o(i / FS, z) * 1.5); d[i] = v; const a = v < 0 ? -v : v; if (a > pico) pico = a; if ((i & 1023) === 1023) yield; }
+	const sube = 0.9 / (pico || 1);
+	if (LAZOS.includes(n)) { const c = Math.floor(0.4 * FS), r = d.slice(0, d.length - c); for (let i = 0; i < c; i++) { const k = i / c; r[i] = d[i] * Math.sqrt(k) + d[d.length - c + i] * Math.sqrt(1 - k); } for (let i = 0; i < r.length; i++) r[i] *= sube; return r; }
 	const fin = 0.01 * FS;
-	for (let i = 0; i < d.length; i++) d[i] = (d[i] / (pico || 1)) * 0.9 * Math.min(1, (d.length - i) / fin);
+	for (let i = 0; i < d.length; i++) d[i] *= sube * Math.min(1, (d.length - i) / fin);
 	return d;
 }
+/** Fabrica una onda de una vez. Sirve para revisarla en las pruebas sin parlantes. */
+export function fabricar(n: string, semilla = 1): Float32Array { const g = fabrica(n, semilla); for (;;) { const r = g.next(); if (r.done) return r.value; } }
 export const SONIDOS = Object.keys(RECETAS);
 
-let ctx: AudioContext | null = null, sale: GainNode, musica: GainNode;
+let ctx: AudioContext | null = null, sale: GainNode, musica: GainNode, fondo: GainNode;
 const listos = new Map<string, AudioBuffer>();
-let volumen = 0.7, volMusica = 0.35;
+let volumen = 0.7, volMusica = 0.35, volAmbiente = 0.5;
 const oido = { x: 0, y: 0, z: 0, giro: 0 };
 
 /** Los navegadores solo dejan sonar después de un clic o un toque. */
@@ -101,65 +138,83 @@ export function despertar() {
 		if (!ctx) {
 			ctx = new AudioContext();
 			sale = ctx.createGain();
-			musica = ctx.createGain();
+			musica = ctx.createGain(); fondo = ctx.createGain();
 			const c = ctx.createDynamicsCompressor();
 			c.threshold.value = -14; c.ratio.value = 5; c.attack.value = 0.002; c.release.value = 0.12;
-			sale.connect(c); musica.connect(c); c.connect(ctx.destination);
-			ponerVolumen(volumen, volMusica);
-			// Primero lo que suena al primer tiro; el resto, de a poco.
-			const l = [...SONIDOS];
-			const sigue = () => { const n = l.shift(); if (!n) return; bufer(n); setTimeout(sigue, 4); };
-			bufer('mazazo'); bufer('clavo');
-			sigue();
+			sale.connect(c); musica.connect(c); fondo.connect(c); c.connect(ctx.destination);
+			ponerVolumen(volumen, volMusica, volAmbiente);
+			// Primero lo que suena al primer golpe; el resto, de a poquitos entre cuadro y cuadro.
+			const l = [...SONIDOS]; let va: { n: string; g: ReturnType<typeof fabrica> } | null = null; guardar('mazazo', fabricar('mazazo'));
+			const sigueFabricando = () => {
+				for (const t = performance.now(); performance.now() - t < 5; ) {
+					if (!va) { const n = l.shift(); if (!n) return; if (listos.has(n)) continue; va = { n, g: fabrica(n) }; }
+					const r = va.g.next(); if (r.done) { if (!listos.has(va.n)) guardar(va.n, r.value); va = null; }
+				}
+				setTimeout(sigueFabricando, 6);
+			};
+			sigueFabricando();
 		}
 		void ctx.resume().catch(() => {});
 	} catch { ctx = null; }
 }
-export function ponerVolumen(v: number, m: number) { volumen = v; volMusica = m; if (ctx) { sale.gain.value = v * v; musica.gain.value = m * m; } }
+export function ponerVolumen(v: number, m: number, a: number) { volumen = v; volMusica = m; volAmbiente = a; if (ctx) { sale.gain.value = v * v; musica.gain.value = m * m * 0.75; fondo.gain.value = a * a; } }
 export const dormir = () => void ctx?.suspend().catch(() => {});
 
-function bufer(n: string): AudioBuffer {
-	let b = listos.get(n);
-	if (!b) { const d = fabricar(n); b = ctx!.createBuffer(1, d.length, FS); b.getChannelData(0).set(d); listos.set(n, b); }
-	return b;
-}
+function guardar(n: string, d: Float32Array): AudioBuffer { const b = ctx!.createBuffer(1, d.length, FS); b.getChannelData(0).set(d); listos.set(n, b); return b; }
+const bufer = (n: string): AudioBuffer => listos.get(n) ?? guardar(n, fabricar(n));
 export function oir(x: number, y: number, z: number, giro: number) { oido.x = x; oido.y = y; oido.z = z; oido.giro = giro; }
 
-export function sonar(n: string, v = 1, donde?: { x: number; y: number; z: number }, tono = 1, cuando = 0, alMusica = false) {
-	if (!ctx || ctx.state !== 'running' || (!volumen && !alMusica)) return;
-	let pan = 0, corte = 0;
+export function sonar(n: string, v = 1, donde?: { x: number; y: number; z: number }, tono = 1, cuando = 0, alMusica = false, alFondo = false) {
+	if (!ctx || ctx.state !== 'running' || (!volumen && !alMusica && !alFondo)) return;
+	// La música y el fondo esperan a estar listos: nunca vale la pena trabar el juego por ellos.
+	if ((alMusica || alFondo) && !listos.has(n)) return;
+	let pan = 0, corte = 0, atras = 0;
 	if (donde) {
 		const dx = donde.x - oido.x, dy = donde.y - oido.y, dz = donde.z - oido.z, d = Math.hypot(dx, dy, dz);
 		v *= 1 / (1 + (d / 9) ** 1.5);
 		if (v < 0.006) return;
 		if (d > 0.5) pan = ((dx * Math.cos(oido.giro) - dz * Math.sin(oido.giro)) / d) * 0.8;
-		corte = d;
+		corte = d; atras = d > 1 ? Math.max(0, (dx * Math.sin(oido.giro) + dz * Math.cos(oido.giro)) / d) : 0;
 	}
 	const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner();
 	s.buffer = bufer(n);
-	s.playbackRate.value = tono * (0.96 + Math.random() * 0.08);
+	s.playbackRate.value = alMusica ? tono : tono * (0.96 + Math.random() * 0.08);
 	g.gain.value = v;
 	p.pan.value = pan;
 	let u: AudioNode = s;
-	// Lejos se pierde el brillo.
-	if (corte > 8) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.max(700, 14000 / (1 + corte / 9)); u.connect(f); u = f; }
-	u.connect(g).connect(p).connect(alMusica ? musica : sale);
+	// Lejos se pierde el brillo, y lo que viene de atrás suena más tapado: así se sabe de dónde es.
+	if (corte > 8 || atras > 0.2) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.max(700, (14000 / (1 + corte / 9)) * (1 - 0.72 * atras)); u.connect(f); u = f; }
+	u.connect(g).connect(p).connect(alMusica ? musica : alFondo ? fondo : sale);
 	s.start(cuando);
 }
 
-// Tamborito de la noche: aprieta según lo que haya encima.
-let paso = 0, sigue = 0;
-const BOMBO = 'x..x..x.x..x..x.', CAJA = '..x..xx...x..xxx', MARACA = 'x.x.x.x.x.x.x.x.', BAJO = [0, -1, -1, 3, -1, -1, 5, -1, 0, -1, -1, 7, -1, -1, 5, 3];
-/** `fuerza` de 0 a 1: en calma solo el bajo y las maracas. */
-export function tamborito(fuerza: number, aprieta = false) {
+// ── La música ─────────────────────────────────────────────────────────────────────────────────────
+let suena: ClaveTema = 'plaza', paso = 0, sigue = 0, siento = 0;
+/** Se llama en cada cuadro: adelanta un pelo de música. El tema cambia al empezar un compás, salvo si sale el jefe. */
+export function tocar(tema: ClaveTema, fuerza: number) {
 	if (!ctx || ctx.state !== 'running' || !volMusica) return;
-	if (sigue < ctx.currentTime - 0.3) sigue = ctx.currentTime + 0.05;
+	if (sigue < ctx.currentTime - 0.3) { sigue = ctx.currentTime + 0.05; paso = 0; suena = tema; }
 	while (sigue < ctx.currentTime + 0.12) {
-		const i = paso % 16, c = Math.floor(paso / 64) % 2;
-		if (fuerza > 0.3 && BOMBO[i] === 'x') sonar('bombo', 0.75 * fuerza, undefined, i % 8 === 6 ? 1.25 : 1, sigue, true);
-		if (fuerza > 0.5 && CAJA[i] === 'x') sonar('caja', 0.42 * fuerza, undefined, i % 3 ? 1 : 1.15, sigue, true);
-		if (MARACA[i] === 'x') sonar('maraca', 0.12 + 0.16 * fuerza, undefined, i % 4 ? 1 : 0.85, sigue, true);
-		if (BAJO[i] >= 0 && (fuerza > 0.3 || i % 8 === 0)) sonar('bajo', 0.36 + 0.24 * fuerza, undefined, 2 ** ((BAJO[i] + (c ? -2 : 0)) / 12), sigue, true);
-		sigue += 60 / (aprieta ? 126 : 104) / 4; paso++;
+		let t = TEMAS[suena];
+		if (tema !== suena && (paso % t.pasos === 0 || tema === 'pala' || tema === 'capitan')) { suena = tema; t = TEMAS[tema]; paso = 0; siento = Math.min(siento, 0.6); }
+		// El peligro sube rápido y baja despacio, y solo se mide en cada tiempo: así la música no tartamudea.
+		if (paso % 4 === 0) siento += (fuerza - siento) * (fuerza > siento ? 0.45 : 0.08);
+		for (const n of notasDe(t, paso, siento)) sonar(n.ins, n.vol, undefined, n.tono, sigue, true);
+		sigue += segundosPaso(t); paso++;
 	}
+}
+
+// ── El ambiente ───────────────────────────────────────────────────────────────────────────────────
+const LUGAR: Record<ClaveMapa, { lazos: [string, number][]; sueltos: string[] }> = { plaza: { lazos: [['grillos', 0.5], ['viento', 0.45]], sueltos: ['buho', 'perro', 'viga'] }, puerto: { lazos: [['mar', 0.8], ['viento', 0.3]], sueltos: ['boya', 'viga', 'sirena'] } };
+let lugar: ClaveMapa | '' = '', lazos: { s: AudioBufferSourceNode; g: GainNode }[] = [], suelto = 6;
+/** Lo que se oye de fondo en cada mapa, y de vez en cuando algo lejos. Con la pelea encima se aparta. */
+export function ambientar(mapa: ClaveMapa, dt: number, apuro: number) {
+	if (!ctx || ctx.state !== 'running' || !volAmbiente) return;
+	if (lugar !== mapa && listos.has(LUGAR[mapa].lazos[0][0]) && listos.has(LUGAR[mapa].lazos[1][0])) {
+		const ya = ctx.currentTime; for (const l of lazos) { l.g.gain.setTargetAtTime(0, ya, 0.4); l.s.stop(ya + 2.5); }
+		lugar = mapa; lazos = LUGAR[mapa].lazos.map(([n, v]) => { const s = ctx!.createBufferSource(), g = ctx!.createGain(); s.buffer = bufer(n); s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(v, ya, 1.2); s.connect(g).connect(fondo); s.start(); return { s, g }; });
+	}
+	fondo.gain.setTargetAtTime(volAmbiente ** 2 * (1 - 0.55 * apuro), ctx.currentTime, 0.5);
+	if ((suelto -= dt) > 0) return; suelto = 7 + Math.random() * 11;
+	const a = Math.random() * 6.28, l = LUGAR[mapa].sueltos; sonar(l[Math.floor(Math.random() * l.length)], 0.85, { x: oido.x + Math.cos(a) * 9, y: 3, z: oido.z + Math.sin(a) * 9 }, 1, 0, false, true);
 }

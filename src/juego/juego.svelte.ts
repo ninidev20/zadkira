@@ -27,7 +27,8 @@ import { juntas, NADA, PASOS, SIN_PRISA, toca, type Hecho } from './guia';
 import { desempacar, empacar, guardarNoche, leerNoche, type Guardada } from './noche';
 import { cambiarTecla, nombreTecla, teclaDe, type Accion } from './teclas';
 import { LLAVE } from '../nombre';
-import { despertar, dormir, oir, ponerVolumen, sonar, tamborito } from './sonido';
+import { queToca } from './musica';
+import { ambientar, despertar, dormir, oir, ponerVolumen, sonar, tocar } from './sonido';
 
 export type Pantalla = 'menu' | 'sala' | 'jugando' | 'pausa' | 'fin';
 export interface Hud {
@@ -105,7 +106,7 @@ export class Juego {
 		if (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) this.controles.usa('tactil');
 		const oculto = () => { if (document.hidden) { this.pausar(); if (this.p.fase === 'prepara') this.dejarGuardada(); } };
 		document.addEventListener('visibilitychange', oculto);
-		ponerVolumen(this.ajustes.sonido, this.ajustes.musica);
+		ponerVolumen(this.ajustes.sonido, this.ajustes.musica, this.ajustes.ambiente);
 		// Mientras no haya servidor, esto va vacío y el menú lo dice. En la máquina de uno se puede apuntar al local.
 		const lugar = document.querySelector('meta[name="zadkira:servidor"]')?.getAttribute('content') ?? '', local = location.hash.match(/^#local-(\d{2,5})(?:-sala-(\w+))?$/);
 		this.servidor = local && /^(localhost|127\.0\.0\.1|juego\.prueba)$/.test(location.hostname) ? `http://localhost:${local[1]}` : lugar;
@@ -172,7 +173,7 @@ export class Juego {
 	/** Dónde y cómo se juega: en una sala, lo escoge quien la hizo y se le cuenta a los demás. */
 	elegir(q: { mapa?: ClaveMapa } & Partial<Reglas>) { const era = this.ajustes.mapa; Object.assign(this.ajustes, q); this.guardar(); if (this.linea) this.linea.di({ q: 'reglas', mapa: this.ajustes.mapa, reglas: this.reglas }); else if (this.quieta && era !== this.ajustes.mapa) this.vitrina(); }
 	private afinar() { const f = FINURAS[this.medida.nivel]; this.pintor.afinar(f); this.efectos.cuanto = f.chispas; }
-	guardar() { guardarAjustes($state.snapshot(this.ajustes)); ponerVolumen(this.ajustes.sonido, this.ajustes.musica); const q = this.ajustes.calidad; if (q !== 'auto' && q !== this.medida.nivel) { this.medida.nivel = q; this.afinar(); } }
+	guardar() { guardarAjustes($state.snapshot(this.ajustes)); ponerVolumen(this.ajustes.sonido, this.ajustes.musica, this.ajustes.ambiente); const q = this.ajustes.calidad; if (q !== 'auto' && q !== this.medida.nivel) { this.medida.nivel = q; this.afinar(); } }
 
 	// ── Partida ───────────────────────────────────────────────────────────────────────────────────
 	private vitrina() {
@@ -273,8 +274,26 @@ export class Juego {
 		}
 		this.efectos.paso(dt); this.cuerpos = this.cuerpos.filter((c) => { const v = pasoCadaver(c, dt); if (!v) this.deshacer(c); return v; });
 		this.camara(dt, k); this.dibujar(dt, k);
-		if (this.pantalla === 'jugando') { if (this.cuadro % 5 === 0) this.contar(); const f = this.p.fase; tamborito(f === 'pelea' ? Math.min(1, 0.5 + this.p.muertos.length / 34) : 0.22, !!jefeDeOleada(this.p) && f === 'pelea'); if (f === 'pelea' && this.cuadro % 47 === 0 && this.p.muertos.length) { const z = this.p.muertos[Math.floor(Math.random() * this.p.muertos.length)]; sonar('gemido', 0.5, { x: z.x, y: 1.5, z: z.z }, z.clase === 'apurao' ? 1.5 : 0.8 + (z.id % 5) * 0.1); } }
+		if (this.pantalla === 'jugando') { if (this.cuadro % 5 === 0) this.contar(); }
+		this.oirse(dt);
 		if (this.dolor > 0) this.dolor = Math.max(0, this.dolor - dt * 1.6);
+	}
+	private vocea = 0; private arde = 0; private late = 0; private dijo = new Map<number, number>();
+	/** Música, fondo, las voces de los que andan cerca y cómo está el farol. */
+	private oirse(dt: number) {
+		const p = this.p, jugando = this.pantalla === 'jugando' || (this.pantalla === 'pausa' && !!this.linea), mapa = this.mundo.datos.id;
+		if (!jugando) { ambientar(mapa, dt, 0); if (this.pantalla !== 'fin') tocar(mapa, 0.1); return; }
+		const j = this.yo, l = p.muertos.filter((z) => z.sale <= 0).map((z) => ({ z, d: Math.hypot(z.x - j.x, z.z - j.z) })).sort((a, b) => a.d - b.d), jefe = p.muertos.find((z) => esJefe(z.clase));
+		const q = queToca(p, mapa, (jefe?.clase as 'pala' | 'capitan' | undefined) ?? null, l.filter((o) => o.d < 5).length); if (p.fase === 'prepara' || p.fase === 'pelea') tocar(q.tema, q.fuerza); ambientar(mapa, dt, p.fase === 'pelea' ? 1 : 0);
+		if (p.fase !== 'pelea') return;
+		// Habla uno a la vez, casi siempre de los más cercanos, y nadie se repite muy seguido.
+		if ((this.vocea -= dt) <= 0) {
+			this.vocea = 0.3 + Math.random() * 0.35; const o = l.filter(({ z, d }) => d < 18 && this.t - (this.dijo.get(z.id) ?? -9) > (esJefe(z.clase) ? 3 : 3.5) && z.aturde <= 0).slice(0, 5); const e = o.find((x) => esJefe(x.z.clase)) ?? o[Math.floor(Math.random() ** 1.6 * o.length)];
+			if (e) { this.dijo.set(e.z.id, this.t); if (this.dijo.size > 90) this.dijo.clear(); const [n, v, t] = VOCES[e.z.clase]; sonar(n, v, { x: e.z.x, y: 1.5, z: e.z.z }, t * (0.92 + (e.z.id % 5) * 0.04)); }
+		}
+		const f = p.farol, k = f.vida / f.max, en = { x: f.x, y: 2, z: f.z };
+		if ((this.arde -= dt) <= 0) { this.arde = 0.8; sonar('arde', 0.3, en, 0.85 + 0.3 * k); }
+		if (k < 0.4 && (this.late -= dt) <= 0) { this.late = 0.65 + k; sonar('latido', 0.75 - k); }
 	}
 	private medir(s: number) {
 		if (this.ajustes.calidad !== 'auto' || this.pantalla !== 'jugando' || s > 0.25) return;
@@ -615,6 +634,8 @@ const VITRINA: Record<Oficio, number> = { herrera: -1.35, curandera: 0, electric
 const CUANDO: Record<Oficio, string> = { herrera: 'cuando estén juntos', electricista: 'cuando estén juntos', curandera: 'cuando te duela' };
 /** Por dónde sale el tiro de cada arma. */
 const BOCA: Record<ClaveArma, [number, number]> = { mazo: [-1, 0], machete: [-0.8, 0], pison: [-1, 0], clavadora: [-0.56, 0.05], grapadora: [-0.56, 0.05], bujia: [-0.9, 0.05], honda: [-0.6, 0], cerbatana: [-0.84, 0.02], sahumerio: [-0.8, 0] };
+/** Cómo suena cada clase cuando anda cerca: sonido, volumen y tono. */
+const VOCES: Record<ClaseMuerto, [string, number, number]> = { tieso: ['gemido', 0.6, 0.95], apurao: ['jadeo', 0.7, 1], soplon: ['susurro', 0.75, 1], lapidao: ['arrastra', 0.8, 1], pala: ['rasca', 1, 0.9], capitan: ['burbuja', 1, 0.95] };
 /** Color, sonido, volumen y tono de lo que queda en el piso. */
 const NUBES: [readonly [number, number, number], string, number, number][] = [[[0.56, 0.46, 1], 'sopla', 0.7, 0.8], [COLOR.verde, 'sopla', 0.35, 1.3], [COLOR.naranja, 'fuego', 0.6, 1], [[0.95, 0.62, 0.12], 'olla', 0.35, 0.6], [COLOR.cian, 'corriente', 0.5, 1.2], [[0.55, 1, 0.72], 'corro', 0.8, 1]];
 const BLANCA = new Float32Array(24).fill(1), NEGRO = [0, 0, 0.02] as const;

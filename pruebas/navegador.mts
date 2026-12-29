@@ -20,6 +20,8 @@ const fallas: string[] = [];
 for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true], [844, 390, true], [1280, 720, false]] as const) {
 	const c = await nav.newContext({ viewport: { width: w, height: h }, hasTouch: dedos, deviceScaleFactor: 1, ...(cual === 'firefox' ? {} : { isMobile: dedos }) }), p = await c.newPage(), n = `${D}/${cual}-${w}x${h}`;
 	const errores: string[] = []; p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load/.test(m.text())) errores.push(m.text()); });
+	// Una oreja en la salida: para saber si suena y si satura.
+	await p.addInitScript(() => { const w = window as any, A = w.AudioContext; if (!A) return; w.AudioContext = class extends A { constructor(o?: unknown) { super(o); w.oreja = { ctx: this }; } }; const c = DynamicsCompressorNode.prototype.connect as any; (DynamicsCompressorNode.prototype as any).connect = function (this: AudioNode, ...a: unknown[]) { const o = w.oreja; if (o && !o.an) { o.an = o.ctx.createAnalyser(); o.an.fftSize = 32768; c.call(this, o.an); } return c.apply(this, a); }; });
 	const t0 = Date.now(); await p.goto(url, { waitUntil: 'commit' }); await p.waitForFunction('window.zadkira?.listo || window.zadkira?.falla', undefined, { timeout: 60_000 }); const abre = Date.now() - t0;
 	const falla = await j(p, 'return j.falla'); if (falla) { fallas.push(`${w}×${h}: ${falla} ${errores.join(' | ')}`); await c.close(); continue; }
 	await p.waitForTimeout(1200); await p.screenshot({ path: `${n}-1-menu.png` });
@@ -37,12 +39,14 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 	await j(p, 'j.p.reloj = 2; j.yo.vida = j.yo.vidaMax = 9999;'); await p.waitForTimeout(3000);
 	await j(p, 'let i = 0; for (const z of j.p.muertos) { z.sale = 0; z.x = j.yo.x - 1.5 + i * 0.9; z.z = j.yo.z - 2.2 - i * 0.4; i++; } j.controles.giro = 0;'); if (!dedos) await p.mouse.down(); await p.waitForTimeout(700); await p.screenshot({ path: `${n}-4-pelea.png` }); await p.waitForTimeout(1200); if (!dedos) await p.mouse.up();
 	const c0 = await j(p, 'return j.cuadro'), q = Date.now(); await p.waitForTimeout(2000); const fps = ((await j(p, 'return j.cuadro')) - c0) / ((Date.now() - q) / 1000);
+	const oye = await p.evaluate(() => { const o = (window as any).oreja; if (!o?.an) return null; const d = new Float32Array(o.an.fftSize); o.an.getFloatTimeDomainData(d); let s = 0, m = 0; for (const x of d) { s += x * x; m = Math.max(m, Math.abs(x)); } return { estado: o.ctx.state as string, medio: Math.sqrt(s / d.length), pico: m }; });
+	if (oye?.estado === 'running') { if (oye.medio < 0.004) fallas.push(`${w}×${h}: no suena (${oye.medio.toFixed(4)})`); if (oye.pico > 1.02) fallas.push(`${w}×${h}: el sonido satura (${oye.pico.toFixed(2)})`); }
 	await j(p, 'j.p.farol.vida = 0;'); await p.waitForFunction('window.zadkira.pantalla === "fin"', undefined, { timeout: 30_000 }); await p.waitForTimeout(700); await p.screenshot({ path: `${n}-5-fin.png` }); await revisa('final'); const bajas = await j(p, 'return j.fin.bajas');
 	// La Procesión: el vecino, y el farol en tus manos.
 	await j(p, "j.ajustes.guiada = true; j.ajustes.modo = 'procesion'; j.fin = null; j.jugar(5); j.p.reloj = 2; j.yo.vida = j.yo.vidaMax = 9999;"); await p.waitForTimeout(2600); await p.screenshot({ path: `${n}-6-marcha.png` }); if (dedos) await revisa('procesión');
 	await j(p, 'j.yo.x = j.p.farol.x + 0.8; j.yo.z = j.p.farol.z + 0.5; j.cargar();'); await p.waitForTimeout(900); if (!(await j(p, 'return j.hud.marcha.llevas'))) fallas.push(`${w}×${h}: no cargó el farol`); await p.screenshot({ path: `${n}-7-lleva.png` }); if (dedos) await revisa('con el farol');
 	for (const e of errores) fallas.push(`${w}×${h}: ${e}`);
-	dice(`${w}×${h} abre en ${abre} ms, caminó ${camino.toFixed(1)} m, ${fps.toFixed(0)} cuadros por segundo sin tarjeta gráfica, bajas ${bajas}`);
+	dice(`${w}×${h} abre en ${abre} ms, caminó ${camino.toFixed(1)} m, ${fps.toFixed(0)} cuadros por segundo sin tarjeta gráfica, bajas ${bajas}, sonido ${oye ? `${oye.estado}, medio ${oye.medio.toFixed(3)}, pico ${oye.pico.toFixed(2)}` : 'sin salida'}`);
 	await c.close();
 }
 // Dos hojas con todas las fotos, para revisarlas de un vistazo.
