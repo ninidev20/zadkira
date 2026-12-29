@@ -1,0 +1,24 @@
+name: Regreso
+on: { push: { branches: [prueba-regreso] } }
+permissions: { contents: read }
+jobs:
+  regreso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { cual: [chromium, firefox, webkit] } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with: { repository: ninidev20/ninidev20.dev, ref: volver-al-juego, path: web }
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.4.5 }
+      - run: bun install --frozen-lockfile --ignore-scripts
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: bunx playwright install --with-deps ${{ matrix.cual }}
+      - run: cd web && bun install --frozen-lockfile && bun run build
+      - run: |
+          (cd web && bun run preview > /tmp/web.log 2>&1 &)
+          for i in $(seq 1 40); do curl -sf http://localhost:4173/cuenta > /dev/null && break; sleep 1; done
+          bun pruebas/regreso.mts ${{ matrix.cual }} http://localhost:4173 sin-juego || (tail -30 /tmp/web.log; exit 1)
