@@ -6,10 +6,11 @@ import type { Reglas } from '../nucleo/modos';
 import { esJefe, LISTA_MUERTOS, TODAS_OBRAS, type Oficio } from '../nucleo/datos';
 import { LISTA_MEJORAS } from '../nucleo/mejoras';
 import type { Muerto } from '../nucleo/muertos';
+import type { Farol } from '../nucleo/procesion';
 import { QUE, type Aviso, type Entrada, type Evento, type Jugador, type Nube, type Obra, type Olla, type Partida, type Vuelo } from '../nucleo/partida';
 
 /** Sube cada vez que cambia lo que viaja: una página vieja se entera y pide recargar. */
-export const VERSION = 3;
+export const VERSION = 4;
 /** Cada cuántos tics sale una foto de la partida, y cada cuántas fotos van las obras. */
 export const CADA = 3, OBRAS_CADA = 4, GENTE = 4;
 export const TIPO = { entradas: 1, foto: 2, eco: 3 } as const;
@@ -59,17 +60,18 @@ const VUELO: Lista<Vuelo> = [['id', 's'], ['clase', 'b'], ['x', 'm'], ['y', 'm']
 const AVISO: Lista<Aviso> = [['clase', 'b'], ['x', 'm'], ['z', 'm'], ['giro', 'g'], ['r', 'm'], ['ancho', 'm'], ['t', 'b'], ['dura', 'b']];
 const OLLA: Lista<Olla> = [['id', 's'], ['x', 'm'], ['z', 'm'], ['t', 's']];
 const NUBE: Lista<Nube> = [['id', 's'], ['clase', 'b'], ['x', 'm'], ['z', 'm'], ['r', 'm'], ['t', 's'], ['dura', 's']];
+const FAROL: Lista<Farol> = [['vida', 'f'], ['x', 'm'], ['z', 'm'], ['lleva', 's'], ['prende', 's'], ['alza', 's']];
 const EVENTO: Lista<Evento> = [['a', 's'], ['x', 'm'], ['y', 'm'], ['z', 'm'], ['u', 'm'], ['w', 'm']];
 const FASES: Partida['fase'][] = ['prepara', 'pelea', 'gana', 'pierde'];
 
 export type EventoCon = Evento & { t: number };
 export type JugadorFoto = Omit<Jugador, 'nombre' | 'bot' | 'oficio' | 'hecho' | 'equipo' | 'firme'>;
-export interface Foto { t: number; /** Última entrada mía que ya cuenta. */ ya: number; fase: Partida['fase']; oleada: number; reloj: number; farol: number; cola: number; jugadores: JugadorFoto[]; muertos: Muerto[]; obras: Obra[] | null; vuelos: Vuelo[]; avisos: Aviso[]; ollas: Olla[]; nubes: Nube[]; eventos: EventoCon[] }
+export interface Foto { t: number; /** Última entrada mía que ya cuenta. */ ya: number; fase: Partida['fase']; oleada: number; reloj: number; farol: Omit<Farol, 'max'>; cola: number; jugadores: JugadorFoto[]; muertos: Muerto[]; obras: Obra[] | null; vuelos: Vuelo[]; avisos: Aviso[]; ollas: Olla[]; nubes: Nube[]; eventos: EventoCon[] }
 
 /** La parte que es igual para todos. Cada quien recibe delante su propio acuse. */
 export function escribirFoto(p: Partida, eventos: EventoCon[], obras: boolean): Uint8Array {
 	const w = new Escribe();
-	w.u8(FASES.indexOf(p.fase)); w.u8(p.oleada); w.u16(Math.max(0, p.reloj)); w.f32(p.farol.vida); w.u16(p.cola.length);
+	w.u8(FASES.indexOf(p.fase)); w.u8(p.oleada); w.u16(Math.max(0, p.reloj)); pon(w, p.farol, FAROL); w.u16(p.cola.length);
 	w.u8(p.jugadores.length); for (const j of p.jugadores) { pon(w, j, JUGADOR); const m = Object.entries(j.mejoras); w.u8(m.length); for (const [k, n] of m) { w.u8(LISTA_MEJORAS.indexOf(k as never)); w.u8(n!); } w.u8(j.ofrece.length); for (const k of j.ofrece) w.u8(LISTA_MEJORAS.indexOf(k)); }
 	w.u8(p.muertos.length); for (const z of p.muertos) { w.u8(LISTA_MUERTOS.indexOf(z.clase)); pon(w, z, MUERTO); w.u8(Math.min(255, p.t - z.dolio)); w.u8((z.quema > 0 ? 1 : 0) | (z.veneno > 0 ? 2 : 0) | (z.sangra > 0 ? 4 : 0) | (z.dormido > 0 ? 8 : 0) | (z.lento > 6 ? 16 : 0)); if (esJefe(z.clase)) pon(w, z, JEFE); }
 	w.u8(obras ? 1 : 0); if (obras) { w.u8(p.obras.length); for (const o of p.obras) { w.u8(TODAS_OBRAS.indexOf(o.clase)); pon(w, o, OBRA); } }
@@ -84,7 +86,7 @@ export function conAcuse(t: number, ya: number, cuerpo: Uint8Array) { const w = 
 /** Lee una foto; el primer byte (el tipo) ya se leyó. */
 export function leerFoto(r: Lee): Foto {
 	const t = r.u32(), ya = r.u16(), n = <T>(k: number, f: () => T) => Array.from({ length: k }, f);
-	const f: Foto = { t, ya, fase: FASES[r.u8()], oleada: r.u8(), reloj: r.u16(), farol: r.f32(), cola: r.u16(), jugadores: [], muertos: [], obras: null, vuelos: [], avisos: [], ollas: [], nubes: [], eventos: [] };
+	const f: Foto = { t, ya, fase: FASES[r.u8()], oleada: r.u8(), reloj: r.u16(), farol: saca<Farol>(r, FAROL), cola: r.u16(), jugadores: [], muertos: [], obras: null, vuelos: [], avisos: [], ollas: [], nubes: [], eventos: [] };
 	f.jugadores = n(r.u8(), () => { const j = saca<JugadorFoto>(r, JUGADOR as Lista<JugadorFoto>); j.mejoras = Object.fromEntries(n(r.u8(), () => [LISTA_MEJORAS[r.u8()], r.u8()])); j.ofrece = n(r.u8(), () => LISTA_MEJORAS[r.u8()]); return j; });
 	f.muertos = n(r.u8(), () => { const clase = LISTA_MUERTOS[r.u8()], z = saca<Muerto>(r, MUERTO); z.clase = clase; z.dolio = t - r.u8(); const m = r.u8(), si = (b: number) => (m & b ? 9 : 0); Object.assign(z, { quema: si(1), veneno: si(2), sangra: si(4), dormido: si(8), lento: si(16), mal: 0, clavos: 0, ix: 0, iz: 0, contra: 0, obra: 0, enfria: 0, aire: 1, atasco: 0, ax: 0, az: 0, ultimo: 0, plan: 0, pt: 0, aguante: 0, rendido: 0, furia: false, descansa: 0, vueltas: 0 }); if (esJefe(clase)) Object.assign(z, saca<Muerto>(r, JEFE)); return z; });
 	if (r.u8()) f.obras = n(r.u8(), () => { const clase = TODAS_OBRAS[r.u8()]; return { ...saca<Obra>(r, OBRA), clase, de: 0, enfria: 0, pua: 0, rapida: 0 }; });
@@ -96,7 +98,7 @@ export function leerFoto(r: Lee): Foto {
 
 // ── Entradas ──────────────────────────────────────────────────────────────────────────────────────
 export interface Orden { n: number; e: Entrada }
-const BITS = ['atacar', 'segundo', 'habilidad', 'esquivar', 'recargar', 'listo'] as const;
+const BITS = ['atacar', 'segundo', 'habilidad', 'esquivar', 'recargar', 'listo', 'cargar'] as const;
 /** Deja la entrada como va a llegar: el navegador adelanta con esto mismo y así no se desvía del servidor. */
 export function redondear(e: Entrada): Entrada { return { ...e, x: Math.round(e.x * 100) / 100, z: Math.round(e.z * 100) / 100, giro: giro(e.giro) / G, alza: Math.round(e.alza * 1e4) / 1e4 }; }
 export function escribirEntradas(l: Orden[]): Uint8Array<ArrayBuffer> {

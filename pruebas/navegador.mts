@@ -37,15 +37,18 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 	await j(p, 'j.p.reloj = 2; j.yo.vida = j.yo.vidaMax = 9999;'); await p.waitForTimeout(3000);
 	await j(p, 'let i = 0; for (const z of j.p.muertos) { z.sale = 0; z.x = j.yo.x - 1.5 + i * 0.9; z.z = j.yo.z - 2.2 - i * 0.4; i++; } j.controles.giro = 0;'); if (!dedos) await p.mouse.down(); await p.waitForTimeout(700); await p.screenshot({ path: `${n}-4-pelea.png` }); await p.waitForTimeout(1200); if (!dedos) await p.mouse.up();
 	const c0 = await j(p, 'return j.cuadro'), q = Date.now(); await p.waitForTimeout(2000); const fps = ((await j(p, 'return j.cuadro')) - c0) / ((Date.now() - q) / 1000);
-	await j(p, 'j.p.farol.vida = 0;'); await p.waitForFunction('window.zadkira.pantalla === "fin"', undefined, { timeout: 30_000 }); await p.waitForTimeout(700); await p.screenshot({ path: `${n}-5-fin.png` }); await revisa('final');
+	await j(p, 'j.p.farol.vida = 0;'); await p.waitForFunction('window.zadkira.pantalla === "fin"', undefined, { timeout: 30_000 }); await p.waitForTimeout(700); await p.screenshot({ path: `${n}-5-fin.png` }); await revisa('final'); const bajas = await j(p, 'return j.fin.bajas');
+	// La Procesión: el vecino, y el farol en tus manos.
+	await j(p, "j.ajustes.guiada = true; j.ajustes.modo = 'procesion'; j.fin = null; j.jugar(5); j.p.reloj = 2; j.yo.vida = j.yo.vidaMax = 9999;"); await p.waitForTimeout(2600); await p.screenshot({ path: `${n}-6-marcha.png` }); if (dedos) await revisa('procesión');
+	await j(p, 'j.yo.x = j.p.farol.x + 0.8; j.yo.z = j.p.farol.z + 0.5; j.cargar();'); await p.waitForTimeout(900); if (!(await j(p, 'return j.hud.marcha.llevas'))) fallas.push(`${w}×${h}: no cargó el farol`); await p.screenshot({ path: `${n}-7-lleva.png` }); if (dedos) await revisa('con el farol');
 	for (const e of errores) fallas.push(`${w}×${h}: ${e}`);
-	dice(`${w}×${h} abre en ${abre} ms, caminó ${camino.toFixed(1)} m, ${fps.toFixed(0)} cuadros por segundo sin tarjeta gráfica, bajas ${await j(p, 'return j.fin.bajas')}`);
+	dice(`${w}×${h} abre en ${abre} ms, caminó ${camino.toFixed(1)} m, ${fps.toFixed(0)} cuadros por segundo sin tarjeta gráfica, bajas ${bajas}`);
 	await c.close();
 }
 // Dos hojas con todas las fotos, para revisarlas de un vistazo.
 for (const [hoja, l, alto] of [['parado', ['320x568', '360x640', '390x844'], 620], ['acostado', ['844x390', '1280x720'], 330]] as const) {
-	const fotos = (await Promise.all(l.flatMap((t) => ['1-menu', '2-noche', '2-taller', '3-prepara', '4-pelea', '5-fin'].map(async (n) => { const f = Bun.file(`${D}/${cual}-${t}-${n}.png`); return (await f.exists()) ? `<img height=${alto} src="data:image/png;base64,${Buffer.from(await f.arrayBuffer()).toString('base64')}">` : ''; })))).join('');
-	const p = await nav.newPage({ viewport: { width: hoja === 'parado' ? 2230 : 3590, height: 700 } }); await p.setContent(`<body style="margin:4px;background:#444;display:flex;flex-wrap:wrap;gap:4px">${fotos}`); await p.waitForTimeout(500); await p.screenshot({ path: `${D}/hoja-${cual}-${hoja}.jpg`, type: 'jpeg', quality: 78, fullPage: true });
+	const fotos = (await Promise.all(l.flatMap((t) => ['1-menu', '2-noche', '2-taller', '3-prepara', '4-pelea', '5-fin', '6-marcha', '7-lleva'].map(async (n) => { const f = Bun.file(`${D}/${cual}-${t}-${n}.png`); return (await f.exists()) ? `<img height=${alto} src="data:image/png;base64,${Buffer.from(await f.arrayBuffer()).toString('base64')}">` : ''; })))).join('');
+	const p = await nav.newPage({ viewport: { width: hoja === 'parado' ? 2560 : 4400, height: 700 } }); await p.setContent(`<body style="margin:4px;background:#444;display:flex;flex-wrap:wrap;gap:4px">${fotos}`); await p.waitForTimeout(500); await p.screenshot({ path: `${D}/hoja-${cual}-${hoja}.jpg`, type: 'jpeg', quality: 78, fullPage: true });
 }
 await nav.close(); s.stop(true);
 for (const f of fallas) console.error('✗', f);

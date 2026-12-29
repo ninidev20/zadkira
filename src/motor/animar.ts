@@ -46,11 +46,11 @@ export interface PosePersona {
 	accion: number; at: number; pega: number; dura: number;
 	esquive: number; ex: number; ez: number; tumbado: number; tiro: number; recarga: number; duele: number;
 	/** Memoria del arma: dónde estaba el cuadro anterior, para que nada brinque. */
-	arma: Float32Array; dt: number; vitrina?: boolean;
+	arma: Float32Array; dt: number; vitrina?: boolean; /** Lleva el farol en alto, con las dos manos; más de 1 mientras lo levanta. */ carga?: number;
 }
 const tmp = uno(), tmp2 = uno();
 export function posarPersona(p: PosePersona, b: Float32Array) {
-	const c: Cuerpo = { raiz: giroXYZ(p.x, p.y, p.z, 0, p.giro, 0), b, tor: tmp2, cadera: 0 }, dos = p.lleva === 'mazo' || p.lleva === 'pison', una = p.lleva === 'machete' || p.lleva === 'sahumerio', lanza = p.lleva === 'honda', cerca = dos || una || lanza, resp = Math.sin(p.t * 2.2) * 0.012;
+	const c: Cuerpo = { raiz: giroXYZ(p.x, p.y, p.z, 0, p.giro, 0), b, tor: tmp2, cadera: 0 }, dos = !p.carga && (p.lleva === 'mazo' || p.lleva === 'pison'), una = !p.carga && (p.lleva === 'machete' || p.lleva === 'sahumerio'), lanza = !p.carga && p.lleva === 'honda', cerca = dos || una || lanza, resp = Math.sin(p.t * 2.2) * 0.012;
 	if (p.esquive > 0) {
 		// Voltereta hacia donde se quita.
 		const g = Math.atan2(-p.ex, -p.ez), k = 1 - p.esquive, m = giroXYZ(p.x, p.y + 0.62 - Math.sin(k * Math.PI) * 0.12, p.z, 0, g, 0);
@@ -69,7 +69,8 @@ export function posarPersona(p: PosePersona, b: Float32Array) {
 	let y = 0.785 + bote + resp * 0.5 - 0.02 * p.corre, incX = -0.05 - 0.2 * p.corre * -dz * (dz < 0 ? 1 : 0.5), incZ = -dx * 0.12 * p.corre, torce = Math.sin(p.fase) * 0.09 * p.corre, cab: V = [p.alza * 0.55, 0, 0], brinca = 0, vuelta = 0;
 	const D = p.arma, meta = [0, 0, 0, 0, 0, 0]; let ritmo = 16, up: V = [0, 1, 0], suelta: V | null = null;
 	const tira = p.accion === 4 && p.oficio !== 'electricista', alza = p.accion === 5 && p.oficio !== 'herrera';
-	if (tira) {
+	if (p.carga) { const q = p.carga - 1; incX += 0.04 + 0.05 * q; torce *= 0.5; meta.splice(0, 6, 0.03, 1.06 + 0.32 * q + bote, -0.31 + 0.06 * q, 0, 1, -0.06 - 0.1 * p.corre); up = [0, 0, -1]; ritmo = 22; }
+	else if (tira) {
 		const q = p.at < 5 ? suave(p.at / 5) * 0.3 : 0.3 + latigo((p.at - 5) / 7) * 0.7, a = mezclar(1.9, -0.7, q); torce = -a * 0.4; suelta = [Math.sin(a) * 0.52, 1.12, -Math.cos(a) * 0.52]; meta.splice(0, 6, -0.3, 0.86, -0.12, -0.5, 0.35, 0.6);
 	} else if (alza || (p.accion === 4 && p.oficio === 'electricista')) {
 		if (alza) { const q = suave(p.at / 7) * (1 - suave((p.at - 15) / 9)); torce = 0.25; incX += 0.06 * q; suelta = [-0.14, 1.12 + 0.42 * q, -0.24 - 0.3 * q]; meta.splice(0, 6, 0.27, 0.95, -0.14, 0.25, 0.3, -0.9); }
@@ -115,7 +116,8 @@ export function posarPersona(p: PosePersona, b: Float32Array) {
 	if (D[3] === 0 && D[4] === 0 && D[5] === 0) D.set(meta);
 	const k = 1 - Math.exp(-ritmo * p.dt); for (let i = 0; i < 6; i++) D[i] += (meta[i] - D[i]) * k;
 	const w = asir([D[0], D[1], D[2]], [D[3], D[4], D[5]], up, tmp); poner(c, H.arma, w);
-	if (una || lanza) { brazo(c, 1, pt(w, 0, 0, 0.02), [0.8, -0.8, 0.35]); brazo(c, -1, suelta ?? (p.accion && p.accion < 4 ? [-0.34, 1.0, -0.12] : p.vitrina ? [-0.27, 0.84, -0.04] : [-0.27, 0.92 + Math.sin(p.fase) * 0.06 * p.corre, -0.12 - 0.18 * Math.cos(p.fase + 1) * p.corre]), [-0.9, -0.6, 0.4]); }
+	if (p.carga) { brazo(c, 1, pt(w, 0, 0, -0.06), [0.9, -0.8, 0.3]); brazo(c, -1, pt(w, 0, 0, 0.2), [-0.9, -0.8, 0.2]); }
+	else if (una || lanza) { brazo(c, 1, pt(w, 0, 0, 0.02), [0.8, -0.8, 0.35]); brazo(c, -1, suelta ?? (p.accion && p.accion < 4 ? [-0.34, 1.0, -0.12] : p.vitrina ? [-0.27, 0.84, -0.04] : [-0.27, 0.92 + Math.sin(p.fase) * 0.06 * p.corre, -0.12 - 0.18 * Math.cos(p.fase + 1) * p.corre]), [-0.9, -0.6, 0.4]); }
 	else if (dos) { brazo(c, 1, pt(w, 0, 0, -0.14), [0.8, -0.8, 0.35]); brazo(c, -1, suelta ? pt(c.tor, -0.3, 0.2, -0.3) : p.vitrina ? [-0.25, 0.86, -0.06] : p.corre > 0.4 && !p.accion ? [-0.26, 0.98 + Math.sin(p.fase) * 0.06, -0.2 * Math.cos(p.fase + 1) - 0.08] : pt(w, 0, 0, 0.2), p.vitrina ? [-1, 0, 0.6] : [-0.8, -0.8, 0.2]); if (suelta) brazo(c, 1, suelta, [0.7, -0.6, 0.5]); }
 	else { const m = p.recarga > 0 ? Math.sin(topar(p.recarga * 1.25, 0, 1) * Math.PI) : 0, z = pt(w, 0, 0.0, -0.26), q = pt(c.tor, -0.17, 0.0, -0.14); brazo(c, 1, pt(w, 0, -0.03, 0.01), [0.7, -0.9, 0.3]); brazo(c, -1, suelta ?? [mezclar(z[0], q[0], m), mezclar(z[1] - 0.03, q[1], m), mezclar(z[2], q[2], m)], [-0.7, -0.9, 0]); }
 }

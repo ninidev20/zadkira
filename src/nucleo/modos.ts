@@ -4,10 +4,11 @@ import { Azar } from './azar';
 import { esJefe, type ClaseMuerto, type Oleada } from './datos';
 import type { DatosMapa } from './mundo';
 
-export type ClaveModo = 'noche' | 'desvelo';
+export type ClaveModo = 'noche' | 'desvelo' | 'procesion';
 export const MODOS: Record<ClaveModo, { nombre: string; que: string }> = {
 	noche: { nombre: 'Noche', que: 'Ocho campanadas, un jefe y amanece.' },
-	desvelo: { nombre: 'Desvelo', que: 'No amanece. Cada campanada es peor y cada cinco viene un jefe. ¿Hasta dónde llegas?' }
+	desvelo: { nombre: 'Desvelo', que: 'No amanece. Cada campanada es peor y cada cinco viene un jefe. ¿Hasta dónde llegas?' },
+	procesion: { nombre: 'Procesión', que: 'El farol sale a prender siete altares. Ábranle camino y tráiganlo de vuelta.' }
 };
 export const LISTA_MODOS = Object.keys(MODOS) as ClaveModo[];
 

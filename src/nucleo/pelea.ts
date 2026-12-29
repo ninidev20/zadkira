@@ -70,7 +70,7 @@ function golpear3(p: Partida, j: Jugador, e: Entrada, a: Arma): number {
 				if (ultimo && conMod(j, 'brasa')) dejar(p, 2, fx, fz, 1.9, 200, j, 1);
 				if (ultimo && a.sahuma) dejar(p, 1, j.x, j.z, 2.8, a.sahuma, j, 0.45);
 				if (conMod(j, 'eco')) p.ecos.push({ t: 14, de: j.id, x: j.x, z: j.z, giro: j.giro, alcance: g.alcance + 0.3, arco: g.arco, dano: dano * 0.5, yunque: 0 });
-				if (conRama(j, 'h9') && Math.hypot(j.x - p.mundo.datos.farol.x, j.z - p.mundo.datos.farol.z) < 3.4 && p.farol.vida > 0 && p.farol.vida < p.farol.max) { p.farol.vida = Math.min(p.farol.max, p.farol.vida + 5); avisar(p, 'aviva', j.id, 5, p.mundo.datos.farol.x, 2, p.mundo.datos.farol.z); }
+				if (conRama(j, 'h9') && Math.hypot(j.x - p.farol.x, j.z - p.farol.z) < 3.4 && p.farol.vida > 0 && p.farol.vida < p.farol.max) { p.farol.vida = Math.min(p.farol.max, p.farol.vida + 5); avisar(p, 'aviva', j.id, 5, p.farol.x, 2, p.farol.z); }
 				for (const o of p.obras) {
 					const dx = o.x - j.x, dz = o.z - j.z, d = Math.hypot(dx, dz);
 					if (j.oficio !== 'herrera' || o.clase === 'barril' || o.vida >= o.vidaMax || d > 2.6 || (d > 1 && (-Math.sin(j.giro) * dx - Math.cos(j.giro) * dz) / d < 0.3)) continue;

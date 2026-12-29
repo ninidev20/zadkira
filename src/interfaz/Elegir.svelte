@@ -18,7 +18,7 @@
 {@render fila('Dónde', mapas.map((m) => ({ k: m.id, nombre: m.nombre })), mapa, mapas.find((m) => m.id === mapa)!.que, (k) => j.elegir({ mapa: k as ClaveMapa }))}
 {@render fila('Cómo', LISTA_MODOS.map((k) => ({ k, nombre: MODOS[k].nombre })), reglas.modo, MODOS[reglas.modo].que, (k) => j.elegir({ modo: k as Reglas['modo'] }))}
 {@render fila('Qué tan difícil', LISTA_DUREZAS.map((k) => ({ k, nombre: DUREZAS[k].nombre })), reglas.dureza, DUREZAS[reglas.dureza].que, (k) => j.elegir({ dureza: k as Reglas['dureza'] }))}
-{#if marca}<p class="marca">{marca.gano ? `Aquí has visto amanecer ${marca.gano === 1 ? 'una vez' : `${marca.gano} veces`}.` : `Aquí lo más lejos ha sido la campanada ${marca.llego}.`}</p>{/if}
+{#if marca}<p class="marca">{reglas.modo === 'procesion' ? (marca.gano ? `Aquí el farol ha vuelto ${marca.gano === 1 ? 'una vez' : `${marca.gano} veces`}.` : marca.llego > 7 ? 'Aquí lo más lejos ha sido la vuelta.' : `Aquí lo más lejos ha sido el altar ${marca.llego}.`) : marca.gano ? `Aquí has visto amanecer ${marca.gano === 1 ? 'una vez' : `${marca.gano} veces`}.` : `Aquí lo más lejos ha sido la campanada ${marca.llego}.`}</p>{/if}
 
 <style>
 	.grupo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; } .botones { display: flex; gap: 4px; }

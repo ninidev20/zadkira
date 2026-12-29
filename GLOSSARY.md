@@ -1,8 +1,9 @@
 # Palabras de Zadkira
 - **Farol:** lo que se cuida. Arde con la llama violeta. Si se apaga, se pierde.
 - **Campanada:** una oleada. Son ocho por noche; en Desvelo no se acaban.
-- **Modo:** cómo se juega: Noche o Desvelo. **Dureza:** la dificultad: tranquila, normal o brava. Los dos juntos son las **reglas**.
+- **Modo:** cómo se juega: Noche, Desvelo o Procesión. **Dureza:** la dificultad: tranquila, normal o brava. Los dos juntos son las **reglas**.
 - **Desvelo:** noche sin final, con un jefe cada cinco campanadas. **Seña:** lo que hace distinta a una campanada de Desvelo.
+- **Procesión:** el farol sale a prender siete altares y vuelve. **Tramo:** de un altar al siguiente; en el código es la `oleada`. **Vecino:** quien lleva el farol si nadie más lo carga. **Alzar:** lo único que puede hacer quien lo carga: aparta a los que tenga cerca.
 - **Guía:** la primera campanada como maestra, un paso a la vez. **Noche a medias:** la que se guardó para seguirla.
 - **Copia:** un texto con todo lo ganado, para llevarlo a otro navegador.
 - **Marca:** lo más lejos que has llegado en un mapa, un modo y una dificultad.

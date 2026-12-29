@@ -3,6 +3,8 @@
 import { Azar } from './azar';
 import { esJefe, LISTA_OBRAS, MUERTOS, PREPARA, type Oficio } from './datos';
 import type { Muerto } from './muertos';
+import { centro } from './mundo';
+import { campoA, enProcesion, metaDe, pasoDe } from './procesion';
 import { armaDe, cuadrar, dePie, noPone, precio, puertasDe, QUIETO, type Entrada, type Jugador, type Partida } from './partida';
 
 /** Qué tan buena mano tiene: 1 es alguien que ya jugó varias veces. */
@@ -29,7 +31,21 @@ export class Bot {
 	}
 	private ir(j: Jugador, e: Entrada, x: number, z: number, cerca = 0.6) { const dx = x - j.x, dz = z - j.z, l = Math.hypot(dx, dz); if (l < cerca) return true; e.x += dx / l; e.z += dz / l; return false; }
 
+	/** Llega hasta el farol dando la vuelta a lo que estorbe. */
+	private alFarol(p: Partida, j: Jugador, e: Entrada, cerca: number) {
+		const f = p.farol, d = Math.hypot(f.x - j.x, f.z - j.z); if (d < cerca) return true; if (d < 4) return this.ir(j, e, f.x, f.z, cerca);
+		const n = p.luz.baja(p.mundo, j.x, j.z, p.tapa); if (n < 0) return this.ir(j, e, f.x, f.z, cerca); const [a, b] = centro(n); return this.ir(j, e, a, b, 0.05);
+	}
 	private preparar(p: Partida, j: Jugador, e: Entrada) {
+		if (enProcesion(p)) {
+			// Adelantarse a dejar una torreta junto al altar que viene, si hay con qué y da tiempo.
+			const m = metaDe(p), s = [[1.6, 1.6], [-1.6, 1.6], [1.6, -1.6], [-1.6, -1.6]].map(([a, b]) => ({ x: m.x + a, z: m.z + b })).find((q) => Math.abs(q.x) < 19.5 && Math.abs(q.z) < 19.5 && noPone(p, { ...j, x: q.x, z: q.z } as Jugador, 'torreta', ...cuadrar('torreta', q.x, q.z, 0), 0) === '');
+			if (s && j.clavos >= precio(j, 'torreta') + 10 && p.reloj > PREPARA.antes) {
+				if (Math.hypot(s.x - j.x, s.z - j.z) < 4) { if (p.t % 14 === 0) { e.obra = 3; e.ox = s.x; e.oz = s.z; } return; }
+				const n = campoA(p.mundo, m).baja(p.mundo, j.x, j.z, p.tapa), [a, b] = n < 0 ? [m.x, m.z] : centro(n); this.ir(j, e, a, b, 0.05); return;
+			}
+			if (this.alFarol(p, j, e, 2.4)) e.listo = true; this.apuntar(j, m.x, 1, m.z, 0.2); e.giro = this.giro; return;
+		}
 		// Torreta junto al farol y barricadas en la puerta que viene.
 		const puertas = puertasDe(p), g = p.mundo.datos.puertas[puertas[(this.puso + j.id) % puertas.length]], reserva = j.oficio === 'electricista' ? 0 : 10;
 		const quiere = (c: 1 | 2 | 3, x: number, z: number, og: number) => {
@@ -50,13 +66,13 @@ export class Bot {
 		return Math.abs(d);
 	}
 	private pelear(p: Partida, j: Jugador, e: Entrada) {
-		const w = armaDe(j), melee = w.tipo === 'golpe', lanza = w.tipo === 'lanza', cura = j.oficio === 'curandera', corta = !!w.tiro && w.tiro.alcance < 20, m = this.mano;
+		const w = armaDe(j), melee = w.tipo === 'golpe', lanza = w.tipo === 'lanza', cura = j.oficio === 'curandera', corta = !!w.tiro && w.tiro.alcance < 20, m = this.mano, marcha = enProcesion(p), cx = marcha ? p.farol.x : 0, cz = marcha ? p.farol.z : 0;
 		if (--this.piensa <= 0) { this.piensa = 20 + this.z.entero(30); if (this.z.n() < 0.4) this.lado = -this.lado; this.error = (this.z.n() - 0.5) * 0.16 * (1.15 - m.punteria); }
 		// Escoge: lo cercano primero, y los que le soplan al farol pesan más.
 		let nota = Infinity; this.meta = null;
 		for (const z of p.muertos) {
-			if (z.sale > 10) continue;
-			const d = Math.hypot(z.x - j.x, z.z - j.z), df = Math.hypot(z.x, z.z), n = d - (z.clase === 'soplon' ? 5 : 0) - (df < 4 ? 4 : 0) + (z.lapida > 0 && !melee ? 5 : 0) - (esJefe(z.clase) ? 3 : 0);
+			if (z.sale > 10 || (marcha && !esJefe(z.clase) && Math.hypot(z.x - cx, z.z - cz) > 11)) continue;
+			const d = Math.hypot(z.x - j.x, z.z - j.z), df = Math.hypot(z.x - cx, z.z - cz), n = d - (z.clase === 'soplon' ? 5 : 0) - (df < 4 ? 4 : 0) + (z.lapida > 0 && !melee ? 5 : 0) - (esJefe(z.clase) ? 3 : 0);
 			if (n < nota && (melee || p.mundo.ve(j.x, j.z, z.x, z.z, 1.2))) { nota = n; this.meta = z; }
 		}
 		// Quitarse de lo que está marcado en el piso.
@@ -73,6 +89,7 @@ export class Bot {
 		const z = this.meta;
 		let cerca = 0, ex = 0, ez = 0;
 		for (const q of p.muertos) { const dx = j.x - q.x, dz = j.z - q.z, d = Math.hypot(dx, dz) || 1; if (d < 3.4 && q.sale <= 0) { cerca++; ex += dx / d / d; ez += dz / d / d; } }
+		if (!z && marcha) { if (caido) this.ir(j, e, caido.x, caido.z, 1); else this.alFarol(p, j, e, 2 + (j.id % 3) * 0.6); const k = metaDe(p); this.apuntar(j, k.x, 1, k.z, 0.1); e.giro = this.giro; e.alza = 0; if (j.balas < 16) e.recargar = true; return; }
 		if (!z) { const q = p.muertos.filter((o) => o.sale <= 0).sort((a, b) => Math.hypot(a.x - j.x, a.z - j.z) - Math.hypot(b.x - j.x, b.z - j.z))[0]; if (q) { const g = Math.atan2(q.x - j.x, q.z - j.z) + 0.7 * this.lado; e.x = Math.sin(g); e.z = Math.cos(g); } else this.ir(j, e, 0, 4.5, 2); e.giro = this.giro; e.alza = this.alza; if (j.balas < 16) e.recargar = true; if (caido) this.ir(j, e, caido.x, caido.z, 1); return; }
 		const d = Math.hypot(z.x - j.x, z.z - j.z), a = MUERTOS[z.clase], dx = (z.x - j.x) / (d || 1), dz = (z.z - j.z) / (d || 1);
 		const falla = this.apuntar(j, z.x, (melee ? 0.6 : lanza ? 0.45 : m.punteria > 0.8 ? 0.84 : 0.62) * a.alto, z.z, 0.1 + 0.16 * m.punteria);
@@ -88,9 +105,11 @@ export class Bot {
 				if (d < lejos - 1.5) { e.x -= dx; e.z -= dz; } else if (d > lejos + 4) { e.x += dx; e.z += dz; }
 				e.x += -dz * this.lado * 0.7 + ex; e.z += dx * this.lado * 0.7 + ez;
 				// No dejarse arrinconar.
-				const c = Math.hypot(j.x, j.z); if (c > 14) { e.x -= (j.x / c) * 1.4; e.z -= (j.z / c) * 1.4; }
+				const c = marcha ? 0 : Math.hypot(j.x, j.z); if (c > 14) { e.x -= (j.x / c) * 1.4; e.z -= (j.z / c) * 1.4; }
 			}
 		}
+		// En la marcha nadie deja solo al farol, y menos si el que lo lleva no se atreve a seguir.
+		if (marcha && !peligro && !caido) { const l = Math.hypot(j.x - cx, j.z - cz), tope = pasoDe(p) === 'miedo' ? 5 : 7.5; if (l > tope) { e.x = e.z = 0; this.alFarol(p, j, e, 2); } }
 		e.atacar = melee ? d < a.radio + 2.6 && falla < 0.8 : falla < 0.14 + a.radio / Math.max(2, d) && d < (lanza ? 13 : corta ? 9 : 99);
 		if (j.oficio === 'herrera') { e.segundo = d > 3 && d < 11 && falla < 0.2; e.habilidad = (cerca >= 3 || esJefe(z.clase)) && d < 6 && falla < 0.5; }
 		else if (cura) { e.segundo = p.muertos.filter((q) => q.sale <= 0 && Math.hypot(q.x - z.x, q.z - z.z) < 3).length >= 3 && d < 10 && falla < 0.5; e.habilidad = j.vida < j.vidaMax * 0.45 || p.jugadores.some((q) => q !== j && !q.fuera && (q.derribo > 0 || q.vida < q.vidaMax * 0.4) && Math.hypot(q.x - j.x, q.z - j.z) < 4.5); }

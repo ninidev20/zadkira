@@ -16,7 +16,7 @@ Se paga una vez y te llevas esto:
 | Mapas | La Plaza | 4 °: Plaza, Puerto, Cafetal y Feria | 2 |
 | Jefes | Don Pala | 4 ° | 2 |
 | Muertos distintos, sin contar jefes | 4 | 8 ° | 4 |
-| Modos | Noche | 3 °: Noche, Desvelo y Procesión | 2 |
+| Modos | Noche | 3 °: Noche, Desvelo y Procesión | 3 |
 | Dificultades | 2 | 3 ° | 3 |
 | Obras para defenderte | 3 | 6 ° | 3 |
 | Mejoras que salen en la noche | todas las de sus clases | 40 ° | 25 |
@@ -50,8 +50,8 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 - **Entra:** la primera campanada como maestra: enseña a caminar, construir, pegar, usar los poderes y esquivar jugando, sin reloj, y se puede saltar; cambiar las teclas y el lado de los botones; guardar una noche a medias; llevarse una copia de lo ganado a otro navegador.
 - **Lista cuando:** la guía se termina de principio a fin haciendo cada cosa, y cerrar la pestaña no quita la noche. Que alguien nuevo la entienda sin preguntar se comprueba con gente en la 0.15.
 
-### 0.5 · Procesión
-- **Entra:** el farol ya no está quieto: uno lo carga por el pueblo, sin poder pelear, y los demás le abren camino de altar en altar. Solo, lo carga un vecino. En los dos mapas.
+### ✓ 0.5 · Procesión
+- **Entra:** el farol sale de su pedestal a prender siete altares y vuelve con el jefe del mapa encima. Lo lleva un vecino, despacio y solo si lo acompañan, o alguien del grupo, más rápido pero sin poder pelear: solo alzarlo para apartarlos °. Lo construido se recoge en cada altar y devuelve casi todos los clavos °. La ruta cambia cada noche. En los dos mapas.
 - **Lista cuando:** cada clase tiene algo que hacer en la marcha y se gana y se pierde por razones claras.
 
 ### 0.6 · Que suene
@@ -114,7 +114,7 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 ## Modos
 1. **Noche:** ocho campanadas y un jefe. De 5 a 8 minutos.
 2. **Desvelo:** no para. Cada campanada es peor, casi todas traen una seña y cada cinco viene un jefe.
-3. **Procesión:** el farol camina.
+3. **Procesión:** el farol sale a prender siete altares y vuelve a su sitio. Lo lleva un vecino, o tú.
 
 ## La demo y la compra
 - La demo es una noche entera con su jefe, no un pedazo: **nunca te corta a media partida** °.
