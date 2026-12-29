@@ -79,6 +79,14 @@ export class Controles {
 		}
 		return e;
 	}
+	private repite = 0; private iba = '';
+	/** El control en los menús: la cruceta o la palanca mueven, A aprieta, B vuelve y los gatillos de arriba cambian de hoja. */
+	navegar(dt: number, h: { mueve(x: number, y: number): void; aprieta(): void; vuelve(): void; pestana(d: number): void; sigue(): void }) {
+		const c = typeof navigator.getGamepads === 'function' ? [...navigator.getGamepads()].find((g) => g && g.mapping === 'standard') : null; if (!c) return;
+		const b = c.buttons.map((q) => q.pressed || q.value > 0.4), ya = (i: number) => b[i] && !this.antes[i], [x, y] = c.axes, dx = b[15] || x > 0.6 ? 1 : b[14] || x < -0.6 ? -1 : 0, dy = dx ? 0 : b[13] || y > 0.6 ? 1 : b[12] || y < -0.6 ? -1 : 0, va = dx || dy ? `${dx},${dy}` : '';
+		if (va || b.some(Boolean)) this.usa('control'); if (va && (va !== this.iba || (this.repite -= dt) <= 0)) { this.repite = va === this.iba ? 0.12 : 0.38; h.mueve(dx, dy); } this.iba = va;
+		if (ya(0)) h.aprieta(); else if (ya(1)) h.vuelve(); else if (ya(4)) h.pestana(-1); else if (ya(5)) h.pestana(1); else if (ya(9)) h.sigue(); this.antes = b;
+	}
 	/** Se llama cuando al menos un tic ya usó lo leído. */
 	usado() { this.toque.clear(); this.numero = 0; }
 	cerrar() { this.quita.forEach((f) => f()); this.soltar(); }

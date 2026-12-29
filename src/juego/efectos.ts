@@ -2,7 +2,7 @@
 import { cifra, DIBUJO } from '../motor/pixeles';
 import type { Camara, Luz, Quads } from '../motor/pintor';
 
-type RGB = readonly [number, number, number];
+export type RGB = readonly [number, number, number];
 export const COLOR = {
 	violeta: [0.84, 0.46, 1], rosa: [1, 0.7, 1], oro: [1, 0.78, 0.36], naranja: [1, 0.5, 0.16], cian: [0.45, 0.92, 1], blanco: [1, 1, 1], polvo: [0.62, 0.56, 0.72], tierra: [0.42, 0.32, 0.36], rojo: [1, 0.3, 0.3], madera: [0.72, 0.5, 0.36], piedra: [0.66, 0.62, 0.78], verde: [0.55, 1, 0.55]
 } satisfies Record<string, RGB>;
@@ -85,8 +85,10 @@ export function plano(q: Quads, x: number, y: number, z: number, w: number, d: n
 	p(-1, 1, u0, v0); p(1, 1, u1, v0); p(1, -1, u1, v1); p(-1, -1, u0, v1);
 }
 /** Lo que se marca en el piso antes de un ataque: se llena mientras se acerca la hora. */
+/** Dónde va a caer un golpe, y dónde se está a salvo. */
+export const PELIGRO: RGB = [1, 0.34, 0.2], SALVO: RGB = [0.3, 1, 0.55];
 export function marcar(q: Quads, a: { clase: number; x: number; z: number; giro: number; r: number; ancho: number; t: number; dura: number }) {
-	const k = Math.min(1, Math.max(0, 1 - a.t / a.dura)), c: [number, number, number] = [1, 0.34, 0.2], late = 0.16 + 0.1 * Math.sin(a.t * 0.5), [u0, v0] = uv(DIBUJO.cuadro), y = 0.036;
+	const k = Math.min(1, Math.max(0, 1 - a.t / a.dura)), c: [number, number, number] = [PELIGRO[0], PELIGRO[1], PELIGRO[2]], late = 0.16 + 0.1 * Math.sin(a.t * 0.5), [u0, v0] = uv(DIBUJO.cuadro), y = 0.036;
 	const tri = (p: [number, number][], f: number) => { for (const [x, z] of p) q.pon(x, y, z, u0 + 0.05, v0 + 0.05, c[0], c[1], c[2], f, 0.55); };
 	if (a.clase === 2) {
 		const fx = -Math.sin(a.giro), fz = -Math.cos(a.giro), rx = -fz, rz = fx, w = a.ancho / 2, p = (l: number, s: number): [number, number] => [a.x + fx * l + rx * s, a.z + fz * l + rz * s];
@@ -95,7 +97,7 @@ export function marcar(q: Quads, a: { clase: number; x: number; z: number; giro:
 	if (a.clase === 3) {
 		// Aro: adentro se está a salvo, y por eso el borde de adentro va en verde.
 		const n = 36, p = (i: number, r: number): [number, number] => { const g = (i / n) * Math.PI * 2; return [a.x - Math.sin(g) * r, a.z - Math.cos(g) * r]; }, banda = (i: number, r0: number, r1: number, f: number) => tri([p(i, r0), p(i + 1, r0), p(i + 1, r1), p(i, r1)], f);
-		for (let i = 0; i < n && !q.lleno; i++) { banda(i, a.ancho, a.r, late); banda(i, a.ancho, a.ancho + (a.r - a.ancho) * k, 0.24); banda(i, a.r - 0.1, a.r, 0.9); c[0] = 0.3; c[1] = 1; c[2] = 0.55; banda(i, a.ancho - 0.16, a.ancho, 0.95); c[0] = 1; c[1] = 0.34; c[2] = 0.2; }
+		for (let i = 0; i < n && !q.lleno; i++) { banda(i, a.ancho, a.r, late); banda(i, a.ancho, a.ancho + (a.r - a.ancho) * k, 0.24); banda(i, a.r - 0.1, a.r, 0.9); c[0] = SALVO[0]; c[1] = SALVO[1]; c[2] = SALVO[2]; banda(i, a.ancho - 0.16, a.ancho, 0.95); c[0] = PELIGRO[0]; c[1] = PELIGRO[1]; c[2] = PELIGRO[2]; }
 		return;
 	}
 	const n = a.clase === 1 ? 14 : 26, de = a.clase === 1 ? -a.ancho : 0, ha = a.clase === 1 ? a.ancho : Math.PI * 2, p = (i: number, r: number): [number, number] => { const g = a.giro + de + ((ha - de) * i) / n; return [a.x - Math.sin(g) * r, a.z - Math.cos(g) * r]; };

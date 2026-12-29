@@ -10,17 +10,20 @@
 	const j = new Juego();
 	let lienzo: HTMLCanvasElement, campo = $state<HTMLElement>(), w = $state(innerWidth), h = $state(innerHeight), sale = $state(false);
 	onMount(() => { (window as unknown as { zadkira: Juego }).zadkira = j; return j.montar(lienzo); });
+	import { aumento } from '../juego/comodo';
+	const z = $derived(aumento(j.ajustes.letra, w, h)), capa = $derived(z > 1 ? `width:${w / z}px;height:${h / z}px;transform:scale(${z})` : '');
 	const jugando = $derived(j.pantalla === 'jugando');
 	$effect(() => { if (j.pantalla !== 'pausa') sale = false; });
 </script>
 
 <svelte:window onresize={() => { w = innerWidth; h = innerHeight; }} />
-<div class={['todo', { asoma: !!j.muestra }]}>
+<div class={['todo', { asoma: !!j.muestra, claros: j.ajustes.claros, control: j.aparato === 'control', grande: z > 1 }]}>
 	<div class="campo" bind:this={campo}>
 		<canvas bind:this={lienzo} aria-label="La plaza, en 3D"></canvas>
 		{#if j.enLinea && j.red}<p class="red" role="status">{j.red}</p>{/if}
-		{#if jugando && campo}<Mando {j} {campo} {w} {h} />{/if}
+		{#if jugando && campo}<div class="capa" style={capa}><Mando {j} {campo} w={w / z} h={h / z} {z} /></div>{/if}
 	</div>
+	<div class="capa" style={capa}>
 	{#if j.falla}<div class="hoja"><div role="alert"><h2>No abrió</h2><p>{j.falla}</p></div></div>
 	{:else if j.pantalla === 'menu' && j.listo}<Menu {j} />
 	{:else if j.pantalla === 'sala'}<Sala {j} />
@@ -37,6 +40,7 @@
 		</div></div>
 	{/if}
 	{#if j.taller}<Taller {j} />{/if}
+	</div>
 </div>
 
 <style>

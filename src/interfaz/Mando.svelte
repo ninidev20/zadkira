@@ -9,7 +9,7 @@
 	import { PODERES, type Icono as Dibujo } from './iconos';
 	import { ARMAS } from '../nucleo/armas';
 	import { NOMBRES_SENAS } from '../red/cable';
-	let { j, campo, w, h }: { j: Juego; campo: HTMLElement; w: number; h: number } = $props();
+	let { j, campo, w, h, z }: { j: Juego; campo: HTMLElement; w: number; h: number; z: number } = $props();
 	let palanca = $state.raw<Palanca | null>(null), orilla = $state.raw(ORILLA), sonda: HTMLElement;
 	const u = $derived(j.hud), dedos = $derived(j.aparato === 'tactil'), s = $derived(acomodar(w, h, dedos, orilla, j.ajustes.zurdo)), her = $derived(!u.tiro), of = $derived(OFICIOS[j.ajustes.oficio]);
 	const en = (q: Sitio) => `left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px`;
@@ -26,7 +26,7 @@
 	onMount(() => {
 		const c = getComputedStyle(sonda), n = (v: string) => parseFloat(v) || 0;
 		orilla = { arriba: Math.max(ORILLA.arriba, n(c.paddingTop) + 4), abajo: Math.max(ORILLA.abajo, n(c.paddingBottom) + 4), izq: Math.max(ORILLA.izq, n(c.paddingLeft) + 4), der: Math.max(ORILLA.der, n(c.paddingRight) + 4) };
-		const d = new Dedos(campo, j.controles, { toca, palanca: (p) => (palanca = p), zurdo: () => j.ajustes.zurdo }); return () => d.cerrar();
+		const d = new Dedos(campo, j.controles, { toca, palanca: (p) => (palanca = p), zurdo: () => j.ajustes.zurdo, unaMano: () => j.ajustes.unaMano }); return () => d.cerrar();
 	});
 	const DICE = { aguarda: '', espera: 'Te espera', miedo: 'Tiene miedo', anda: '', prende: '', sitio: 'Falta el jefe' };
 	const titulo = $derived(M ? (u.oleada > 7 ? 'De vuelta' : `Altar ${u.oleada} de 7`) : `Campanada ${u.oleada}${u.de ? ` de ${u.de}` : ''}`);
@@ -95,7 +95,7 @@
 		{#if !her && !llevas}<button class="mano" data-b="recargar" aria-label="Recargar" style="{en(s.recargar)};--k:{u.recarga ? 1 - u.recarga : 0}"><small class="balas">{u.balas}</small></button>{/if}
 		{#if !llevas}<button class={['mano obras', { va: u.obra > 0 }]} data-b="obras" aria-label="Obras" style={en(s.obras)}><Icono n="obras" t={28} /></button>{/if}
 	{/if}
-	{#if palanca}<div class="palanca" style="left:{palanca.x}px;top:{palanca.y}px;--r:{RADIO}px"><i style="translate:{palanca.dx}px {palanca.dy}px"></i></div>
+	{#if palanca}<div class="palanca" style="left:{palanca.x / z}px;top:{palanca.y / z}px;--r:{RADIO / z}px"><i style="translate:{palanca.dx / z}px {palanca.dy / z}px"></i></div>
 	{:else}<div class="palanca quieta" style="left:{s.palanca.x + s.palanca.w / 2}px;top:{s.palanca.y + s.palanca.h / 2}px;--r:{s.palanca.w / 2}px"><i></i></div>{/if}
 {:else if !eligiendo}
 	<div class={['habiles', { sube: w < ESTRECHO }]}>

@@ -11,7 +11,7 @@ const SOSTIENE = ['atacar', 'segundo', 'habilidad'];
 export class Dedos {
 	private dedos = new Map<number, Dedo>(); private quita: (() => void)[] = [];
 	palanca: Palanca | null = null;
-	constructor(zona: HTMLElement, private c: Controles, private avisa: { toca(b: Boton): void; palanca(p: Palanca | null): void; zurdo?(): boolean }) {
+	constructor(zona: HTMLElement, private c: Controles, private avisa: { toca(b: Boton): void; palanca(p: Palanca | null): void; zurdo?(): boolean; /** Se camina desde cualquier parte. */ unaMano?(): boolean;  }) {
 		const en = (t: string, f: (e: never) => void) => { const o: AddEventListenerOptions = { passive: false }; zona.addEventListener(t, f as EventListener, o); this.quita.push(() => zona.removeEventListener(t, f as EventListener, o)); };
 		const toque = (f: (id: number, x: number, y: number) => void) => (e: TouchEvent) => { if (e.cancelable) e.preventDefault(); for (const q of e.changedTouches) f(q.identifier, q.clientX, q.clientY); };
 		en('touchstart', toque((id, x, y) => this.pone(id, x, y))); en('touchmove', toque((id, x, y) => this.mueve(id, x, y))); en('touchend', toque((id) => this.suelta(id))); en('touchcancel', toque((id) => this.suelta(id)));
@@ -27,7 +27,7 @@ export class Dedos {
 			if (SOSTIENE.includes(b)) { (this.c.dedo as Record<string, unknown>)[b] = true; this.c.tocar(b === 'atacar' ? 'ataca' : b); } else this.avisa.toca(b);
 			return;
 		}
-		if ((this.avisa.zurdo?.() ? innerWidth - x : x) < innerWidth * 0.45 && ![...this.dedos.values()].some((d) => d.que === 'palanca')) { this.dedos.set(id, { que: 'palanca', x, y, t: 0 }); this.palanca = { x, y, dx: 0, dy: 0 }; this.avisa.palanca(this.palanca); return; }
+		if ((this.avisa.unaMano?.() || (this.avisa.zurdo?.() ? innerWidth - x : x) < innerWidth * 0.45) && ![...this.dedos.values()].some((d) => d.que === 'palanca')) { this.dedos.set(id, { que: 'palanca', x, y, t: 0 }); this.palanca = { x, y, dx: 0, dy: 0 }; this.avisa.palanca(this.palanca); return; }
 		this.dedos.set(id, { que: 'mira', x, y, t: performance.now() });
 	}
 	private mueve(id: number, x: number, y: number) {
