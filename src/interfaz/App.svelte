@@ -15,7 +15,7 @@
 </script>
 
 <svelte:window onresize={() => { w = innerWidth; h = innerHeight; }} />
-<div class="todo">
+<div class={['todo', { asoma: !!j.muestra }]}>
 	<div class="campo" bind:this={campo}>
 		<canvas bind:this={lienzo} aria-label="La plaza, en 3D"></canvas>
 		{#if j.enLinea && j.red}<p class="red" role="status">{j.red}</p>{/if}

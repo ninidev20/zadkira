@@ -84,8 +84,9 @@ Lo pidió el dueño el 28 dic 2026: que se pueda jugar solo, con amigos o con ge
 - **Lista cuando:** dos navegadores de verdad se encuentran, uno llegando a mitad, contra el servidor de aquí, y dos juegos juegan juntos sobre el motor de Cloudflare en una máquina local.
 - **Sí del dueño, 28 dic 2026:** publicar en ninidev20.dev/zadkira, en pruebas, completa y gratis por ahora, con las salas encendidas. Falta que cuatro personas en casas distintas terminen una noche.
 
-### 0.12 · Ganas de volver
-- **Entra:** 30 logros que saltan al conseguirlos y dan ropa para tu clase; la noche del día, igual para todos; el cuaderno, con todo lo que has visto y tumbado; un final para quien complete los cuatro mapas.
+### ✓ 0.12 · Ganas de volver
+- **Entra:** 30 logros que dan hierro o ropa para tu clase; la noche del día, igual para todos; el cuaderno, con todo lo que has visto y tumbado; un final para quien complete los cuatro mapas.
+- **Quedó así °:** los logros se cuentan al terminar la noche, para no tapar la pelea, y debajo sale el que está más cerca. La ropa es de adorno: once trajes y seis cosas para la espalda, que los demás también ven, y ninguna cambia la pelea. Se puede probar la que todavía no es tuya. La noche del día sale en Normal, con una clase que toca y un compañero del juego, y se puede repetir. El cuaderno enseña a cada muerto en 3D; del que no conoces sale la silueta y dónde encontrarlo.
 - **Lista cuando:** siempre hay algo cerca de conseguir al terminar una noche.
 
 ### 0.13 · En cualquier aparato

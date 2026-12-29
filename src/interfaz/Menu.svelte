@@ -11,14 +11,17 @@
 	import { DUREZAS, MODOS } from '../nucleo/modos';
 	import { MAPAS } from '../nucleo/mundo';
 	import { nivelClase, puntos } from '../nucleo/progreso';
+	import { nocheDelDia } from '../nucleo/logros';
+	import Cuaderno from './Cuaderno.svelte';
 	import { IR, PODERES } from './iconos';
 	let { j }: { j: Juego } = $props();
-	let hoja = $state<'' | 'ajustes' | 'como' | 'noche'>(''), codigo = $state('');
+	let hoja = $state<'' | 'ajustes' | 'como' | 'noche' | 'hoy' | 'cuaderno'>(''), codigo = $state('');
 	const o = $derived(OFICIOS[j.ajustes.oficio]);
 	const donde = $derived(MAPAS[j.ajustes.mapa]().nombre), junta = $derived(j.ajustes.companeros ? (j.ajustes.companeros === 1 ? 'con un compañero' : 'con tres compañeros') : 'sin compañeros');
 	const con = $derived(j.ajustes.con), limpio = $derived(codigo.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6));
 	const CON: [Con, string][] = [['solo', 'Solo'], ['amigos', 'Con amigos'], ['gente', 'Con gente']];
-	const TITULOS = { '': '', ajustes: 'Ajustes', como: 'Cómo se juega', noche: 'Tu noche' };
+	const TITULOS = { '': '', ajustes: 'Ajustes', como: 'Cómo se juega', noche: 'Tu noche', hoy: 'La de hoy', cuaderno: 'Cuaderno' };
+	const hoy = $derived(nocheDelDia(j.hoy)), dias = $derived(j.progreso.hoja.dias), jugada = $derived(dias.ultimo === j.hoy), fecha = new Date().toLocaleDateString('es', { day: 'numeric', month: 'short' });
 	const lleva = $derived(j.mio.lleva[j.ajustes.oficio]), sobra = $derived(puntos(j.mio, j.ajustes.oficio));
 	const pone = (k: Oficio) => { j.ajustes.oficio = k; j.guardar(); };
 </script>
@@ -39,7 +42,7 @@
 		</div>
 		<div class="con" role="group" aria-label="Con quién juegas">{#each CON as [k, t] (k)}<button class={{ va: con === k }} aria-pressed={con === k} onclick={() => { j.ajustes.con = k; j.guardar(); }}>{t}</button>{/each}</div>
 		{#if con === 'solo'}
-		<button class="noche" onclick={() => (hoja = 'noche')}><span><b>{MODOS[j.ajustes.modo].nombre} en {donde}</b><small>{DUREZAS[j.ajustes.dureza].nombre}, {junta}</small></span><i>Cambiar</i></button>
+		<div class="cual"><button class="noche" onclick={() => (hoja = 'noche')}><span><b>{MODOS[j.ajustes.modo].nombre} en {donde}</b><small>{DUREZAS[j.ajustes.dureza].nombre}, {junta}</small></span><i>Cambiar</i></button><button class="noche hoy" onclick={() => (hoja = 'hoy')}><span><b>La de hoy</b><small>{jugada ? 'Ya la jugaste' : fecha}</small></span></button></div>
 		{#if j.guardada}<button class="noche sigue" onclick={() => j.seguirNoche()}><span><b>Sigue tu noche</b><small>{MODOS[j.guardada.reglas.modo].nombre} en {MAPAS[j.guardada.mapa]().nombre}, campanada {j.guardada.oleada}</small></span><i>Seguir</i></button>{/if}
 		{:else if !j.servidor}<p class="apagado">Las salas {con === 'amigos' ? 'para amigos' : 'con desconocidos'} todavía no están encendidas. Por ahora sales con tres compañeros del juego.</p>
 		{:else}
@@ -54,13 +57,15 @@
 		<button class="flaco taller" onclick={() => (j.taller = true)}>Taller<small>{sobra ? `${sobra} ${sobra === 1 ? 'punto' : 'puntos'} por usar` : `Nivel ${nivelClase(j.mio.xp[j.ajustes.oficio]).nivel}`}</small></button></div>
 		<nav>
 			<button onclick={() => (hoja = 'como')}>Cómo se juega</button>
+			<button onclick={() => (hoja = 'cuaderno')}>Cuaderno</button>
 			<button onclick={() => (hoja = 'ajustes')}>Ajustes</button>
 		</nav>
 		{#if j.marca}<p class="mejor">{j.marca.gano ? `Aquí has visto amanecer ${j.marca.gano === 1 ? 'una vez' : `${j.marca.gano} veces`}` : `Lo más lejos aquí: campanada ${j.marca.llego}`}</p>{/if}
 	</section>
 </main>
 
-{#if hoja}
+{#if hoja === 'cuaderno'}<Cuaderno {j} cerrar={() => (hoja = '')} />
+{:else if hoja}
 	<div class="hoja" role="dialog" aria-modal="true" aria-label={TITULOS[hoja]}>
 		<div>
 			{#if hoja === 'ajustes'}<h2>Ajustes</h2><Ajustes {j} />
@@ -69,6 +74,12 @@
 					{#each [[0, 'Nadie más'], [1, 'Uno más'], [3, 'Tres más']] as [n, t] (n)}<button class={{ va: j.ajustes.companeros === n }} aria-pressed={j.ajustes.companeros === n} onclick={() => { j.ajustes.companeros = n as 0 | 1 | 3; j.guardar(); }}>{t}</button>{/each}
 				</div>
 				<p class="nota">A los compañeros los maneja el juego, y completan las clases que falten.</p>
+			{:else if hoja === 'hoy'}<h2>La de hoy</h2>
+				<p><b>{MODOS[hoy.reglas.modo].nombre} en {MAPAS[hoy.mapa]().nombre}</b>, {DUREZAS[hoy.reglas.dureza].nombre.toLowerCase()}, con {OFICIOS[hoy.oficio].nombre} y un compañero del juego.</p>
+				<p>Es la misma noche para todo el mundo y mañana cambia. Tus armas y mejoras son las tuyas.</p>
+				{#if jugada}<p class="van">{dias.mejor > 90 ? 'Hoy ya la viste amanecer.' : `Hoy llegaste ${hoy.reglas.modo === 'procesion' ? 'al altar' : 'a la campanada'} ${dias.mejor}.`}</p>{/if}
+				{#if dias.van}<p class="nota">Has jugado {dias.van === 1 ? 'una noche del día' : `${dias.van} noches del día`}.</p>{/if}
+				<button class="gordo" onclick={() => j.jugarDia()}>{jugada ? 'Jugarla otra vez' : 'Jugar la de hoy'}</button>
 			{:else}<h2>Cómo se juega</h2>
 				<p>Los muertos vienen a apagar el farol: si se apaga, se pierde. Entre campanadas pones obras con los clavos que ganas y escoges una mejora.</p>
 				<p>En Procesión el farol camina: un vecino lo lleva de altar en altar mientras lo acompañen. {j.aparato === 'tactil' ? 'Junto a él, el botón de la llama lo pone en tus manos' : `Junto a él, ${j.aparato === 'control' ? 'LB' : j.nombreTecla('cargar')} lo pone en tus manos`}: vas más rápido, pero no puedes pelear.</p>
@@ -76,7 +87,7 @@
 				{:else}<dl><dt>{j.paso4} y ratón</dt><dd>Caminar y mirar</dd><dt>Clic</dt><dd>Pegar o tirar. Dejado apretado, sigue</dd><dt>Clic derecho</dt><dd>El poder corto de tu clase</dd><dt>{j.nombreTecla('habilidad')}</dt><dd>El poder grande de tu clase</dd><dt>{j.nombreTecla('esquiva')}</dt><dd>Esquivar. Mientras dura no te pegan</dd><dt>1 a 6</dt><dd>Las obras, de la barricada a la trampa. {j.nombreTecla('voltear')} la voltea</dd><dt>{j.nombreTecla('recarga')}</dt><dd>Recargar</dd><dt>{j.nombreTecla('listo')}</dt><dd>Que suene la campana ya</dd></dl>{/if}
 				<button class="flaco" onclick={() => { hoja = ''; j.repetirGuia(); }}>Jugar la guía</button>
 			{/if}
-			<button class="gordo" onclick={() => (hoja = '')}>Listo</button>
+			<button class={hoja === 'hoy' ? 'flaco' : 'gordo'} onclick={() => (hoja = '')}>{hoja === 'hoy' ? 'Volver' : 'Listo'}</button>
 		</div>
 	</div>
 {/if}
@@ -94,6 +105,7 @@
 	.grupo { display: flex; gap: 4px; } .grupo button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 6px; background: #ffffff14; color: var(--humo); font-weight: 700; font-size: 17px; } .grupo .va { background: var(--violeta); color: #1d0b38; } .nota { font-size: 15px; }
 	.noche { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 54px; padding: 6px 12px; background: #1b1130d9; text-align: left; line-height: 1.2; } .sigue { background: #4b2f86; } .sigue small { color: var(--flor); } .sigue i { color: #fff; } .noche:hover { background: #2b1c4ce6; } .noche b { display: block; font-size: 18px; } .noche small { font-size: 15px; color: var(--humo); } .noche i { font-style: normal; font-weight: 600; color: var(--flor); }
 	.salir { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .jugar { font-size: 24px; min-height: 60px; } .taller { background: #4b2f86; line-height: 1.1; font-size: 18px; } .taller small { display: block; font-size: 13px; color: var(--flor); }
+	.cual { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; } .hoy b { white-space: nowrap; } .hoy small { color: var(--flor); white-space: nowrap; } .van { color: var(--flor); font-weight: 700; }
 	.ficha b { color: var(--flor); }
 	nav { display: flex; justify-content: space-between; } nav button { min-height: 44px; padding: 4px 6px; font-weight: 600; text-shadow: 0 1px 4px #000; } nav button:hover { color: var(--flor); }
 	.mejor { text-align: center; color: var(--humo); font-size: 14px; }
@@ -105,9 +117,10 @@
 		main { justify-content: center; gap: clamp(8px, 3vh, 30px); padding-left: max(5vw, env(safe-area-inset-left)); }
 		header { text-align: left; } header p { margin-left: 0; max-width: 40ch; } h1 { font-size: clamp(54px, 19vh, 170px); } section { margin: 0; width: min(420px, 46vw); }
 	}
-	@media (min-aspect-ratio: 1/1) and (max-height: 470px) { nav { position: absolute; top: max(4px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); gap: 14px; } .con button { min-height: 44px; font-size: 16px; } .datos span, .explica { display: none; } .apagado { font-size: 13px; line-height: 1.25; padding: 4px 10px; } .sigueotra h1 { display: none; } main { gap: 4px; padding-top: 6px; padding-bottom: 6px; } header p { display: none; } h1 { font-size: 52px; } section { gap: 5px; } .ficha p, .mejor { display: none; } .ficha { padding: 6px 10px; } .oficios button { padding: 2px 0; gap: 3px; font-size: 14px; min-height: 44px; } .jugar { min-height: 46px; } .jugar { padding: 4px; font-size: 20px; box-shadow: none; } .noche { min-height: 46px; padding: 2px 10px; } .noche b { font-size: 16px; } .noche small { font-size: 13px; } }
+	@media (min-aspect-ratio: 1/1) and (max-height: 470px) { nav { position: absolute; top: max(4px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); gap: 14px; } .con button { min-height: 44px; font-size: 16px; } .datos span, .explica { display: none; } .apagado { font-size: 13px; line-height: 1.25; padding: 4px 10px; } .sigueotra h1 { display: none; } main { gap: 4px; padding-top: 6px; padding-bottom: 6px; } header p, .cual i { display: none; } .noche { padding: 6px 10px; } h1 { font-size: 52px; } section { gap: 5px; } .ficha p, .mejor { display: none; } .ficha { padding: 6px 10px; } .oficios button { padding: 2px 0; gap: 3px; font-size: 14px; min-height: 44px; } .jugar { min-height: 46px; } .jugar { padding: 4px; font-size: 20px; box-shadow: none; } .noche { min-height: 46px; padding: 2px 10px; } .noche b { font-size: 16px; } .noche small { font-size: 13px; } }
 	@media (min-aspect-ratio: 1/1) and (max-height: 340px) { .ficha { display: none; } }
 	@media (max-aspect-ratio: 1/1) and (max-height: 640px) { .junta .datos label { display: flex; align-items: center; } .junta .datos label + label span, .junta .datos label:has(+ label) span, .explica.amigos, .sigueotra header p { display: none; } .datos span { white-space: nowrap; } h1 { font-size: 58px; } header p { margin-top: 6px; font-size: 14px; } .ficha { padding: 7px 10px; gap: 4px; } .ficha p span { display: none; } .oficios button { min-height: 44px; } section { gap: 7px; } }
+	@media (max-width: 400px) { .cual i { display: none; } .noche { padding: 6px 10px; } .noche b { font-size: 17px; } }
 	@media (max-width: 380px) { .oficios { gap: 4px; } .oficios button { font-size: 14px; padding: 4px 0; gap: 3px; } }
 	@media (max-width: 340px) { .oficios button { font-size: 13px; } }
 </style>

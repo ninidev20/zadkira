@@ -10,11 +10,17 @@ const args = cual === 'chromium' ? ['--use-angle=swiftshader', '--enable-unsafe-
 const dice = (t: string) => console.log(`[${cual}]`, t);
 /** Nada se sale por los lados y ningún botón queda fuera de la pantalla ni más chico que un dedo. */
 const cabe = (p: Page) => p.evaluate(() => {
-	const w = innerWidth, h = innerHeight, mal: string[] = [], hoja = document.querySelector('.hoja, .taller');
+	const w = innerWidth, h = innerHeight, mal: string[] = [], hoja = [...document.querySelectorAll('[role=dialog]')].at(-1);
 	if (document.documentElement.scrollWidth > w) mal.push('la página se corre de lado');
 	for (const b of (hoja ?? document).querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (!r.width) continue; const n = (b.getAttribute('aria-label') ?? b.textContent ?? '').trim().slice(0, 24); if (r.left < -1 || r.right > w + 1 || (!hoja && (r.top < -1 || r.bottom > h + 1))) mal.push(`${n} se sale`); if (r.width < 40 || r.height < 40) mal.push(`${n} mide ${Math.round(r.width)}×${Math.round(r.height)}`); if (b.scrollWidth > b.clientWidth + 2) mal.push(`${n} corta su texto`); }
-	return mal;
+	// Dos textos no pueden caer uno encima del otro. Cuenta solo lo que se ve de una lista que se corre, y lo que se queda pegado abajo tapa a propósito.
+	const visto = (n: Element) => { const r = n.getBoundingClientRect(), v = { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; for (let q = n.parentElement; q; q = q.parentElement) if (getComputedStyle(q).overflowY !== 'visible') { const c = q.getBoundingClientRect(); v.left = Math.max(v.left, c.left); v.right = Math.min(v.right, c.right); v.top = Math.max(v.top, c.top); v.bottom = Math.min(v.bottom, c.bottom); } return v; };
+	const l = [...(hoja?.querySelectorAll('h2, h3, p, small, button') ?? [])].filter((n) => !n.closest('.botones, .gordo') && n.textContent?.trim()).map((n) => ({ n, r: visto(n) })).filter((q) => q.r.right > q.r.left && q.r.bottom > q.r.top);
+	for (const [i, a] of l.entries()) for (const b of l.slice(i + 1)) if (!a.n.contains(b.n) && !b.n.contains(a.n) && Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 6 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 6) mal.push(`${a.n.textContent!.trim().slice(0, 18)} pisa ${b.n.textContent!.trim().slice(0, 18)}`);
+	return mal.slice(0, 12);
 });
+/** Toca un botón; si algo lo tapa, dice qué y dónde. */
+const toca = async (p: Page, name: string) => { const b = p.getByRole('button', { name, exact: true }); try { await b.click({ timeout: 12_000 }); } catch { const d = await b.evaluate((n) => { const r = n.getBoundingClientRect(), q = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2), c = (e: Element | null | undefined) => { const s = e?.getBoundingClientRect(); return s ? `${e!.className} ${[s.x, s.y, s.width, s.height].map(Math.round)}` : 'nada'; }; return `botón ${c(n)}; encima ${c(q)}; hoja ${c(n.closest('[role=dialog]'))} corrida ${n.closest('[role=dialog]')?.scrollTop}; pantalla ${innerWidth}×${innerHeight}`; }); throw new Error(`No se puede tocar ${name}: ${d}`); } };
 const j = (p: Page, f: string) => p.evaluate(`(() => { const j = window.zadkira; ${f} })()`) as Promise<any>;
 const fallas: string[] = [];
 for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true], [844, 390, true], [1280, 720, false]] as const) {
@@ -27,7 +33,7 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 	await p.waitForTimeout(1200); await p.screenshot({ path: `${n}-1-menu.png` });
 	const revisa = async (donde: string) => { for (const m of await cabe(p)) fallas.push(`${w}×${h} ${donde}: ${m}`); };
 	await revisa('menú');
-	await p.locator('button.noche').click(); await p.waitForTimeout(400); await p.screenshot({ path: `${n}-2-noche.png` }); await revisa('tu noche'); await p.getByRole('button', { name: 'Listo' }).click();
+	await p.locator('button.noche:not(.hoy, .sigue)').click(); await p.waitForTimeout(400); await p.screenshot({ path: `${n}-2-noche.png` }); await revisa('tu noche'); await p.getByRole('button', { name: 'Listo' }).click();
 	await p.locator('.taller').first().click(); await p.waitForTimeout(400); await p.screenshot({ path: `${n}-2-taller.png` }); await revisa('taller'); await j(p, 'j.taller = false');
 	await p.locator('.jugar').click(); await p.waitForTimeout(1500); assert.equal(await j(p, 'return j.pantalla'), 'jugando'); await p.screenshot({ path: `${n}-3-prepara.png` }); assert.equal(await j(p, 'return j.guiando'), true); if (dedos) await revisa('jugando');
 	const antes = await j(p, 'return [j.yo.x, j.yo.z]');
@@ -61,7 +67,8 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 // Las tres formas de jugar: el menú de cada una cabe, con las salas apagadas y prendidas.
 const salas = Bun.spawn(['bun', 'servidor/local.ts'], { env: { ...process.env, PORT: '8799' }, stdout: 'ignore', stderr: 'inherit' }), nuevas: string[] = []; await Bun.sleep(1500);
 const abre = async (w: number, h: number, en: string) => { const c = await nav.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, deviceScaleFactor: 1, ...(cual === 'firefox' ? {} : { isMobile: w < 900 }) }), p = await c.newPage(); await p.addInitScript(() => { try { const k = 'juego-zombis:ajustes'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ guiada: true, sonido: 0, musica: 0, ambiente: 0 })); } catch { /* sin guardar */ } }); await p.goto(url + en, { waitUntil: 'commit' }); await p.waitForFunction('window.zadkira?.listo || window.zadkira?.falla', undefined, { timeout: 60_000 }); return { c, p }; };
-const retrata = async (p: Page, f: string) => { await p.screenshot({ path: `${D}/${cual}-juntos-${f}.png` }); nuevas.push(f); };
+const retrata = async (p: Page, f: string, l = nuevas) => { await p.screenshot({ path: `${D}/${cual}-juntos-${f}.png` }); l.push(f); };
+const pegar = async (l: string[], hoja: string) => { const fotos = (await Promise.all(l.map(async (n) => `<img height=420 src="data:image/png;base64,${Buffer.from(await Bun.file(`${D}/${cual}-juntos-${n}.png`).arrayBuffer()).toString('base64')}">`))).join(''), p = await nav.newPage({ viewport: { width: 2600, height: 700 } }); await p.setContent(`<body style="margin:4px;background:#444;display:flex;flex-wrap:wrap;gap:4px">${fotos}`); await p.waitForTimeout(400); await p.screenshot({ path: `${D}/hoja-${cual}-${hoja}.jpg`, type: 'jpeg', quality: 80, fullPage: true }); await p.close(); };
 for (const [w, h] of [[320, 568], [568, 320], [844, 390], [1280, 720]] as const) for (const en of ['', '#local-8799']) {
 	const { c, p } = await abre(w, h, en); await p.waitForTimeout(600);
 	for (const t of ['Solo', 'Con amigos', 'Con gente']) { await p.getByRole('button', { name: t, exact: true }).click(); await p.waitForTimeout(250); for (const m of await cabe(p)) fallas.push(`${w}×${h} ${t} ${en ? 'prendida' : 'apagada'}: ${m}`); if (w < 600) await retrata(p, `${w}x${h}-${en ? 'si' : 'no'}-${t.replace(' ', '-').toLowerCase()}`); }
@@ -78,8 +85,20 @@ for (const [w, h] of [[320, 568], [568, 320], [844, 390], [1280, 720]] as const)
 	}
 	await a.c.close(); await b.c.close();
 }
-salas.kill();
-{ const fotos = (await Promise.all(nuevas.map(async (n) => `<img height=420 src="data:image/png;base64,${Buffer.from(await Bun.file(`${D}/${cual}-juntos-${n}.png`).arrayBuffer()).toString('base64')}">`))).join(''), p = await nav.newPage({ viewport: { width: 2600, height: 700 } }); await p.setContent(`<body style="margin:4px;background:#444;display:flex;flex-wrap:wrap;gap:4px">${fotos}`); await p.waitForTimeout(400); await p.screenshot({ path: `${D}/hoja-${cual}-juntos.jpg`, type: 'jpeg', quality: 80, fullPage: true }); }
+salas.kill(); await pegar(nuevas, 'juntos');
+// Lo que da ganas de volver: la noche del día, el cuaderno, el ropero y el final, con la ventana por donde se ve la plaza.
+{
+	const volver: string[] = [];
+	for (const [w, h] of [[320, 568], [390, 844], [568, 320], [844, 390], [1280, 720]] as const) {
+		const { c, p } = await abre(w, h, ''), n = `${w}x${h}`, ve = async (q: string, espera = 900) => { await p.waitForTimeout(espera); for (const m of await cabe(p)) fallas.push(`${n} ${q}: ${m}`); await retrata(p, `${n}-${q}`, volver); };
+		await j(p, "Object.assign(j.progreso.hoja, { logros: ['amanece', 'pala', 'capitan', 'intacto', 'nivel5'], visto: { tieso: 412, apurao: 96, soplon: 30, pala: 2, capitan: 1 }, con: ['herrera'] }); j.vestir();"); await ve('menu', 500);
+		await p.locator('button.hoy').click(); await ve('hoy', 300); await p.getByRole('button', { name: 'Volver', exact: true }).click(); await p.getByRole('button', { name: 'Cuaderno', exact: true }).click(); await ve('logros', 300); await p.getByRole('tab', { name: /Muertos/ }).click(); await p.getByRole('button', { name: 'Don Pala' }).click(); await ve('muertos', 1500);
+		const alto = await p.evaluate(() => document.querySelector('.ventana')!.getBoundingClientRect().height); if (alto < 110) fallas.push(`${n}: la ventana del cuaderno mide ${Math.round(alto)} de alto`); await p.getByRole('button', { name: 'Listo', exact: true }).click();
+		await j(p, 'j.taller = true'); await p.getByRole('tab', { name: 'Ropa' }).click(); await p.getByRole('button', { name: 'Marea' }).click(); await ve('ropa', 1500); await p.getByRole('button', { name: 'Listo', exact: true }).click();
+		await j(p, "j.jugar(4); j.fin = { gana: true, oleada: 8, bajas: 104, tiempo: 431, porque: '', de: 8, donde: 'La Feria', como: { modo: 'noche', dureza: 'normal' }, mejor: true, hierro: 114, xp: 172, nivel: 5, subio: true, logros: ['diablico', 'cien', 'mapas'], cerca: { k: 'mil', va: 541, pide: 1000 }, final: true, dia: true, gente: [{ nombre: 'Tú', oficio: 'herrera', bajas: 104, yo: true }] }; j.pantalla = 'fin'; j.controles.activo = false; j.controles.soltar();"); await ve('cierre', 5000); await toca(p, 'Seguir'); await ve('fin', 900); await c.close();
+	}
+	await pegar(volver, 'volver');
+}
 // Dos hojas con todas las fotos, para revisarlas de un vistazo.
 for (const [hoja, l, alto] of [['parado', ['320x568', '360x640', '390x844'], 620], ['acostado', ['844x390', '1280x720'], 330]] as const) {
 	const fotos = (await Promise.all(l.flatMap((t) => ['1-menu', '2-noche', '2-taller', '3-prepara', '4-pelea', '5-fin', '6-marcha', '7-lleva', '8-cafetal', '9-obras', '10-feria'].map(async (n) => { const f = Bun.file(`${D}/${cual}-${t}-${n}.png`); return (await f.exists()) ? `<img height=${alto} src="data:image/png;base64,${Buffer.from(await f.arrayBuffer()).toString('base64')}">` : ''; })))).join('');
