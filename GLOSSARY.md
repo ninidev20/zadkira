@@ -16,14 +16,17 @@
 - **Árbol:** las nueve mejoras de una clase, en tres ramas.
 - **Taller:** donde se compra, se sube y se modifica. **Hierro:** con qué se paga ahí.
 - **Equipo:** arma, nivel, modificaciones y árbol con que alguien sale a la noche.
-- **Nube:** lo que se queda un rato en el piso: humo, corro, fuego, miel, corriente, la Cortina de la Bombera o la Carnada del Cocinero.
+- **Nube:** lo que se queda un rato en el piso: humo, corro, fuego, miel, corriente, la Cortina de la Bombera, la Carnada del Cocinero o la candela de El Diablico.
 - **Seguir:** un muerto con `llama` dejó lo suyo y va detrás de `tras`: con número positivo, una Bombera; con negativo, una Carnada. A los jefes no les importa.
 - **Hielo:** al juntar bastantes polvos del Extintor, el muerto se queda tieso y le duele más.
 - **Barril:** viene con el mapa y explota.
+- **Juego:** uno de los tres de la Feria (Sillas voladoras, Tagadá, Tiro al blanco). Se **prende** con clavos, corre un rato y se **enfría**. En el código están en `juegos.ts`; lo que se ve, en `ruedo.ts`.
+- **Candela:** el fuego que deja El Diablico. Quema a la gente, no a los muertos; la Cortina la apaga.
+- **A ritmo:** un muerto que oye a un Tamborero: corre y pega más rápido.
 - **Obra:** lo que se construye: barricada, abrojos, torreta, reflector, Sancocho o Trampa. En el código, el Sancocho es `puchero`.
 - **Clavos:** lo que se gana y se gasta en obras.
 - **Mejora:** una de tres al acabar cada campanada; dura la noche.
-- **Muerto:** el enemigo. Clases: Tieso, Apurao, Soplón, Lapidao, Matojo, Toldero y los jefes Don Pala, El Capitán y La Tulivieja.
+- **Muerto:** el enemigo. Clases: Tieso, Apurao, Soplón, Lapidao, Matojo, Toldero, Globero, Tamborero y los jefes Don Pala, El Capitán, La Tulivieja y El Diablico.
 - **Vela:** lo que te levanta una vez si juegas solo. En Desvelo, cada jefe la devuelve.
 - **Olla:** sancocho que deja un muerto y cura.
 - **Tic:** un sesentavo de segundo.

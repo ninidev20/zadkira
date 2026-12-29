@@ -55,10 +55,11 @@ export function vestirCafetal(m: DatosMapa): Vestido {
 	ladera(t, f, L, a); valle(t, f, L, S, a);
 	return { tablero: t, cosas: f, faroles };
 }
-function guirnalda(f: Forma, u: { x: number; z: number }, v: { x: number; z: number }) {
+/** Bombillos colgados entre dos puntos. Con `c`, uno de cada color. */
+export function guirnalda(f: Forma, u: { x: number; z: number }, v: { x: number; z: number }, c = [0xffcf80], arriba = 4, cae = 0.7) {
 	const n = Math.round(Math.hypot(v.x - u.x, v.z - u.z) / 0.8), g = Math.atan2(v.x - u.x, v.z - u.z);
-	const alto = (k: number) => 4 - Math.sin(k * Math.PI) * 0.7, l = Math.hypot(v.x - u.x, v.z - u.z) / n;
-	for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, y0 = alto(i / n), y1 = alto((i + 1) / n); f.en(u.x + (v.x - u.x) * k, (y0 + y1) / 2, u.z + (v.z - u.z) * k, 0, g, 0, () => { f.en(0, 0, 0, -Math.atan2(y1 - y0, l), 0, 0, () => f.tabla(0, 0, 0, 0.018, 0.018, l * 1.03, 0x2a2440)); if (i % 2) f.luce(1, () => f.tabla(0, -0.11, 0, 0.09, 0.14, 0.09, 0xffcf80)); }); }
+	const alto = (k: number) => arriba - Math.sin(k * Math.PI) * cae, l = Math.hypot(v.x - u.x, v.z - u.z) / n;
+	for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, y0 = alto(i / n), y1 = alto((i + 1) / n); f.en(u.x + (v.x - u.x) * k, (y0 + y1) / 2, u.z + (v.z - u.z) * k, 0, g, 0, () => { f.en(0, 0, 0, -Math.atan2(y1 - y0, l), 0, 0, () => f.hilo(-l * 0.52, l * 0.52, 0.013, 0x2a2440)); if (i % 2) f.luce(1, () => f.foco(0, -0.11, 0, 0.075, c[(i >> 1) % c.length])); }); }
 }
 /** Muro de piedra seca que aguanta la ladera, con monte encima que cuelga. */
 function terraza(t: Tablero, f: Forma, b: Caja, a: Azar) {

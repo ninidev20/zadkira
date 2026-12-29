@@ -16,9 +16,9 @@
 	const iconos = $derived<[Dibujo, Dibujo, Dibujo]>([u.arma, ...PODERES[j.ajustes.oficio]]);
 	const eligiendo = $derived(u.ofrece.length > 0), sobra = $derived(u.fase === 'prepara' && !eligiendo);
 	const teclas = $derived(j.aparato === 'control' ? ['RT', 'LT', 'RB', 'A'] : ['Clic', 'Der', j.nombreTecla('habilidad'), j.nombreTecla('esquiva')]);
-	const M = $derived(u.marcha), llevas = $derived(!!M?.llevas);
+	const M = $derived(u.marcha), llevas = $derived(!!M?.llevas), carga = $derived(!!M && (M.puedes || llevas)), R = $derived(carga || u.obra || u.tumbado ? null : u.juego), Q = $derived(j.aparato === 'control' ? 'LB' : j.nombreTecla('cargar'));
 	const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-	const poderes = $derived<[Dibujo, string, number, number, string][]>([...(llevas ? [['llama', 'Alzar el farol', u.marcha!.alza, 0, teclas[0]]] : [[iconos[1], of.segundo, u.e2, 0, teclas[1]], [iconos[2], of.habilidad, u.e3, 0, teclas[2]]]), ...(M && (M.puedes || llevas) ? [[llevas ? 'abajo' : 'llama', llevas ? 'Devolver el farol' : 'Cargar el farol', 0, 0, j.aparato === 'control' ? 'LB' : j.nombreTecla('cargar')]] : []), ['esquive', 'Esquivar', u.cargas ? 0 : 1, u.cargas, teclas[3]]] as [Dibujo, string, number, number, string][]);
+	const poderes = $derived<[Dibujo, string, number, number, string][]>([...(llevas ? [['llama', 'Alzar el farol', u.marcha!.alza, 0, teclas[0]]] : [[iconos[1], of.segundo, u.e2, 0, teclas[1]], [iconos[2], of.habilidad, u.e3, 0, teclas[2]]]), ...(carga ? [[llevas ? 'abajo' : 'llama', llevas ? 'Devolver el farol' : 'Cargar el farol', 0, 0, Q]] : []), ['esquive', 'Esquivar', u.cargas ? 0 : 1, u.cargas, teclas[3]]] as [Dibujo, string, number, number, string][]);
 	function toca(b: Boton) {
 		if (b === 'pausa') j.pausar(); else if (b === 'listo') j.sonarCampana(); else if (b === 'obras') j.obrar(u.obra || 1); else if (b === 'voltear') j.voltear(); else if (b === 'cargar') j.cargar(); else if (b.startsWith('obra')) j.obrar(+b.slice(4)); else if (b.startsWith('carta')) j.escoger(+b.slice(5) - 1); else j.controles.tocar(b === 'esquivar' ? 'esquiva' : 'recarga');
 	}
@@ -80,7 +80,8 @@
 	{#if u.tumbado === 0}
 		<button class={['mano atacar', { alza: llevas }]} data-b="atacar" aria-label={llevas ? 'Alzar el farol' : u.obra ? 'Poner' : ARMAS[u.arma].nombre} style="{en(s.atacar)};--k:{llevas ? M!.alza : 0}"><Icono n={llevas ? 'llama' : u.obra ? DE_OBRA[u.obra - 1] : iconos[0]} t={44} /></button>
 		{#if u.obra}<button class="mano" data-b="voltear" aria-label="Voltear" style={en(s.voltear)}><Icono n="voltear" t={26} /></button>{/if}
-		{#if M && !u.obra && (M.puedes || llevas)}<button class="mano cargar" data-b="cargar" aria-label={llevas ? 'Devolver el farol' : 'Cargar el farol'} style={en(s.voltear)}><Icono n={llevas ? 'abajo' : 'llama'} t={28} /></button>{/if}
+		{#if carga && !u.obra}<button class="mano cargar" data-b="cargar" aria-label={llevas ? 'Devolver el farol' : 'Cargar el farol'} style={en(s.voltear)}><Icono n={llevas ? 'abajo' : 'llama'} t={28} /></button>{/if}
+		{#if R}<button class={['mano juego', { ya: !R.falta && R.alcanza }]} data-b="cargar" aria-label="Prender {R.nombre}" style="{en(s.voltear)};--k:{R.k}"><Icono n="boleto" t={28} /><small>{R.falta || R.precio}</small></button>{/if}
 		{#if !llevas}<button class="mano" data-b="segundo" aria-label={of.segundo} style="{en(s.segundo)};--k:{u.e2}"><Icono n={iconos[1]} t={30} /></button>
 		<button class={['mano habil', { ya: u.e3 <= 0 }]} data-b="habilidad" aria-label={of.habilidad} style="{en(s.habilidad)};--k:{u.e3}"><Icono n={iconos[2]} t={34} /></button>{/if}
 		<button class={['mano', { no: !u.cargas }]} data-b="esquivar" aria-label="Esquivar" style={en(s.esquivar)}><Icono n="esquive" t={30} /><small>{u.cargas}</small></button>
@@ -98,9 +99,10 @@
 	</div>
 {/if}
 
+{#if R && !dedos && !eligiendo}<p class={['prende', { no: R.falta || !R.alcanza }]} style:top="{h * 0.5 + 44}px"><b>{R.nombre}</b>{#if R.va}<span>¡Prendido!</span>{:else if R.falta}<span>Vuelve en {R.falta}</span>{:else}<span><kbd>{Q}</kbd> Prender por {R.precio} clavos</span>{/if}</p>{/if}
 {#if u.gente.length}<ul class="gente" style="left:{s.vida.x}px;top:{s.clavos.y + s.clavos.h + (h > w && dedos ? 124 : 8)}px">{#each u.gente as g, i (i)}<li class={[g.oficio, { caido: g.caido }]}><b>{g.nombre}</b><i><em style:width="{g.caido ? 0 : g.vida * 100}%"></em></i></li>{/each}</ul>{/if}
 {#if u.tumbado !== 0}<div class="tumbado"><b>{u.tumbado < 0 ? M ? 'Vuelves en el próximo altar' : 'Vuelves con la próxima campanada' : u.gente.length ? 'Aguanta' : 'Prendiendo la vela'}</b>{#if u.tumbado > 0}<i><em style:width="{Math.max(0, u.tumbado) * 100}%"></em></i>{/if}</div>{/if}
-{#key j.letrero.n}{#if j.letrero.t}<div class="letrero" style:top="{dedos ? s.listo.y + s.listo.h + 10 : h * 0.31}px"><b>{j.letrero.t}</b><span>{j.letrero.s}</span></div>{/if}{/key}
+{#key j.letrero.n}{#if j.letrero.t}<div class={['letrero', { tapa: dedos && u.obra }]} style:top="{dedos ? s.listo.y + s.listo.h + 10 : h * 0.31}px"><b>{j.letrero.t}</b><span>{j.letrero.s}</span></div>{/if}{/key}
 
 <style>
 	.sonda { position: absolute; visibility: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
@@ -139,6 +141,8 @@
 	.municion { text-align: right; padding-right: 6px; line-height: 1; text-shadow: 0 1px 4px #000; } .municion b { font-size: 38px; font-variant-numeric: tabular-nums; } .municion small { display: block; } .poco b { color: var(--rojo); }
 	.gente { position: absolute; list-style: none; padding: 0; display: grid; gap: 4px; width: 116px; font-size: 13px; line-height: 1.1; text-shadow: 0 1px 3px #000; } .gente i { height: 5px; } .gente em { background: var(--cian); } .gente .herrera em { background: var(--flor); } .gente .curandera em { background: var(--verde); } .caido b { color: var(--rojo); } .caido b::after { content: ' en el piso'; }
 	.tumbado { position: absolute; left: 50%; top: 60%; translate: -50% 0; width: min(280px, 80%); text-align: center; background: #150c27d0; padding: 10px; } .tumbado b { font-size: 18px; } .tumbado em { background: var(--violeta); }
+	.letrero.tapa { visibility: hidden; } .juego { background: conic-gradient(#000a calc(var(--k, 0) * 360deg), transparent 0), #6a5a86b8; } .juego.ya { background: #d98a1ed8; box-shadow: inset 0 0 0 2px var(--hueso); animation: late .8s infinite alternate; }
+	.prende { position: absolute; left: 50%; translate: -50% 0; display: grid; justify-items: center; gap: 5px; padding: 6px 12px; background: #150c27b8; white-space: nowrap; line-height: 1.1; } .prende b { font-size: 17px; color: var(--flor); } .prende span { font-size: 15px; font-weight: 600; } .prende.no span { color: var(--humo); }
 	.letrero { position: absolute; left: 12px; right: 12px; text-align: center; display: grid; gap: 4px; animation: letrero 2.9s both; text-shadow: 0 2px 10px #000, 0 0 3px #000; } .letrero b { font: 700 clamp(34px, 10vmin, 78px)/.95 var(--titulo); text-wrap: balance; } .letrero span { font-size: 18px; font-weight: 600; text-wrap: balance; }
 	@keyframes letrero { 0% { opacity: 0; scale: 1.25; } 8%, 78% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
 </style>

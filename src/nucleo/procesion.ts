@@ -84,11 +84,11 @@ export function pasoDe(p: Partida): Paso {
 	return p.jugadores.some((j) => dePie(j) && Math.hypot(j.x - f.x, j.z - f.z) < MARCHA.solo) ? 'anda' : 'espera';
 }
 /** Cargar o soltar el farol. */
-export function pasarFarol(p: Partida, j: Jugador) {
-	const f = p.farol; if (!enProcesion(p) || p.fase !== 'pelea' || enSuSitio(p) || !dePie(j)) return;
-	if (f.lleva === j.id) { f.lleva = 0; avisar(p, 'toma', j.id, 0, f.x, 0, f.z); return; }
-	if (f.lleva || Math.hypot(j.x - f.x, j.z - f.z) > MARCHA.toma) return;
-	f.lleva = j.id; j.accion = 0; j.at = 0; j.recarga = 0; avisar(p, 'toma', j.id, 1, f.x, 0, f.z);
+export function pasarFarol(p: Partida, j: Jugador): boolean {
+	const f = p.farol; if (!enProcesion(p) || p.fase !== 'pelea' || enSuSitio(p) || !dePie(j)) return false;
+	if (f.lleva === j.id) { f.lleva = 0; avisar(p, 'toma', j.id, 0, f.x, 0, f.z); return true; }
+	if (f.lleva || Math.hypot(j.x - f.x, j.z - f.z) > MARCHA.toma) return false;
+	f.lleva = j.id; j.accion = 0; j.at = 0; j.recarga = 0; avisar(p, 'toma', j.id, 1, f.x, 0, f.z); return true;
 }
 export function alzar(p: Partida, j: Jugador | null) {
 	const f = p.farol; if (f.alza > 0) return; f.alza = j ? FOGON.cada : FOGON.vecino;

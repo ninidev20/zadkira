@@ -32,7 +32,7 @@ export function paletaMuerto(c: ClaseMuerto, id: number): Float32Array {
 	let p = cachePal.get(k);
 	if (!p) {
 		const [a, b, d] = TRAPOS[t];
-		p = c === 'soplon' ? paleta(0x3f7f9c, 0x35436a, 0xe8d9b0, 0x8fc0cf, 0x4a4056, 0x27485c, 0xc8d0dc) : c === 'lapidao' ? paleta(0x6d5f52, 0x443a48, 0x8d3f3f, PIELES[q], 0x57443c, 0x38303c, 0x8e88a6) : c === 'pala' ? paleta(0x3d3a58, 0x2c2a40, 0xb0413e, 0x9cae9e, 0x5a4238, 0x231f30, 0xa9b0c0) : c === 'capitan' ? paleta(0x2a4668, 0x23304c, 0xd8c27a, 0x8fb7ae, 0x3f4a52, 0x1f2c40, 0xd8b45a) : c === 'tuli' ? paleta(0xd8cdc0, 0xa89a98, 0x8f3a44, 0xb7a9b8, 0x4a3428, 0x1c1620, 0xe8dcc0) : c === 'matojo' ? paleta(0x4f8a4e, 0x5c4438, 0x7fb865, 0x7a8f5c, 0x4a3428, 0x3f7d4a, 0xe0413f) : c === 'apurao' ? paleta(d, b, a, PIELES[q], 0x57443c, 0x3a2f3c, 0xc0c4d0) : paleta(a, b, d, PIELES[q], 0x57443c, 0x3a2f3c, 0xc0c4d0);
+		p = c === 'globero' ? paleta(0xffe2c4, 0xc83c5a, 0x4fd0c0, PIELES[q], 0x57443c, 0xf0d48a, [0xff5d73, 0x5aa8ff, 0xffc23d][id % 3]) : c === 'tamborero' ? paleta(0xefe6da, 0x2f3a5c, 0xc83c4a, PIELES[q], 0x6e432f, 0xe8dcc0, 0xc9a24d) : c === 'diablico' ? paleta(0xc8242e, 0x1c1620, 0xffc23d, 0x3a2430, 0x8a5a38, 0x1c1620, 0xe8d8b8) : c === 'soplon' ? paleta(0x3f7f9c, 0x35436a, 0xe8d9b0, 0x8fc0cf, 0x4a4056, 0x27485c, 0xc8d0dc) : c === 'lapidao' ? paleta(0x6d5f52, 0x443a48, 0x8d3f3f, PIELES[q], 0x57443c, 0x38303c, 0x8e88a6) : c === 'pala' ? paleta(0x3d3a58, 0x2c2a40, 0xb0413e, 0x9cae9e, 0x5a4238, 0x231f30, 0xa9b0c0) : c === 'capitan' ? paleta(0x2a4668, 0x23304c, 0xd8c27a, 0x8fb7ae, 0x3f4a52, 0x1f2c40, 0xd8b45a) : c === 'tuli' ? paleta(0xd8cdc0, 0xa89a98, 0x8f3a44, 0xb7a9b8, 0x4a3428, 0x1c1620, 0xe8dcc0) : c === 'matojo' ? paleta(0x4f8a4e, 0x5c4438, 0x7fb865, 0x7a8f5c, 0x4a3428, 0x3f7d4a, 0xe0413f) : c === 'apurao' ? paleta(d, b, a, PIELES[q], 0x57443c, 0x3a2f3c, 0xc0c4d0) : paleta(a, b, d, PIELES[q], 0x57443c, 0x3a2f3c, 0xc0c4d0);
 		cachePal.set(k, p);
 	}
 	return p;
@@ -249,7 +249,7 @@ export function persona(o: Oficio): Forma {
 
 export function muerto(c: ClaseMuerto): Forma {
 	const f = new Forma(), y = 0.19;
-	const luz = c === 'soplon' ? 0x9ff4ff : c === 'pala' ? 0xff5a3c : c === 'capitan' ? 0x6ff5ff : c === 'lapidao' ? 0xffb03a : c === 'tuli' ? 0xff5a9c : c === 'matojo' ? 0xff8a3c : 0xe6ff6a;
+	const luz = c === 'soplon' ? 0x9ff4ff : c === 'pala' ? 0xff5a3c : c === 'capitan' ? 0x6ff5ff : c === 'lapidao' ? 0xffb03a : c === 'tuli' ? 0xff5a9c : c === 'matojo' ? 0xff8a3c : c === 'diablico' ? 0xffd23a : c === 'globero' ? 0xff9ad8 : c === 'tamborero' ? 0xffc04a : 0xe6ff6a;
 	if (c === 'pala') {
 		cuerpo(f, { ancho: 1.24, brazo: 1.3, pierna: 1.12, manga: 1, panza: 1.25, bota: CUE, roto: true, mano: 'puno', manoC: PIEL });
 		f.con(H.torso, () => {
@@ -302,11 +302,45 @@ export function muerto(c: ClaseMuerto): Forma {
 		});
 		return f;
 	}
+	if (c === 'diablico') {
+		cuerpo(f, { ancho: 1.2, brazo: 1.18, pierna: 1.1, manga: 1, bota: CUE, mano: 'puno', manoC: P(2, 1.3) });
+		const NEG = 0x1c1620, ORO = P(3);
+		// Vestido a rayas rojas y negras, con cascabeles cruzados al pecho y espejitos.
+		for (const [h, largo] of [[H.brazoI, 0.27], [H.brazoD, 0.27], [H.manoI, 0.18], [H.manoD, 0.18], [H.musloI, 0.32], [H.musloD, 0.32], [H.pieI, 0.2], [H.pieD, 0.2]] as const) f.con(h, () => { const g = h >= H.musloI ? 1.26 : 1.04, r = h >= H.musloI ? (h === H.pieI || h === H.pieD ? 0.094 : 0.106) : h === H.manoI || h === H.manoD ? 0.068 : 0.084; for (let i = 0; i < 3; i++) f.torno([[r * g, -0.02 - i * largo * 0.34], [r * g * 1.02, -0.05 - i * largo * 0.34], [r * g * 0.98, -0.1 - i * largo * 0.34]], h >= H.musloI ? P(1) : NEG, 10); });
+		f.con(H.torso, () => {
+			for (let i = 0; i < 4; i++) f.caja(0, 0.06 + i * 0.12, 0, 0.43 + (i === 2 ? 0.05 : i === 1 ? 0.03 : 0), 0.055, 0.3, NEG, 0.025);
+			for (const s of [-1, 1]) f.en(0, 0.26, -0.165, 0, 0, s * 0.72, () => { f.caja(0, 0, 0, 0.6, 0.06, 0.03, CUE, 0.012); for (let i = 0; i < 6; i++) f.bola(-0.24 + i * 0.096, -0.02, -0.025, 0.032, ORO, 1, 1, 7); });
+			f.luce(0.5, () => f.en(0, 0.27, -0.19, 0, 0, 0.785, () => f.caja(0, 0, 0, 0.11, 0.11, 0.02, 0xcfefff, 0.01)));
+			for (const s of [-1, 1]) { f.caja(s * 0.27, 0.45, 0, 0.2, 0.08, 0.3, ORO, 0.03); for (let i = 0; i < 4; i++) f.tabla(s * 0.34, 0.36, -0.11 + i * 0.075, 0.03, 0.14, 0.05, i % 2 ? 0xd8434f : ORO); }
+			// La capa de pañuelos, y el rabo.
+			for (let i = 0; i < 6; i++) f.en(-0.2 + i * 0.08, 0.44, 0.17, 0.2, 0, (i - 2.5) * 0.09, () => { for (let k = 0; k < 4; k++) f.caja(0, -0.12 - k * 0.19, 0, 0.1, 0.2, 0.03, (i + k) % 2 ? P(1) : NEG, 0.01); });
+		});
+		f.con(H.cadera, () => { f.caja(0, 0.04, 0, 0.46, 0.12, 0.33, ORO, 0.03); for (let i = 0; i < 10; i++) { const q = (i / 10) * 6.283; f.en(Math.sin(q) * 0.22, -0.02, Math.cos(q) * 0.16, 0, q, 0, () => f.en(0, 0, 0, -0.22, 0, 0, () => { f.caja(0, -0.14, 0.01, 0.13, 0.3, 0.03, i % 2 ? NEG : P(1), 0.01); f.bola(0, -0.31, 0.01, 0.035, ORO, 1, 1, 6); })); } for (let i = 0; i < 6; i++) f.en(0, 0, 0.2 + i * 0.09, 0.5 - i * 0.2, 0, 0, () => f.caja(0, -0.02 + i * 0.015, 0, 0.06, 0.06, 0.12, i % 2 ? P(1) : NEG, 0.02)); f.en(0, 0.16, 0.76, 0, 0, 0.785, () => f.tabla(0, 0, 0, 0.17, 0.17, 0.05, ORO)); });
+		f.con(H.cabeza, () => {
+			// La máscara: tres veces una cara, con jeta, colmillos, cuernos y corona de plumas de guacamaya.
+			const y = 0.28; f.torno([[0.07, -0.05], [0.09, 0.1]], PIEL, 8); f.caja(0, y, -0.04, 0.5, 0.52, 0.4, P(1), 0.12, [0.9, 0.9]); f.caja(0, y - 0.13, -0.27, 0.4, 0.24, 0.24, P(1, 1.12), 0.08); f.caja(0, y - 0.12, -0.4, 0.33, 0.11, 0.04, NEG, 0.02);
+			for (let i = 0; i < 7; i++) { f.tabla(-0.135 + i * 0.045, y - 0.085, -0.42, 0.034, 0.045, 0.02, MET); f.tabla(-0.135 + i * 0.045, y - 0.155, -0.42, 0.034, 0.04, 0.02, MET); } for (const s of [-1, 1]) { f.en(s * 0.15, y - 0.1, -0.42, 0, 0, s * -0.15, () => f.torno([[0.005, 0.2], [0.035, 0]], MET, 6)); f.caja(s * 0.07, y - 0.0, -0.41, 0.07, 0.06, 0.05, NEG, 0.02); }
+			for (const s of [-1, 1]) { f.caja(s * 0.13, y + 0.11, -0.25, 0.17, 0.16, 0.05, NEG, 0.05); f.luce(1, () => f.bola(s * 0.13, y + 0.105, -0.275, 0.06, luz, 1, 0.5, 9)); f.tabla(s * 0.13, y + 0.105, -0.306, 0.02, 0.08, 0.012, NEG); f.en(s * 0.14, y + 0.22, -0.25, 0, 0, s * 0.45, () => f.caja(0, 0, 0, 0.22, 0.06, 0.1, NEG, 0.02)); f.caja(s * 0.27, y - 0.02, -0.1, 0.06, 0.2, 0.22, P(1, 0.8), 0.03);
+				// Cuernos en cuatro tramos, que abren y suben.
+				let x = s * 0.2, h = y + 0.24, a = 0.95; for (let i = 0; i < 5; i++) { const l = 0.17 - i * 0.012, r0 = 0.085 - i * 0.017, r1 = 0.085 - (i + 1) * 0.017, X = x, HH = h, A = a; f.en(X, HH, -0.06, 0, 0, -s * A, () => f.torno([[r0, 0], [Math.max(0.004, r1), l + 0.02]], i % 2 ? NEG : ORO, 8)); x += s * Math.sin(A) * l; h += Math.cos(A) * l; a -= 0.3; } }
+			for (let i = 0; i < 9; i++) { const k = (i - 4) / 4; f.en(k * 0.2, y + 0.22, 0.06, 0.12, 0, -k * 0.75, () => { f.tabla(0, 0.24, 0, 0.09, 0.5 - Math.abs(k) * 0.1, 0.02, [0xe0383f, 0xffc23d, 0x2f8fd8][i % 3], 0.75); f.tabla(0, 0.43 - Math.abs(k) * 0.06, -0.004, 0.06, 0.14, 0.02, [0x2f8fd8, 0xe0383f, 0xffc23d][i % 3], 0.4); }); }
+			for (let i = 0; i < 7; i++) f.en(-0.15 + i * 0.05, y - 0.22, -0.32, 0.25, 0, (i - 3) * 0.08, () => f.torno([[0.004, -0.2 - (i % 2) * 0.05], [0.024, 0]], NEG, 5));
+		});
+		// La vejiga: palo, pita y la bola que pega.
+		f.con(H.arma, () => { f.tubo(0, 0, -0.55, 0.3, 0.032, 0x6b4636, 8); for (let i = 0; i < 3; i++) f.tubo(0, 0, -0.5 + i * 0.22, -0.42 + i * 0.22, 0.037, i % 2 ? 0xffc23d : 0xc8242e, 8); for (let i = 0; i < 6; i++) f.bola(0, -Math.sin((i / 5) * 3.1) * 0.07, -0.6 - i * 0.075, 0.026, 0xc9a24d, 1, 1, 6); f.bola(0, 0, -1.22, 0.24, 0xe8c8a8, 0.95, 1.15, 12); f.bola(0, 0.05, -1.0, 0.07, 0xc8242e, 1, 1, 7); });
+		return f;
+	}
 	const flaco = c === 'apurao' || c === 'matojo', gordo = c === 'lapidao', sop = c === 'soplon';
 	cuerpo(f, { ancho: flaco ? 0.8 : gordo ? 1.18 : sop ? 1.06 : 0.95, brazo: flaco ? 0.72 : gordo ? 1.2 : 0.86, pierna: flaco ? 0.78 : gordo ? 1.1 : 0.86, manga: flaco ? 0 : sop ? 1 : gordo ? 0.5 : 1, panza: sop ? 1.2 : undefined, bota: flaco ? PIEL : CUE, roto: true, mano: gordo ? 'puno' : 'garra', manoC: PIEL });
 	f.con(H.torso, () => {
 		if (!sop && !gordo) { // Costillas que se asoman por un roto.
 			f.caja(0.09, 0.2, -0.118, 0.14, 0.2, 0.03, OSC, 0.012); for (let i = 0; i < 3; i++) f.caja(0.09, 0.14 + i * 0.06, -0.132, 0.13, 0.026, 0.02, 0xe6dcc2, 0.008); }
+		if (c === 'globero') { // Chaleco de rayas, corbatín y la cartera de cobrar.
+			for (const s of [-1, 1]) for (let i = 0; i < 3; i++) f.caja(s * (0.07 + i * 0.05), 0.26, -0.13 + i * 0.014, 0.045, 0.4, 0.035, i % 2 ? 0xf6ecd8 : ACE, 0.01); f.en(0, 0.44, -0.15, 0, 0, 0, () => { for (const s of [-1, 1]) f.en(s * 0.05, 0, 0, 0, 0, s * 0.2, () => f.caja(0, 0, 0, 0.09, 0.07, 0.03, MET, 0.015)); }); f.caja(0.1, 0.02, -0.16, 0.18, 0.14, 0.07, CUE, 0.02); }
+		if (c === 'tamborero') { // La caja, colgada del cuello con su faja.
+			for (const s of [-1, 1]) f.en(s * 0.11, 0.3, -0.13, 0.1, 0, s * 0.26, () => f.caja(0, 0, 0, 0.05, 0.42, 0.03, ACE, 0.01));
+			f.en(0, 0.05, -0.34, 0.24, 0, 0, () => { f.torno([[0, -0.17], [0.23, -0.17], [0.23, 0.15], [0, 0.15]], [0xe8dcc0, 0xb8623a, 0xf2e8d4], 14); for (const h of [-0.17, 0.12]) f.torno([[0.225, h], [0.25, h + 0.005], [0.25, h + 0.045], [0.225, h + 0.05]], 0xffc23d, 14); for (let i = 0; i < 10; i++) f.en(0, 0, 0, 0, i * 0.628, 0, () => f.en(0, -0.01, 0.24, 0, 0, i % 2 ? 0.45 : -0.45, () => f.tabla(0, 0, 0, 0.018, 0.27, 0.014, 0xf2e8d4))); });
+			f.caja(0, 0.44, 0.06, 0.34, 0.06, 0.2, ACE, 0.03); }
 		if (c === 'tieso') { f.caja(-0.1, 0.3, -0.142, 0.09, 0.2, 0.02, P(1, 1.14), 0.01); f.en(0, 0.43, -0.14, 0, 0, 0.12, () => { f.caja(-0.045, 0, 0, 0.07, 0.05, 0.03, ACE, 0.012); f.caja(0.045, 0, 0, 0.07, 0.05, 0.03, ACE, 0.012); }); }
 		if (c === 'matojo') { // Le crece la mata en la espalda.
 			for (let i = 0; i < 16; i++) f.en(-0.2 + ((i * 0.618) % 1) * 0.4, 0.06 + ((i * 0.37) % 1) * 0.44, 0.13 + (i % 3) * 0.05, 0.5 - (i % 4) * 0.3, i, (i % 5) * 0.3 - 0.6, () => f.tabla(0, 0.06, 0, 0.2, 0.03, 0.12, P(i % 2 ? 1 : 3, 0.85 + (i % 3) * 0.15))); for (let i = 0; i < 7; i++) f.caja(-0.18 + i * 0.06, 0.14 + (i % 3) * 0.13, 0.22, 0.05, 0.05, 0.05, MET, 0.016); }
@@ -325,11 +359,15 @@ export function muerto(c: ClaseMuerto): Forma {
 			f.caja(0, y + 0.03, 0.005, flaco ? 0.25 : 0.29, 0.25, 0.28, PIEL, 0.085, [0.94, 0.94]); f.en(0, y - 0.09, -0.02, 0.14, 0, 0.06, () => { f.caja(0, -0.02, 0, flaco ? 0.18 : 0.23, 0.085, 0.22, PIEL, 0.03); for (let i = 0; i < 4; i++) f.caja(-0.052 + i * 0.035, 0.026, -0.1, 0.022, 0.03, 0.02, 0xf0e4c4, 0.005); }); f.caja(0, y - 0.06, -0.1, 0.17, 0.05, 0.07, OSC, 0.012);
 			f.caja(0, y - 0.005, -0.142, 0.032, 0.045, 0.014, OSC, 0.006);
 			if (gordo) { f.torno([[0.17, y + 0.09], [0.31, y + 0.1], [0.31, y + 0.125], [0.17, y + 0.14], [0.15, y + 0.24], [0, y + 0.25]], 0xc2a468, 12); f.torno([[0.173, y + 0.14], [0.178, y + 0.145], [0.17, y + 0.175]], ACE, 12); }
+			else if (c === 'globero') { f.torno([[0.13, y + 0.13], [0.27, y + 0.135], [0.27, y + 0.16], [0.16, y + 0.165], [0.155, y + 0.27], [0, y + 0.275]], PELO, 14); f.torno([[0.158, y + 0.168], [0.167, y + 0.17], [0.165, y + 0.215], [0.156, y + 0.22]], ACE, 14); for (const s of [-1, 1]) f.caja(s * 0.075, y - 0.02, -0.15, 0.05, 0.035, 0.012, 0xff7a9a, 0.006); f.bola(0, y + 0.005, -0.165, 0.035, 0xe0383f, 1, 1, 7); }
+			else if (c === 'tamborero') { f.en(0, y + 0.12, 0, -0.06, 0, 0.05, () => { f.torno([[0.15, 0], [0.36, 0.05], [0.38, 0.1], [0.34, 0.09], [0.17, 0.04], [0.15, 0.17], [0, 0.18]], [PELO, P(6, 0.8), P(6, 1.05), PELO, PELO, PELO], 14); f.torno([[0.172, 0.045], [0.18, 0.05], [0.17, 0.1], [0.162, 0.105]], 0x1c1620, 14); f.torno([[0.3, 0.083], [0.33, 0.092], [0.33, 0.098], [0.3, 0.09]], 0x1c1620, 14); }); }
 			else if (flaco) { for (let i = 0; i < 6; i++) f.en(-0.09 + i * 0.036, y + 0.15, 0.02 + (i % 3) * 0.04, -0.5, 0, (i - 2.5) * 0.18, () => f.caja(0, 0.05, 0, 0.035, 0.12, 0.05, PELO, 0.012, [0.4, 0.6])); }
 			else { f.caja(-0.02, y + 0.13, 0.03, 0.27, 0.09, 0.25, PELO, 0.035, [0.86, 0.86]); f.caja(0.1, y + 0.09, -0.1, 0.09, 0.07, 0.08, PELO, 0.02); f.caja(0.075, y + 0.12, -0.125, 0.09, 0.07, 0.03, 0xd58aa0, 0.02); }
 		}
 		for (const s of [-1, 1]) { const k = c === 'tieso' && s > 0 ? 1.3 : 1; f.caja(s * 0.064, y + 0.045, -0.136, 0.078 * k, 0.074 * k, 0.02, OSC, 0.02); f.luce(1, () => f.caja(s * 0.064, y + 0.042, -0.149, 0.04 * k, 0.04 * k, 0.012, luz, 0.01)); }
 	});
+	// Los bolillos del Tamborero.
+	if (c === 'tamborero') for (const h of [H.manoI, H.manoD]) f.con(h, () => f.en(0, -LARGO.antebrazo - 0.05, -0.04, -1.2, 0, 0, () => { f.torno([[0.014, 0.08], [0.014, -0.26]], 0x9a6a4c, 6); f.bola(0, -0.28, 0, 0.034, 0xf2e8d4, 1, 1, 6); }));
 	return f;
 }
 

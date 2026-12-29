@@ -1,12 +1,13 @@
 // El mapa: un piso plano con cajas que estorban. X y Z son el piso, Y es hacia arriba, todo en metros.
 // Con las mismas cajas se choca, se paran los tiros, caminan los muertos y se arma lo que se ve.
-import { OLEADAS, OLEADAS_CAFETAL, OLEADAS_PUERTO, type Oleada } from './datos';
+import type { DatosJuego } from './juegos';
+import { OLEADAS, OLEADAS_CAFETAL, OLEADAS_FERIA, OLEADAS_PUERTO, type Oleada } from './datos';
 
-export type Pieza = 'casa' | 'iglesia' | 'bus' | 'jardinera' | 'banca' | 'pozo' | 'carreta' | 'tumba' | 'cajas' | 'muro' | 'farol' | 'poste' | 'orilla' | 'bodega' | 'contenedor' | 'grua' | 'borde' | 'bita' | 'mata' | 'terraza' | 'beneficio' | 'baranda' | 'maquina' | 'sacos' | 'tanque';
+export type Pieza = 'casa' | 'iglesia' | 'bus' | 'jardinera' | 'banca' | 'pozo' | 'carreta' | 'tumba' | 'cajas' | 'muro' | 'farol' | 'poste' | 'orilla' | 'bodega' | 'contenedor' | 'grua' | 'borde' | 'bita' | 'mata' | 'terraza' | 'beneficio' | 'baranda' | 'maquina' | 'sacos' | 'tanque' | 'cerca' | 'fonda' | 'carpa' | 'caseta' | 'taquilla' | 'chocon' | 'sillas' | 'raspao' | 'bocina';
 export interface Caja { x0: number; z0: number; x1: number; z1: number; alto: number; pieza: Pieza; /** Variante para el dibujo. */ v?: number }
 export interface Puerta { nombre: string; x: number; z: number; /** Hacia adentro de la plaza. */ dx: number; dz: number }
-export type ClaveMapa = 'plaza' | 'puerto' | 'cafetal';
-export interface DatosMapa { id: ClaveMapa; nombre: string; que: string; oleadas: Oleada[]; /** Dónde amanecen los barriles que explotan. */ barriles: { x: number; z: number }[]; /** Por donde pasa la procesión. */ altares: { x: number; z: number }[]; /** Medio lado de la zona donde se camina. */ lado: number; cajas: Caja[]; puertas: Puerta[]; farol: { x: number; z: number; r: number }; salida: { x: number; z: number }[] }
+export type ClaveMapa = 'plaza' | 'puerto' | 'cafetal' | 'feria';
+export interface DatosMapa { id: ClaveMapa; nombre: string; que: string; oleadas: Oleada[]; /** Dónde amanecen los barriles que explotan. */ barriles: { x: number; z: number }[]; /** Por donde pasa la procesión. */ altares: { x: number; z: number }[]; /** Los que se prenden, si hay. */ juegos?: DatosJuego[]; /** Medio lado de la zona donde se camina. */ lado: number; cajas: Caja[]; puertas: Puerta[]; farol: { x: number; z: number; r: number }; salida: { x: number; z: number }[] }
 
 /** Lo que tocó un rayo. */
 export interface Toque { d: number; nx: number; ny: number; nz: number; caja: Caja | null }
@@ -94,7 +95,30 @@ export function cafetal(): DatosMapa {
 		salida: [{ x: 0, z: 4.6 }, { x: 2.4, z: 4.2 }, { x: -2.4, z: 4.2 }, { x: 0, z: 6.2 }]
 	};
 }
-export const MAPAS: Record<ClaveMapa, () => DatosMapa> = { plaza, puerto, cafetal };
+/** La feria de noche: luces, fondas y tres juegos que se prenden con clavos. El centro queda abierto. */
+export function feria(): DatosMapa {
+	const cajas: Caja[] = [], L = 21, B = 3.2, m = (L + B) / 2, w = L - B;
+	for (const s of [-1, 1]) {
+		cajas.push(c(s * m, -L - 0.4, w, 0.8, 1.15, 'cerca', 0), c(s * m, L + 0.4, w, 0.8, 1.15, 'cerca', 1), c(L + 2, s * m, 4, w, 4.2, 'carpa', s > 0 ? 1 : 0), c(-L - 2, s * m, 4, w, 3.4, 'fonda', s > 0 ? 1 : 0));
+		for (const o of [-1, 1]) { cajas.push(c(o * (B + 1), s * (L + 5), 2, 2.4, 2.4, 'orilla', s > 0 ? 1 : 0)); cajas.push(c(s * (L + 5), o * (B + 1), 2.4, 2, 2.4, 'orilla', s > 0 ? 1 : 0)); }
+	}
+	// Los juegos: el palo de las sillas, la caseta del tiro; el Tagadá es puro piso y se camina por encima.
+	cajas.push(c(-11.5, -10.5, 1.9, 1.9, 5.2, 'sillas'), c(11.5, -15.4, 5.6, 2.2, 3, 'caseta'));
+	for (const [x, z, v] of [[-14.6, 9.4, 0], [-9.6, 13.2, 1], [-15.4, 15.4, 2]]) cajas.push(c(x, z, 2.5, 2.5, 2.9, 'raspao', v));
+	// Carritos chocones que se quedaron regados.
+	for (const [x, z, v] of [[7, -7.6, 0], [9.2, -8.6, 1], [15.6, -7.4, 2], [-6.6, 8.2, 3], [6.6, 16.4, 1], [-16.8, -5.2, 2]]) cajas.push(c(x, z, v % 2 ? 1.3 : 1.9, v % 2 ? 1.9 : 1.3, 0.95, 'chocon', v));
+	cajas.push(c(-5.8, -17.2, 1.8, 1.8, 2.7, 'taquilla'), c(17.6, 4.6, 1.4, 2.2, 2.6, 'bocina'), c(4.8, 9.2, 1.4, 1.4, 1.05, 'cajas', 1), c(-17.6, -16.8, 1.5, 1.5, 1.35, 'cajas'));
+	for (const [x, z] of [[-6.8, -6.8], [6.8, -5.6], [-6.8, 5.6], [6.8, 6.8]]) cajas.push(c(x, z, 0.36, 0.36, 4, 'poste'));
+	cajas.push(c(0, 0, 2, 2, 2.2, 'farol'));
+	return {
+		id: 'feria', nombre: 'La Feria', que: 'Juegos que se prenden y pelean contigo, y El Diablico.', oleadas: OLEADAS_FERIA, barriles: [], lado: L, cajas, juegos: [{ k: 'sillas', x: -11.5, z: -10.5 }, { k: 'tagada', x: 12, z: 11.4 }, { k: 'tiro', x: 11.5, z: -15.4 }],
+		altares: [[-18.8, -12], [-13.4, -18.8], [4.6, -19], [18.8, -12], [19, -1], [18.6, 18.6], [4.4, 19], [-12.6, 18.8], [-19, 5.4]].map(([x, z]) => ({ x, z })),
+		puertas: [{ nombre: 'La Rueda', x: 0, z: -L - 3, dx: 0, dz: 1 }, { nombre: 'El Baile', x: L + 3, z: 0, dx: -1, dz: 0 }, { nombre: 'La Entrada', x: 0, z: L + 3, dx: 0, dz: -1 }, { nombre: 'Las Fondas', x: -L - 3, z: 0, dx: 1, dz: 0 }],
+		farol: { x: 0, z: 0, r: 1.15 },
+		salida: [{ x: 0, z: 4.6 }, { x: 2.4, z: 4.2 }, { x: -2.4, z: 4.2 }, { x: 0, z: 6.2 }]
+	};
+}
+export const MAPAS: Record<ClaveMapa, () => DatosMapa> = { plaza, puerto, cafetal, feria };
 export const LISTA_MAPAS = Object.keys(MAPAS) as ClaveMapa[];
 
 /** Cuadros de un metro. */

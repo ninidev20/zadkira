@@ -6,4 +6,4 @@
 - Si cambia lo que viaja, sube `VERSION` en `src/red/cable.ts`.
 - Todo el arte y el sonido salen de código de este repo: no se copia ni se descarga nada ajeno.
 - Desplegar, encender las salas y cobrar esperan el sí del dueño.
-- Antes de decir listo: `test`, `check`, `build`, `humo 1`, `humo 2`, `humo 3`, `humo 4`, `humo 5` y las pruebas en navegador de GitHub.
+- Antes de decir listo: `test`, `check`, `build`, `humo 1` a `humo 10` y las pruebas en navegador de GitHub.

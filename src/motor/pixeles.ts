@@ -82,6 +82,7 @@ function porton(l: Lienzo, x: number, w: number, h: number, c: RGB) {
 	for (const y of [5, h - 8]) { l.caja(x + 1, y, w - 2, 2, [70, 60, 72]); l.luz(x + 1, y + 1, w - 2, 1, 1.4); }
 	l.caja(x + w - 5, h >> 1, 2, 3, [232, 190, 90]);
 }
+function rayas(c: RGB): Lienzo { const l = new Lienzo(64, 64, [244, 230, 210]), z = new Azar(19); for (let i = 0; i < 4; i++) { l.caja(i * 16, 0, 8, 64, c); for (const [x, k] of [[0, 0.8], [1, 0.92], [4, 1.1], [5, 1.08], [7, 0.82]]) { l.luz(i * 16 + x, 0, 1, 64, k); l.luz(i * 16 + 8 + x, 0, 1, 64, k); } } l.luz(0, 0, 64, 5, 0.72); manchas(l, z, 10, 5, 0.92); sucio(l, z, 420, 0.9, 1.06); return l; }
 const COLORES: [RGB, RGB, RGB][] = [[[232, 128, 116], [250, 232, 206], [64, 124, 120]], [[96, 172, 168], [246, 226, 190], [150, 72, 66]], [[240, 190, 104], [250, 236, 214], [70, 98, 150]], [[176, 142, 206], [248, 230, 214], [84, 128, 92]]];
 
 const PINTAR = {
@@ -197,6 +198,29 @@ const PINTAR = {
 	},
 	/** Agua de noche: rizos anchos con la luna rota encima. */
 	agua() { const l = new Lienzo(64, 64, [38, 44, 96]), z = new Azar(61); manchas(l, z, 20, 7, 0.88); for (let i = 0; i < 60; i++) { const x = z.entero(64), y = z.entero(64), w = 5 + z.entero(13), c: RGB = z.n() < 0.3 ? [150, 146, 226] : [74, 88, 164]; for (let k = 0; k < w; k++) l.px((x + k) & 63, (y + (k > w * 0.3 && k < w * 0.7 ? 1 : 0)) & 63, c); } return l; },
+	/** Aserrín de feria: pisado, con paja, confeti, vasos aplastados y boletos rotos. */
+	aserrin() {
+		const l = new Lienzo(128, 128, [128, 98, 98]), z = new Azar(71); manchas(l, z, 60, 8, 0.9); manchas(l, z, 44, 6, 1.1); sucio(l, z, 2600, 0.86, 1.14);
+		for (let i = 0; i < 260; i++) { const x = z.entero(128), y = z.entero(128), c: RGB = z.n() < 0.5 ? [186, 150, 112] : [98, 72, 78]; for (let k = 0; k < 2 + z.entero(3); k++) l.px(x + k, (y + (k >> 1) * (i % 2)) & 127, c); }
+		const F: RGB[] = [[255, 98, 122], [255, 200, 74], [92, 214, 190], [188, 120, 255], [255, 160, 74], [110, 176, 255], [246, 236, 220]];
+		for (let i = 0; i < 150; i++) { const x = z.entero(128), y = z.entero(127), c = F[z.entero(7)]; l.px(x, y, c); if (i % 3 === 0) l.px(x + 1, y, c); if (i % 5 === 0) l.px(x, y + 1, c); }
+		for (let i = 0; i < 7; i++) { const x = z.entero(120), y = z.entero(122), c = F[z.entero(7)]; l.caja(x, y, 6, 3, c); relieve(l, x, y, 6, 3, 1.12, 0.7); l.caja(x + 2, y, 1, 3, [120, 92, 96]); }
+		for (let i = 0; i < 9; i++) { const x = z.entero(118), y = z.entero(118); l.luz(x, y, 4, 6, 0.86); l.luz(x, y + 7, 3, 2, 0.84); }
+		return l;
+	},
+	/** Lona rayada de toldo, con sus pliegues. */
+	lona() { return rayas([206, 58, 70]); },
+	lona2() { return rayas([46, 146, 142]); },
+	penca() { const l = new Lienzo(64, 64, [150, 116, 74]), z = new Azar(27); for (let y = 0; y < 64; y += 8) { l.luz(0, y, 64, 2, 0.6); for (let i = 0; i < 40; i++) { const x = z.entero(64), h = 5 + z.entero(6), c: RGB = [[186, 150, 92], [150, 112, 66], [122, 90, 60], [204, 172, 112]][z.entero(4)] as unknown as RGB; for (let k = 0; k < h; k++) l.px(x + (k > 4 ? 1 : 0), (y + k) & 63, c); } } return l; },
+	/** Piso del baile: cuadros de color que alumbran. */
+	baile() { const l = new Lienzo(64, 64, [30, 24, 50]), F: RGB[] = [[255, 90, 130], [255, 196, 74], [80, 214, 200], [176, 110, 255], [90, 150, 255]]; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const c = F[(i * 2 + j * 3) % 5], v = (i + j) % 2; l.caja(i * 16 + 1, j * 16 + 1, 14, 14, v ? c : [c[0] * 0.4, c[1] * 0.4, c[2] * 0.4], v ? 90 : 190); l.luz(i * 16 + 3, j * 16 + 9, 6, 4, 1.25); } return l; },
+	/** Los letreros de la Feria, uno por fila, con sus bombillos en la orilla. */
+	letreros() {
+		const l = new Lienzo(128, 128, [38, 28, 66]); ['LA FERIA', 'TIRO AL BLANCO', 'BOLETOS', 'EL BAILE', 'FONDA LOLA', 'FONDA TITO', 'RASPAO', 'TAGADA'].forEach((s, i) => {
+			const y = i * 16, c: RGB = [[255, 214, 110], [255, 120, 140], [110, 230, 210], [214, 150, 255]][i % 4] as unknown as RGB, k = s.length < 9 ? 2 : 1, w = s.length * 6 * k - k, x = (128 - w) >> 1;
+			l.caja(0, y, 128, 16, i % 2 ? [58, 36, 84] : [44, 32, 78]); for (let b = 1; b < 128; b += 5) for (const h of [y, y + 14]) l.caja(b, h, 2, 2, b % 2 ? [255, 236, 170] : [255, 170, 120], LUZ); l.texto(x + 1, y + (k > 1 ? 3 : 5) - 1, s, [16, 10, 30], k); l.texto(x, y + (k > 1 ? 3 : 5), s, c, k, LUZ);
+		}); return l;
+	},
 	zinc() { const l = new Lienzo(64, 64, [176, 168, 190]), z = new Azar(15); for (let x = 0; x < 64; x++) l.luz(x, 0, 1, 64, [1.14, 1.04, 0.9, 0.74, 0.8, 0.96, 1.06, 1.14][x % 8]); for (let i = 0; i < 14; i++) { const x = z.entero(60), y = z.entero(50), h = 3 + z.entero(12); for (let j = 0; j < h; j++) l.px(x + (z.n() < 0.3 ? 1 : 0), y + j, [150, 92, 76]); } return l; }
 };
 export type NombreTextura = keyof typeof PINTAR;

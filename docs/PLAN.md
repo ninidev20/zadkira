@@ -9,17 +9,17 @@ Se paga una vez y te llevas esto:
 
 | Qué | La demo gratis ° | El juego completo | Ya se juega |
 | --- | --- | --- | --- |
-| Clases, cada una con su papel | 2 | 6 ° | 3 |
-| Armas, cada una pelea distinto | 6 | 18 ° | 9 |
-| Modificaciones que cambian el arma | 8 | 16 ° | 12 |
-| Mejoras del árbol de clase | 18 | 54 ° | 27 |
-| Mapas | La Plaza | 4 °: Plaza, Puerto, Cafetal y Feria | 3 |
-| Jefes | Don Pala | 4 ° | 2 |
-| Muertos distintos, sin contar jefes | 4 | 8 ° | 4 |
+| Clases, cada una con su papel | 2 | 6 ° | 6 |
+| Armas, cada una pelea distinto | 6 | 18 ° | 18 |
+| Modificaciones que cambian el arma | 8 | 20 ° | 20 |
+| Mejoras del árbol de clase | 18 | 54 ° | 54 |
+| Mapas | La Plaza | 4 °: Plaza, Puerto, Cafetal y Feria | 4 |
+| Jefes | Don Pala | 4 ° | 4 |
+| Muertos distintos, sin contar jefes | 4 | 8 ° | 8 |
 | Modos | Noche | 3 °: Noche, Desvelo y Procesión | 3 |
 | Dificultades | 2 | 3 ° | 3 |
-| Obras para defenderte | 3 | 6 ° | 3 |
-| Mejoras que salen en la noche | todas las de sus clases | 40 ° | 25 |
+| Obras para defenderte | 3 | 6 ° | 6 |
+| Mejoras que salen en la noche | todas las de sus clases | 40 ° | 40 |
 | Con quién | solo o con compañeros del juego | y hasta 4 por enlace o en la fila | hecho y apagado |
 
 - **No se acaba en una tarde.** Cada mapa se juega en tres modos y tres dificultades, cada clase pelea distinto, y Desvelo no tiene final.
@@ -72,8 +72,9 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 - **Quedó así:** la Bombera provoca (la Sirena se los trae encima y le duele menos) y su Cortina tapa el farol. El Cocinero distrae (la Carnada los junta y luego revienta) y su Sazón hace pegar más a todo el equipo. Así cada una de las seis clases hace algo que ninguna otra hace °.
 - **Lista cuando:** ninguna clase gana sola más del doble que otra, medido en las tres dificultades (`herramientas/clases.ts`).
 
-### 0.10 · La Feria
+### ✓ 0.10 · La Feria
 - **Entra:** el cuarto mapa, con luces, juegos mecánicos que se pueden prender y su jefe; los dos muertos que faltan.
+- **Quedó así °:** tres juegos se prenden por 25 clavos, corren 11 segundos y descansan 27: las Sillas voladoras barren, el Tagadá marea y el Tiro al blanco dispara. El Globero pasa volando sobre las obras hasta que le revientan los globos; el Tamborero apura a los que lo oyen. El jefe es El Diablico, de la danza del diablico sucio: vejigazo, pirueta que deja candela, lluvia de candela y su murga.
 - **Lista cuando:** las cuatro noches completas se pueden terminar seguidas.
 
 ### 0.11 · Ganas de volver

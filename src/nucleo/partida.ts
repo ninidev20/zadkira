@@ -7,6 +7,7 @@ import { ABROJOS, CLAVOS, CUERPO, cuantos, DT, ESQUIVE, FAROL, HERRADURA, LISTA_
 import { sortear, type ClaveMejora } from './mejoras';
 import { CADA_JEFE, desvelar, DUREZAS, furiaDe, REGLAS, type OleadaDe, type Reglas } from './modos';
 import { moverMuerto, sacarMuerto, separar, type Muerto } from './muertos';
+import { abrirJuegos, correrJuegos, prender, type JuegoFeria } from './juegos';
 import { celda, Mundo, N, sacar } from './mundo';
 import { alzar, carga, chocarAltares, colocar, conManos, enProcesion, enSuSitio, MARCHA, marchar, oleadaMarcha, otroMas, pasarFarol, type Farol } from './procesion';
 import { amarrar, armaDe, cargador, conRama, correrFilo, correrOla, curar, dejar, empezar2, empezar3, fuerza, golpear, golpesDe, habilidad, herir, llevar, males, nubes, saltar, segundo, usarArma, volarFrasco, type Nube } from './pelea';
@@ -61,14 +62,14 @@ export interface Vuelo { id: number; clase: 0 | 1 | 2 | 3 | 4 | 5; x: number; y:
 export interface Aviso { clase: 0 | 1 | 2 | 3; x: number; z: number; giro: number; r: number; ancho: number; t: number; dura: number }
 export interface Olla { id: number; x: number; z: number; t: number }
 
-export const QUE = ['pega', 'muere', 'clavo', 'rayo', 'yunque', 'corriente', 'duele', 'tumba', 'levanta', 'pone', 'rota', 'arregla', 'farol', 'oleada', 'campana', 'olla', 'lapida', 'ruge', 'cae', 'torreta', 'mejora', 'vacio', 'recarga', 'fin', 'zumba', 'esquiva', 'sale', 'nope', 'zarpa', 'sopla', 'suena', 'clan', 'herradura', 'aturdido', 'golpeobra', 'nube', 'frasco', 'revienta', 'cura', 'brinca', 'eco', 'aviva', 'terca', 'altar', 'toma', 'fogon', 'red', 'ola', 'llora', 'sirena', 'sazon', 'hielo'] as const;
+export const QUE = ['pega', 'muere', 'clavo', 'rayo', 'yunque', 'corriente', 'duele', 'tumba', 'levanta', 'pone', 'rota', 'arregla', 'farol', 'oleada', 'campana', 'olla', 'lapida', 'ruge', 'cae', 'torreta', 'mejora', 'vacio', 'recarga', 'fin', 'zumba', 'esquiva', 'sale', 'nope', 'zarpa', 'sopla', 'suena', 'clan', 'herradura', 'aturdido', 'golpeobra', 'nube', 'frasco', 'revienta', 'cura', 'brinca', 'eco', 'aviva', 'terca', 'altar', 'toma', 'fogon', 'red', 'ola', 'llora', 'sirena', 'sazon', 'hielo', 'globo', 'prende', 'apaga', 'juegolisto', 'corcho'] as const;
 export type Que = (typeof QUE)[number];
 /** Algo que pasó en este tic, para verlo y oírlo. Los números cambian de sentido según `q`. */
 export interface Evento { q: Que; a: number; b: number; x: number; y: number; z: number; u: number; w: number }
 
 export interface Partida {
 	mundo: Mundo; semilla: number; reglas: Reglas; azar: Azar; t: number;
-	jugadores: Jugador[]; muertos: Muerto[]; obras: Obra[]; vuelos: Vuelo[]; avisos: Aviso[]; ollas: Olla[]; nubes: Nube[]; /** Golpes que se repiten solos. */ ecos: { t: number; de: number; x: number; z: number; giro: number; alcance: number; arco: number; dano: number; yunque: number }[];
+	jugadores: Jugador[]; muertos: Muerto[]; obras: Obra[]; vuelos: Vuelo[]; avisos: Aviso[]; ollas: Olla[]; nubes: Nube[]; /** Los juegos mecánicos del mapa, si tiene. */ juegos: JuegoFeria[]; /** Golpes que se repiten solos. */ ecos: { t: number; de: number; x: number; z: number; giro: number; alcance: number; arco: number; dano: number; yunque: number }[];
 	farol: Farol;
 	fase: 'prepara' | 'pelea' | 'gana' | 'pierde';
 	/** La oleada que se pelea, o la que viene si se está preparando. Empieza en 1. */
@@ -108,7 +109,7 @@ export const puertasDe = (p: Partida) => oleadaDe(p).puertas;
 export const quedan = (p: Partida) => p.cola.length + p.muertos.length;
 
 export function crearPartida(mundo: Mundo, semilla: number, reglas: Reglas = REGLAS): Partida {
-	const p: Partida = { mundo, semilla, reglas, azar: new Azar(semilla), t: 0, jugadores: [], muertos: [], obras: [], vuelos: [], avisos: [], ollas: [], nubes: [], ecos: [], farol: { vida: FAROL.vida, max: FAROL.vida, x: 0, z: 0, lleva: 0, prende: 0, alza: 0 }, fase: 'prepara', oleada: 1, reloj: PREPARA.primera, cola: [], sale: 0, tapa: new Uint8Array(N * N), gente: new Campo(), luz: new Campo(), sucio: true, eventos: [], sigue: 1, sombra: false };
+	const p: Partida = { mundo, semilla, reglas, azar: new Azar(semilla), t: 0, jugadores: [], muertos: [], obras: [], vuelos: [], avisos: [], ollas: [], nubes: [], juegos: abrirJuegos(mundo.datos.juegos), ecos: [], farol: { vida: FAROL.vida, max: FAROL.vida, x: 0, z: 0, lleva: 0, prende: 0, alza: 0 }, fase: 'prepara', oleada: 1, reloj: PREPARA.primera, cola: [], sale: 0, tapa: new Uint8Array(N * N), gente: new Campo(), luz: new Campo(), sucio: true, eventos: [], sigue: 1, sombra: false };
 	colocar(p); ponerBarriles(p); return p;
 }
 /** Los barriles del mapa vuelven a su sitio en cada preparación. */
@@ -136,7 +137,7 @@ export function avanzar(p: Partida, m: Map<number, Entrada | Entrada[]>) {
 	p.sucio = false;
 	for (const z of [...p.muertos]) moverMuerto(p, z);
 	separar(p);
-	obras(p); vuelos(p); nubes(p); males(p); ollas(p); avisos(p); tumbados(p);
+	obras(p); correrJuegos(p); vuelos(p); nubes(p); males(p); ollas(p); avisos(p); tumbados(p);
 	fases(p);
 }
 
@@ -212,7 +213,7 @@ export function mandar(p: Partida, j: Jugador, e: Entrada) {
 	if (j.cargas < cargas(j) && ++j.vuelve >= ESQUIVE.vuelve) { j.vuelve = 0; j.cargas++; }
 	if (j.derribo > 0) { j.vx = j.vz = 0; j.accion = 0; empujon(p, j); return; }
 	if (j.congela > 0) { j.congela--; return; }
-	if (e.cargar && !p.sombra) pasarFarol(p, j);
+	if (e.cargar && !p.sombra && !pasarFarol(p, j)) prender(p, j);
 	const d = OFICIOS[j.oficio], ocupa = carga(p, j);
 	if (ocupa) { if (e.habilidad && !p.sombra) alzar(p, j); e = conManos(e); }
 	// Los clavos se recargan aunque esquives.
@@ -265,7 +266,7 @@ export function morir(p: Partida, z: Muerto, j: Jugador | null, tipo: number) {
 	// Cuando cae Don Pala, los demás vuelven a su sitio.
 	if (esJefe(z.clase)) { p.cola = []; p.avisos = []; for (const q of [...p.muertos]) { q.vida = 0; morir(p, q, null, 2); } }
 }
-const LISTA_CLASE: Record<ClaseMuerto, number> = { tieso: 0, apurao: 1, soplon: 2, lapidao: 3, pala: 4, capitan: 5, matojo: 6, toldero: 7, tuli: 8 };
+const LISTA_CLASE: Record<ClaseMuerto, number> = { tieso: 0, apurao: 1, soplon: 2, lapidao: 3, pala: 4, capitan: 5, matojo: 6, toldero: 7, tuli: 8, globero: 9, tamborero: 10, diablico: 11 };
 
 export function lastimar(p: Partida, j: Jugador, dano: number, x: number, z: number, empuja = 0) {
 	if (!dePie(j) || j.limpio > 0 || j.dolor > 0) return;

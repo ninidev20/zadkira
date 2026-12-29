@@ -3,7 +3,7 @@ export type Accion = 'arriba' | 'abajo' | 'izq' | 'der' | 'esquiva' | 'segundo' 
 export const ACCIONES: Record<Accion, { nombre: string; base: string }> = {
 	arriba: { nombre: 'Adelante', base: 'KeyW' }, abajo: { nombre: 'Atrás', base: 'KeyS' }, izq: { nombre: 'Izquierda', base: 'KeyA' }, der: { nombre: 'Derecha', base: 'KeyD' },
 	esquiva: { nombre: 'Esquivar', base: 'Space' }, segundo: { nombre: 'Poder corto', base: 'KeyF' }, habilidad: { nombre: 'Poder grande', base: 'KeyQ' }, recarga: { nombre: 'Recargar', base: 'KeyR' },
-	construir: { nombre: 'Construir', base: 'KeyB' }, voltear: { nombre: 'Voltear la obra', base: 'KeyX' }, cargar: { nombre: 'Cargar el farol', base: 'KeyC' }, listo: { nombre: 'Que suene la campana', base: 'Enter' }
+	construir: { nombre: 'Construir', base: 'KeyB' }, voltear: { nombre: 'Voltear la obra', base: 'KeyX' }, cargar: { nombre: 'Cargar o prender', base: 'KeyC' }, listo: { nombre: 'Que suene la campana', base: 'Enter' }
 };
 export const LISTA_ACCIONES = Object.keys(ACCIONES) as Accion[];
 export type Teclas = Partial<Record<Accion, string>>;
