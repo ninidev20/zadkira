@@ -3,6 +3,7 @@ import { ABROJOS, DT, esJefe, LAPIDA, MUERTOS, SOPLO, vidaDe, type ClaseMuerto }
 import { moverJefe } from './jefe';
 import { celda, centro, sacar } from './mundo';
 import { DUREZAS, jefeDe } from './modos';
+import { enProcesion, enSuSitio, radioFarol } from './procesion';
 import { avisar, danarObra, dePie, herir, lastimar, oleadaDe, rigor, type Jugador, type Obra, type Partida } from './partida';
 
 export interface Muerto {
@@ -69,10 +70,10 @@ export function moverMuerto(p: Partida, z: Muerto) {
 	// Mientras alza los brazos se sigue viniendo encima: hay que quitarse, no basta con caminar para atrás.
 	if (z.ataca > 0) { const k = z.contra === 0 && z.ataca > 4 ? m.paso * z.aire * 0.95 : 0; z.vx += (-Math.sin(z.giro) * k - z.vx) * 0.16; z.vz += (-Math.cos(z.giro) * k - z.vz) * 0.16; if (k) { const [q, l] = presa(p, z.x, z.z); if (q && l > 0.9) girar(z, Math.atan2(-(q.x - z.x), -(q.z - z.z)), 0.05); else { z.vx *= 0.6; z.vz *= 0.6; } } z.x += z.vx * DT; z.z += z.vz * DT; p.mundo.empujar(z, m.radio, false); if (--z.ataca === 0) pegar(p, z); return; }
 
-	const f = p.mundo.datos.farol, [j, d] = presa(p, z.x, z.z), df = Math.hypot(f.x - z.x, f.z - z.z) - f.r;
+	const f = p.farol, [j, d] = presa(p, z.x, z.z), df = Math.hypot(f.x - z.x, f.z - z.z) - radioFarol(p), torre = enSuSitio(p) ? 1.02 : 0, marcha = enProcesion(p);
 	// El Soplón solo piensa en el farol. Uno de cada cuatro también, mientras nadie se le ponga enfrente.
-	const farol = z.clase === 'soplon' ? !(j && d < 1.5) : !j || (z.id % 4 === 0 && d > 5) || (d > 20 && df < d);
-	if (z.clase === 'soplon' && df < SOPLO.lejos && p.mundo.ve(z.x, z.z, f.x + Math.sign(z.x) * 1.02 * (Math.abs(z.x) > Math.abs(z.z) ? 1 : 0), f.z + Math.sign(z.z) * 1.02 * (Math.abs(z.z) >= Math.abs(z.x) ? 1 : 0), 1.4) && farol) {
+	const farol = z.clase === 'soplon' ? !(j && d < 1.5) : !j || (marcha ? z.id % 3 !== 0 && d > 1.8 : z.id % 4 === 0 && d > 5) || (d > 20 && df < d);
+	if (z.clase === 'soplon' && df < SOPLO.lejos && p.mundo.ve(z.x, z.z, f.x + Math.sign(z.x) * torre * (Math.abs(z.x) > Math.abs(z.z) ? 1 : 0), f.z + Math.sign(z.z) * torre * (Math.abs(z.z) >= Math.abs(z.x) ? 1 : 0), 1.4) && farol) {
 		girar(z, Math.atan2(-(f.x - z.x), -(f.z - z.z)), 0.1); z.vx = z.vz = 0; z.brinca++;
 		if (z.brinca % SOPLO.cada === 0) { p.farol.vida -= SOPLO.dano * rigor(p); avisar(p, 'sopla', z.id, 0, z.x, 1.4, z.z, f.x, f.z); }
 		return;
@@ -106,9 +107,9 @@ function derecho(p: Partida, x: number, z: number, a: number, b: number) {
 	return true;
 }
 function pegar(p: Partida, z: Muerto) {
-	const m = MUERTOS[z.clase];
+	const m = MUERTOS[z.clase], marcha = enProcesion(p);
 	z.enfria = m.descansa;
-	if (z.contra === 1) { p.farol.vida -= m.rompe * 0.36 * rigor(p); avisar(p, 'farol', z.id, Math.round(m.rompe * 0.36), z.x, 1, z.z); return; }
+	if (z.contra === 1) { if (Math.hypot(p.farol.x - z.x, p.farol.z - z.z) > radioFarol(p) + m.radio + 0.9) return; p.farol.vida -= m.rompe * (marcha ? 0.62 : 0.36) * rigor(p); avisar(p, 'farol', z.id, Math.round(m.rompe * 0.36), z.x, 1, z.z); return; }
 	if (z.contra === 2) { const o = p.obras.find((q) => q.id === z.obra); if (o && Math.hypot(o.x - z.x, o.z - z.z) < 2.4) { danarObra(p, o, m.rompe); if (o.pua) herir(p, z, 12 * o.pua, p.jugadores.find((j) => j.id === o.de) ?? null, { ix: 0, iz: 0, aturde: 0, congela: 2, tipo: 8 }); } return; }
 	const fx = -Math.sin(z.giro), fz = -Math.cos(z.giro);
 	for (const j of p.jugadores) {

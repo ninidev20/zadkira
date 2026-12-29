@@ -8,6 +8,7 @@ import { sortear, type ClaveMejora } from './mejoras';
 import { CADA_JEFE, desvelar, DUREZAS, furiaDe, REGLAS, type OleadaDe, type Reglas } from './modos';
 import { moverMuerto, sacarMuerto, separar, type Muerto } from './muertos';
 import { celda, Mundo, N, sacar } from './mundo';
+import { alzar, carga, colocar, conManos, enProcesion, enSuSitio, MARCHA, marchar, oleadaMarcha, otroMas, pasarFarol, type Farol } from './procesion';
 import { armaDe, cargador, conRama, curar, dejar, empezar2, empezar3, fuerza, golpear, golpesDe, habilidad, herir, males, nubes, saltar, segundo, usarArma, volarFrasco, type Nube } from './pelea';
 
 /** Lo que alguien pide en un tic. Gente y compañeros automáticos mandan lo mismo. */
@@ -17,6 +18,8 @@ export interface Entrada {
 	/** Hacia dónde apunta. */
 	giro: number; alza: number;
 	atacar: boolean; segundo: boolean; habilidad: boolean; esquivar: boolean; recargar: boolean;
+	/** En Procesión: tomar el farol o devolverlo. */
+	cargar?: boolean;
 	/** 0 nada; 1, 2 o 3 la obra que se pone, en `ox`, `oz`, volteada o no. */
 	obra: number; ox: number; oz: number; og: number;
 	/** Mejora que escoge, o -1. */
@@ -56,7 +59,7 @@ export interface Vuelo { id: number; clase: 0 | 1 | 2; x: number; y: number; z: 
 export interface Aviso { clase: 0 | 1 | 2; x: number; z: number; giro: number; r: number; ancho: number; t: number; dura: number }
 export interface Olla { id: number; x: number; z: number; t: number }
 
-export const QUE = ['pega', 'muere', 'clavo', 'rayo', 'yunque', 'corriente', 'duele', 'tumba', 'levanta', 'pone', 'rota', 'arregla', 'farol', 'oleada', 'campana', 'olla', 'lapida', 'ruge', 'cae', 'torreta', 'mejora', 'vacio', 'recarga', 'fin', 'zumba', 'esquiva', 'sale', 'nope', 'zarpa', 'sopla', 'suena', 'clan', 'herradura', 'aturdido', 'golpeobra', 'nube', 'frasco', 'revienta', 'cura', 'brinca', 'eco', 'aviva', 'terca'] as const;
+export const QUE = ['pega', 'muere', 'clavo', 'rayo', 'yunque', 'corriente', 'duele', 'tumba', 'levanta', 'pone', 'rota', 'arregla', 'farol', 'oleada', 'campana', 'olla', 'lapida', 'ruge', 'cae', 'torreta', 'mejora', 'vacio', 'recarga', 'fin', 'zumba', 'esquiva', 'sale', 'nope', 'zarpa', 'sopla', 'suena', 'clan', 'herradura', 'aturdido', 'golpeobra', 'nube', 'frasco', 'revienta', 'cura', 'brinca', 'eco', 'aviva', 'terca', 'altar', 'toma', 'fogon'] as const;
 export type Que = (typeof QUE)[number];
 /** Algo que pasó en este tic, para verlo y oírlo. Los números cambian de sentido según `q`. */
 export interface Evento { q: Que; a: number; b: number; x: number; y: number; z: number; u: number; w: number }
@@ -64,7 +67,7 @@ export interface Evento { q: Que; a: number; b: number; x: number; y: number; z:
 export interface Partida {
 	mundo: Mundo; semilla: number; reglas: Reglas; azar: Azar; t: number;
 	jugadores: Jugador[]; muertos: Muerto[]; obras: Obra[]; vuelos: Vuelo[]; avisos: Aviso[]; ollas: Olla[]; nubes: Nube[]; /** Golpes que se repiten solos. */ ecos: { t: number; de: number; x: number; z: number; giro: number; alcance: number; arco: number; dano: number; yunque: number }[];
-	farol: { vida: number; max: number };
+	farol: Farol;
 	fase: 'prepara' | 'pelea' | 'gana' | 'pierde';
 	/** La oleada que se pelea, o la que viene si se está preparando. Empieza en 1. */
 	oleada: number; reloj: number; cola: { clase: ClaseMuerto; puerta: number }[]; sale: number;
@@ -92,6 +95,7 @@ export const topeObra = (p: Partida, c: ClaseObra) => Math.round(OBRAS[c].tope *
 export const total = (p: Partida) => (p.reglas.modo === 'desvelo' ? 0 : p.mundo.datos.oleadas.length);
 /** Lo que trae una campanada, la que se diga o la que toca. */
 export function oleadaDe(p: Partida, n = p.oleada): OleadaDe {
+	if (enProcesion(p)) { if (p.arma?.n !== n) p.arma = { n, o: oleadaMarcha(p, n) }; return p.arma.o; }
 	if (p.reglas.modo !== 'desvelo') { const o = p.mundo.datos.oleadas; return o[Math.min(o.length, n) - 1]; }
 	if (p.arma?.n !== n) p.arma = { n, o: desvelar(p.mundo.datos, p.semilla, n, LISTA_MUERTOS.filter(esJefe)) }; return p.arma.o;
 }
@@ -102,8 +106,8 @@ export const puertasDe = (p: Partida) => oleadaDe(p).puertas;
 export const quedan = (p: Partida) => p.cola.length + p.muertos.length;
 
 export function crearPartida(mundo: Mundo, semilla: number, reglas: Reglas = REGLAS): Partida {
-	const p: Partida = { mundo, semilla, reglas, azar: new Azar(semilla), t: 0, jugadores: [], muertos: [], obras: [], vuelos: [], avisos: [], ollas: [], nubes: [], ecos: [], farol: { vida: FAROL.vida, max: FAROL.vida }, fase: 'prepara', oleada: 1, reloj: PREPARA.primera, cola: [], sale: 0, tapa: new Uint8Array(N * N), gente: new Campo(), luz: new Campo(), sucio: true, eventos: [], sigue: 1, sombra: false };
-	ponerBarriles(p); return p;
+	const p: Partida = { mundo, semilla, reglas, azar: new Azar(semilla), t: 0, jugadores: [], muertos: [], obras: [], vuelos: [], avisos: [], ollas: [], nubes: [], ecos: [], farol: { vida: FAROL.vida, max: FAROL.vida, x: 0, z: 0, lleva: 0, prende: 0, alza: 0 }, fase: 'prepara', oleada: 1, reloj: PREPARA.primera, cola: [], sale: 0, tapa: new Uint8Array(N * N), gente: new Campo(), luz: new Campo(), sucio: true, eventos: [], sigue: 1, sombra: false };
+	colocar(p); ponerBarriles(p); return p;
 }
 /** Los barriles del mapa vuelven a su sitio en cada preparación. */
 function ponerBarriles(p: Partida) { for (const b of p.mundo.datos.barriles) if (!p.obras.some((o) => Math.abs(o.x - b.x) < 1.2 && Math.abs(o.z - b.z) < 1.2) && !p.jugadores.some((j) => Math.hypot(j.x - b.x, j.z - b.z) < 1)) p.obras.push({ id: p.sigue++, clase: 'barril', x: b.x, z: b.z, g: 0, vida: OBRAS.barril.vida, vidaMax: OBRAS.barril.vida, de: 0, enfria: 0, giro: 0, carga: 0, pua: 0, rapida: 1 }); p.sucio = true; }
@@ -126,7 +130,7 @@ export function avanzar(p: Partida, m: Map<number, Entrada | Entrada[]>) {
 	}
 	if (p.sucio) taparObras(p);
 	if (p.t % 12 === 1 || p.sucio) p.gente.llenar(p.mundo, p.jugadores.filter(dePie), p.tapa);
-	if (p.sucio) p.luz.llenar(p.mundo, [p.mundo.datos.farol], p.tapa);
+	if (p.sucio || (enProcesion(p) && p.t % 12 === 7)) p.luz.llenar(p.mundo, [{ x: p.farol.x, z: p.farol.z, r: enSuSitio(p) ? p.mundo.datos.farol.r : 0 }], p.tapa);
 	p.sucio = false;
 	for (const z of [...p.muertos]) moverMuerto(p, z);
 	separar(p);
@@ -160,7 +164,9 @@ function fases(p: Partida) {
 			sacarMuerto(p, q.clase, q.puerta);
 			p.sale = esJefe(q.clase) ? 240 : Math.round(f.ritmo / (0.6 + 0.4 * n));
 		}
-	} else if (!p.muertos.length) terminar(p);
+	} else if (enProcesion(p)) { if (--p.sale <= 0) otroMas(p); }
+	else if (!p.muertos.length) terminar(p);
+	if (enProcesion(p) && marchar(p)) terminar(p);
 	if (p.farol.vida <= 0 || (n && !p.jugadores.some((j) => dePie(j) || (!j.fuera && j.velas > 0)))) { p.fase = 'pierde'; avisar(p, 'fin', 0); }
 }
 function terminar(p: Partida) {
@@ -168,15 +174,20 @@ function terminar(p: Partida) {
 	const fin = total(p); if (fin && p.oleada >= fin) { p.fase = 'gana'; avisar(p, 'fin', 1); return; }
 	// En Desvelo cada jefe devuelve la vela: sin eso, un tropiezo del principio pesaría toda la noche.
 	if (!fin && p.oleada % CADA_JEFE === 0) for (const j of p.jugadores) j.velas = Math.max(j.velas, 1 + (conRama(j, 'h6') ? 1 : 0));
-	p.oleada++; p.fase = 'prepara'; p.reloj = fin ? PREPARA.otras : PREPARA.desvelo; p.avisos = []; ponerBarriles(p);
+	p.oleada++; p.fase = 'prepara'; p.reloj = enProcesion(p) ? PREPARA.marcha : fin ? PREPARA.otras : PREPARA.desvelo; p.avisos = []; if (enProcesion(p)) recoger(p); colocar(p); ponerBarriles(p);
 	p.farol.vida = Math.min(p.farol.max, p.farol.vida + p.farol.max * FAROL.sana);
 	for (const j of p.jugadores) {
-		if (j.fuera || j.derribo > 0) { Object.assign(j, { fuera: false, derribo: 0, ayuda: 0, vida: j.vidaMax * 0.5 }); const s = p.mundo.datos.salida[0]; j.x = s.x; j.z = s.z; avisar(p, 'levanta', j.id, 0, j.x, 0, j.z); }
+		if (j.fuera || j.derribo > 0) { Object.assign(j, { fuera: false, derribo: 0, ayuda: 0, vida: j.vidaMax * 0.5 }); const s = enProcesion(p) ? p.farol : p.mundo.datos.salida[0]; j.x = s.x; j.z = s.z; p.mundo.empujar(j, CUERPO.radio, true); avisar(p, 'levanta', j.id, 0, j.x, 0, j.z); }
 		j.vida = Math.min(j.vidaMax, j.vida + j.vidaMax * 0.35);
 		j.clavos += Math.round(CLAVOS.oleada * (1 + 0.3 * tiene(j, 'ahorro')));
 		j.ofrece = sortear(p.azar, j.oficio, j.mejoras, armaDe(j).tipo);
 		j.listo = false;
 	}
+}
+/** La marcha sigue a otro lado: lo que pusieron se recoge y devuelve buena parte de los clavos. */
+function recoger(p: Partida) {
+	for (const o of p.obras) { const j = p.jugadores.find((q) => q.id === o.de); if (j && o.clase !== 'barril') j.clavos += Math.round(precio(j, o.clase) * MARCHA.devuelve * (o.vida / o.vidaMax)); }
+	p.obras = p.obras.filter((o) => o.clase === 'barril'); p.sucio = true;
 }
 export function escoger(p: Partida, j: Jugador, i: number) {
 	const k = j.ofrece[i];
@@ -199,7 +210,9 @@ export function mandar(p: Partida, j: Jugador, e: Entrada) {
 	if (j.cargas < cargas(j) && ++j.vuelve >= ESQUIVE.vuelve) { j.vuelve = 0; j.cargas++; }
 	if (j.derribo > 0) { j.vx = j.vz = 0; j.accion = 0; empujon(p, j); return; }
 	if (j.congela > 0) { j.congela--; return; }
-	const d = OFICIOS[j.oficio];
+	if (e.cargar && !p.sombra) pasarFarol(p, j);
+	const d = OFICIOS[j.oficio], ocupa = carga(p, j);
+	if (ocupa) { if (e.habilidad && !p.sombra) alzar(p, j); e = conManos(e); }
 	// Los clavos se recargan aunque esquives.
 	if (j.recarga > 0 && --j.recarga === 0) j.balas = cargador(j);
 	if (e.obra && !p.sombra) poner(p, j, LISTA_OBRAS[e.obra - 1], e.ox, e.oz, e.og);
@@ -226,7 +239,7 @@ export function mandar(p: Partida, j: Jugador, e: Entrada) {
 	if (j.accion === 4) lento = Math.min(lento, segundo(p, j));
 	if (j.accion === 5) { habilidad(p, j); if (j.oficio === 'herrera' && j.accion === 5) { caminar(p, j); return; } lento = 0.3; }
 
-	const l = Math.max(1, Math.hypot(e.x, e.z)), v = d.paso * (1 + 0.09 * tiene(j, 'pies')) * lento, k = 1 - Math.exp(-(e.x || e.z ? 17 : 21) * DT);
+	const l = Math.max(1, Math.hypot(e.x, e.z)), v = d.paso * (1 + 0.09 * tiene(j, 'pies')) * lento * (ocupa ? MARCHA.carga : 1), k = 1 - Math.exp(-(e.x || e.z ? 17 : 21) * DT);
 	j.vx += ((e.x / l) * v - j.vx) * k; j.vz += ((e.z / l) * v - j.vz) * k;
 	caminar(p, j);
 }

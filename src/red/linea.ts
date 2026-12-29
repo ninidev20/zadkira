@@ -9,7 +9,7 @@ import { Escribe, escribirEntradas, Lee, leerFoto, redondear, TIPO, VERSION, typ
 /** Lo que ya se vio y se oyó al adelantarse: no se repite cuando lo cuenta el servidor. */
 const MIOS = new Set(['clavo', 'zumba', 'esquiva', 'recarga', 'vacio', 'corriente', 'frasco']);
 /** Lo que se cuenta apenas llega, sin esperar el atraso: el golpe tiene que sentirse. */
-const YA = new Set(['pega', 'muere', 'duele', 'clan', 'arregla', 'pone', 'nope', 'mejora', 'rayo', 'lapida', 'tumba', 'cura', 'brinca', 'eco', 'terca', 'aviva', 'revienta']);
+const YA = new Set(['pega', 'muere', 'duele', 'clan', 'arregla', 'pone', 'nope', 'mejora', 'rayo', 'lapida', 'tumba', 'cura', 'brinca', 'eco', 'terca', 'aviva', 'revienta', 'toma']);
 const mezcla = (a: number, b: number, k: number) => a + (b - a) * k;
 export interface AlOir { sala(m: DeAlla & { q: 'sala' }): void; empieza(m: DeAlla & { q: 'empieza' }): void; no(porque: string): void; cae(volviendo: boolean): void }
 
@@ -71,7 +71,7 @@ export class Linea {
 		while (l.length > 2 && l[1].t <= this.ve) l.shift();
 		const a = l[0], b = l[1] ?? a, k = b.t > a.t ? Math.max(0, Math.min(1, (this.ve - a.t) / (b.t - a.t))) : 0, va = Math.max(0, Math.round(this.ve - a.t));
 		for (const f of l) { const quedan: EventoCon[] = []; for (const e of f.eventos) { if (MIOS.has(e.q) && e.a === yo.id) continue; if (e.q === 'yunque' && e.b === 1 && e.a === yo.id) continue; if (YA.has(e.q) || e.t <= this.ve) { if (e.q === 'muere') this.idos.add(e.a); eventos.push(e); } else quedan.push(e); } f.eventos = quedan; }
-		p.t = Math.floor(this.ve); p.fase = a.fase; if (u.fase === 'gana' || u.fase === 'pierde') p.fase = u.fase; p.oleada = a.oleada; p.reloj = Math.max(0, a.reloj - va); p.farol.vida = u.farol; if (p.cola.length !== a.cola) p.cola = new Array(a.cola); p.obras = u.obras ?? []; p.avisos = a.avisos.map((q) => ({ ...q, t: q.t - va })); p.ollas = a.ollas; p.nubes = a.nubes.map((n) => ({ ...n, t: n.t - va }));
+		p.t = Math.floor(this.ve); p.fase = a.fase; if (u.fase === 'gana' || u.fase === 'pierde') p.fase = u.fase; p.oleada = a.oleada; p.reloj = Math.max(0, a.reloj - va); Object.assign(p.farol, u.farol, { x: mezcla(a.farol.x, b.farol.x, k), z: mezcla(a.farol.z, b.farol.z, k) }); if (p.farol.lleva === yo.id) { p.farol.x = yo.x; p.farol.z = yo.z; } if (p.cola.length !== a.cola) p.cola = new Array(a.cola); p.obras = u.obras ?? []; p.avisos = a.avisos.map((q) => ({ ...q, t: q.t - va })); p.ollas = a.ollas; p.nubes = a.nubes.map((n) => ({ ...n, t: n.t - va }));
 		p.vuelos = b.vuelos.map((v) => { const q = a.vuelos.find((w) => w.id === v.id); return q ? { ...v, x: mezcla(q.x, v.x, k), y: mezcla(q.y, v.y, k), z: mezcla(q.z, v.z, k) } : v; });
 		const luego = new Map(b.muertos.map((z) => [z.id, z])); p.muertos = [];
 		for (const z of a.muertos) {

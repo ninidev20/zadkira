@@ -5,6 +5,7 @@ import { LISTA_OFICIOS, TODAS_OBRAS, type Oficio } from '../nucleo/datos';
 import { LISTA_MEJORAS } from '../nucleo/mejoras';
 import { reglasSanas, type Reglas } from '../nucleo/modos';
 import { LISTA_MAPAS, type ClaveMapa, type Mundo } from '../nucleo/mundo';
+import { colocar } from '../nucleo/procesion';
 import { crearPartida, meter, type Jugador, type Obra, type Partida } from '../nucleo/partida';
 
 const V = 1;
@@ -23,7 +24,7 @@ export function desempacar(d: unknown, mundo: (m: ClaveMapa) => Mundo): { p: Par
 			j.mejoras = Object.fromEntries(LISTA_MEJORAS.filter((k) => s.mejoras?.[k]).map((k) => [k, Math.round(num(s.mejoras[k], 1, 9))])); j.ofrece = LISTA_MEJORAS.filter((k) => s.ofrece?.includes(k)).slice(0, 3); j.listo = false; j.fuera = false;
 		}
 		for (const o of g.obras.slice(0, 80)) if (TODAS_OBRAS.includes(o.clase)) p.obras.push({ id: num(o.id, 0, 65535), clase: o.clase, x: num(o.x, -30, 30), z: num(o.z, -30, 30), g: o.g ? 1 : 0, vida: num(o.vida, 1, 9999), vidaMax: num(o.vidaMax, 1, 9999), de: num(o.de, 0, 65535), enfria: 0, giro: num(o.giro, -99, 99), carga: 0, pua: num(o.pua, 0, 9), rapida: num(o.rapida, 0, 9) });
-		p.azar.s = num(g.azar, -(2 ** 31), 2 ** 32) | 0; p.t = Math.round(num(g.t, 0, 1e9)); p.oleada = Math.round(num(g.oleada, 1, p.reglas.modo === 'desvelo' ? 250 : p.mundo.datos.oleadas.length)); p.reloj = Math.round(num(g.reloj, 240, 1800)); p.farol.vida = num(g.farol, 1, p.farol.max); p.sigue = Math.round(num(g.sigue, 100, 60000)); p.sucio = true;
+		p.azar.s = num(g.azar, -(2 ** 31), 2 ** 32) | 0; p.t = Math.round(num(g.t, 0, 1e9)); p.oleada = Math.round(num(g.oleada, 1, p.reglas.modo === 'desvelo' ? 250 : p.mundo.datos.oleadas.length)); p.reloj = Math.round(num(g.reloj, 240, 1800)); colocar(p); p.farol.vida = num(g.farol, 1, p.farol.max); p.sigue = Math.round(num(g.sigue, 100, 60000)); p.sucio = true;
 		const yo = p.jugadores.find((j) => j.id === g.yo); return yo && !yo.bot ? { p, yo } : null;
 	} catch { return null; }
 }

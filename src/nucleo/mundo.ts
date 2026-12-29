@@ -6,7 +6,7 @@ export type Pieza = 'casa' | 'iglesia' | 'bus' | 'jardinera' | 'banca' | 'pozo' 
 export interface Caja { x0: number; z0: number; x1: number; z1: number; alto: number; pieza: Pieza; /** Variante para el dibujo. */ v?: number }
 export interface Puerta { nombre: string; x: number; z: number; /** Hacia adentro de la plaza. */ dx: number; dz: number }
 export type ClaveMapa = 'plaza' | 'puerto';
-export interface DatosMapa { id: ClaveMapa; nombre: string; que: string; oleadas: Oleada[]; /** Dónde amanecen los barriles que explotan. */ barriles: { x: number; z: number }[]; /** Medio lado de la zona donde se camina. */ lado: number; cajas: Caja[]; puertas: Puerta[]; farol: { x: number; z: number; r: number }; salida: { x: number; z: number }[] }
+export interface DatosMapa { id: ClaveMapa; nombre: string; que: string; oleadas: Oleada[]; /** Dónde amanecen los barriles que explotan. */ barriles: { x: number; z: number }[]; /** Por donde pasa la procesión. */ altares: { x: number; z: number }[]; /** Medio lado de la zona donde se camina. */ lado: number; cajas: Caja[]; puertas: Puerta[]; farol: { x: number; z: number; r: number }; salida: { x: number; z: number }[] }
 
 /** Lo que tocó un rayo. */
 export interface Toque { d: number; nx: number; ny: number; nz: number; caja: Caja | null }
@@ -37,7 +37,7 @@ export function plaza(): DatosMapa {
 	for (const [x, z] of [[-13.2, -13.2], [13.2, -13.2], [-13.2, 13.2], [13.2, 13.2]]) cajas.push(c(x, z, 0.36, 0.36, 4, 'poste'));
 	cajas.push(c(0, 0, 2, 2, 2.2, 'farol'));
 	return {
-		id: 'plaza', nombre: 'La Plaza', que: 'Un pueblo abierto por los cuatro lados, con Don Pala al final.', oleadas: OLEADAS, barriles: [], lado: L, cajas,
+		id: 'plaza', nombre: 'La Plaza', que: 'Un pueblo abierto por los cuatro lados, con Don Pala al final.', oleadas: OLEADAS, barriles: [], altares: [[-18.8, -18.6], [3.6, -19], [18.6, -18.6], [19.2, -6.5], [18.4, 18.4], [5, 19], [-18.6, 18.6], [-19.2, -5.5]].map(([x, z]) => ({ x, z })), lado: L, cajas,
 		puertas: [{ nombre: 'El Cementerio', x: 0, z: -L - 3, dx: 0, dz: 1 }, { nombre: 'El Callejón', x: L + 3, z: 0, dx: -1, dz: 0 }, { nombre: 'El Río', x: 0, z: L + 3, dx: 0, dz: -1 }, { nombre: 'El Cañaveral', x: -L - 3, z: 0, dx: 1, dz: 0 }],
 		farol: { x: 0, z: 0, r: 1.15 },
 		salida: [{ x: 0, z: 4.6 }, { x: 2.4, z: 4.2 }, { x: -2.4, z: 4.2 }, { x: 0, z: 6.2 }]
@@ -62,6 +62,7 @@ export function puerto(): DatosMapa {
 	cajas.push(c(0, 0, 2, 2, 2.2, 'farol'));
 	return {
 		id: 'puerto', nombre: 'El Puerto', que: 'Pasillos entre contenedores, barriles que explotan y El Capitán.', oleadas: OLEADAS_PUERTO, lado: L, cajas,
+		altares: [[-19.2, -9.5], [-6, -19], [17, -19], [19.2, -7], [19.2, 10.5], [8.6, 19], [-18.8, 18.8], [-19.2, 5.8]].map(([x, z]) => ({ x, z })),
 		barriles: [[4.5, -8.5], [-5.5, -12.5], [13.5, 3.5], [-13.5, 2.5], [4.5, 12.5], [-4.5, 9.5], [15.5, -8.5], [-16.5, 13.5]].map(([x, z]) => ({ x, z })),
 		puertas: [{ nombre: 'La Bodega', x: 0, z: -L - 3, dx: 0, dz: 1 }, { nombre: 'El Muelle', x: L + 3, z: 0, dx: -1, dz: 0 }, { nombre: 'El Mar', x: 0, z: L + 3, dx: 0, dz: -1 }, { nombre: 'El Patio', x: -L - 3, z: 0, dx: 1, dz: 0 }],
 		farol: { x: 0, z: 0, r: 1.15 },
