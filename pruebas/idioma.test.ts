@@ -9,7 +9,7 @@ import { MODOS, DUREZAS, SENAS } from '../src/nucleo/modos';
 
 const R = `${import.meta.dir}/../src/`, parece = (x: string) => /[a-záéíóúñ]{2}/i.test(x) && (/^[A-ZÁÉÍÓÚÑ¿¡]/.test(x) || /[a-záéíóúñ] [a-záéíóúñ]/i.test(x));
 /** Texto que no se lee en pantalla, o que es igual en los dos idiomas. */
-const APARTE = /^(Zadkira|NiniDev20$|Español|English|Escape|Select|RT|LT|RB|LB|Shift|Ctrl|Alt|Enter|Space|Tab|Num |Key[A-Z]|Digit|Arrow|POST|GET|NFC|NFD|ZADKIRA1|Sin WebGL|Mac|\(|http|[a-z-]+:)/;
+const APARTE = /^([AXY]$|Zadkira|NiniDev20$|Español|English|Escape|Select|RT|LT|RB|LB|Shift|Ctrl|Alt|Enter|Space|Tab|Num |Key[A-Z]|Digit|Arrow|POST|GET|NFC|NFD|ZADKIRA1|Sin WebGL|Mac|\(|http|[a-z-]+:)/;
 afterEach(() => hablar('es'));
 
 describe('idioma', () => {

@@ -8,7 +8,7 @@
 		if (!espera) return; e.preventDefault(); e.stopPropagation();
 		if (e.code === 'Escape') { espera = ''; return; }
 		if (!libre(e.code)) { dice = 'Esa tecla ya tiene su oficio: prueba otra'; return; }
-		j.tecla(espera, e.code); espera = ''; dice = '';
+		j.aprenderLetra(e); j.tecla(espera, e.code); espera = ''; dice = '';
 	}
 </script>
 

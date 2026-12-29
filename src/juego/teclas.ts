@@ -19,5 +19,11 @@ export function teclasSanas(d: unknown): Teclas { const r: Teclas = {}, q = (d &
 	// Una acción nueva puede traer de fábrica una tecla que ya le dieron a otra: busca una libre.
 	for (const a of ['cargar', 'senas'] as Accion[]) if (!r[a] && LISTA_ACCIONES.some((b) => b !== a && r[b] === ACCIONES[a].base)) { const l = ['KeyV', 'KeyT', 'KeyZ', 'KeyH', 'KeyN', 'KeyJ'].find((c) => !LISTA_ACCIONES.some((b) => teclaDe(r, b) === c)); if (l) r[a] = l; }
 	return new Set(LISTA_ACCIONES.map((a) => teclaDe(r, a))).size === LISTA_ACCIONES.length ? r : {}; }
-const NOMBRES: Record<string, string> = { Space: 'Espacio', Enter: 'Enter', ShiftLeft: 'Shift', ShiftRight: 'Shift der.', ControlLeft: 'Ctrl', ControlRight: 'Ctrl der.', AltLeft: 'Alt', AltRight: 'Alt der.', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Backspace: 'Borrar', CapsLock: 'Mayús', Semicolon: 'Ñ', Comma: ',', Period: '.', Slash: '-', Minus: "'", Backquote: '|' };
-export const nombreTecla = (c: string) => NOMBRES[c] ?? c.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num ');
+const NOMBRES: Record<string, string> = { Space: 'Espacio', Enter: 'Enter', ShiftLeft: 'Shift', ShiftRight: 'Shift der.', ControlLeft: 'Ctrl', ControlRight: 'Ctrl der.', AltLeft: 'Alt', AltRight: 'Alt der.', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Backspace: 'Borrar', CapsLock: 'Mayús', Semicolon: 'Ñ', Comma: ',', Period: '.', Slash: '-', Minus: "'", Backquote: '|', BracketLeft: '´', BracketRight: '+', Quote: '{', Backslash: '}', IntlBackslash: '<', Equal: '¿' };
+/** Lo que dice cada tecla en el teclado de quien juega. El juego las lee por su sitio, y el letrero dice su letra. */
+export type Letras = Record<string, string>;
+const DE_LETRA = /^(Key[A-Z]|Semicolon|Comma|Period|Slash|Minus|Backquote|Bracket(Left|Right)|Quote|Backslash|IntlBackslash|IntlRo|Equal)$/;
+/** La letra de una tecla recién apretada, si se sabe: con Shift, Ctrl o Alt sale otra cosa. */
+export function letraDe(e: { code: string; key: string; shiftKey?: boolean; altKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }) { return DE_LETRA.test(e.code) && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && [...e.key].length === 1 && e.key.trim() ? e.key.toUpperCase().slice(0, 2) : ''; }
+export function letrasSanas(d: unknown): Letras { const r: Letras = {}; if (d && typeof d === 'object') for (const [c, l] of Object.entries(d)) if (DE_LETRA.test(c) && typeof l === 'string' && l.trim() && l.length <= 2) r[c] = l; return r; }
+export const nombreTecla = (c: string, letras: Letras = {}) => letras[c] ?? NOMBRES[c] ?? c.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num ');

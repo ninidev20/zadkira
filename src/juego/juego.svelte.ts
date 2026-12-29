@@ -39,7 +39,7 @@ import { COLOR, Efectos, marcar, plano, sprite, uv } from './efectos';
 import { Marcha, type HudMarcha, type Mallas } from './marcha';
 import { juntas, NADA, PARA, PASOS, SIN_PRISA, toca, type Hecho } from './guia';
 import { desempacar, empacar, guardarNoche, leerNoche, type Guardada } from './noche';
-import { cambiarTecla, nombreTecla, teclaDe, type Accion } from './teclas';
+import { cambiarTecla, letraDe, nombreTecla, teclaDe, type Accion } from './teclas';
 import { LLAVE } from '../nombre';
 import { queToca, type ClaveJefe } from './musica';
 import { COLORES, Ruedo, type HudJuego } from './ruedo';
@@ -142,7 +142,9 @@ export class Juego {
 		try { this.armar(); } catch (e) { this.falla = 'Este navegador no pudo abrir los gráficos 3D. Prueba con otro, o actualiza el que tienes.'; console.error(e); return () => {}; }
 		lienzo.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.perdido = true; });
 		lienzo.addEventListener('webglcontextrestored', () => { this.perdido = false; try { this.armar(); } catch (e) { console.error(e); } });
-		this.controles = new Controles(lienzo, () => this.ajustes, { pausa: () => this.pausar(), aparato: (a) => { this.aparato = a; } });
+		this.controles = new Controles(lienzo, () => this.ajustes, { pausa: () => this.pausar(), aparato: (a) => { this.aparato = a; }, tecla: (e) => this.aprenderLetra(e) });
+		// Chrome cuenta de una vez qué dice cada tecla; en los demás se aprende al apretarla.
+		const teclado = (navigator as Navigator & { keyboard?: { getLayoutMap?(): Promise<Iterable<[string, string]>> } }).keyboard; try { teclado?.getLayoutMap?.().then((m) => { for (const [code, key] of m) this.aprenderLetra({ code, key }); }, () => {}); } catch { /* se aprende al apretar */ }
 		if (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) this.controles.usa('tactil');
 		void this.enterarse();
 		const oculto = () => { if (!document.hidden) { /* Quien fue a comprar o a entrar a su cuenta vuelve por aquí. */ if (this.demo || this.cuenta || this.pantalla === 'menu') void this.enterarse(); } else { this.pausar(); if (this.p.fase === 'prepara') this.dejarGuardada(); void this.subeYa(); } };
@@ -335,7 +337,9 @@ export class Juego {
 	teclasDeFabrica() { this.ajustes.teclas = {}; this.guardar(); this.controles.aprender(); }
 	/** Las cuatro de caminar, como se leen. */
 	get paso4() { return juntas((['arriba', 'izq', 'abajo', 'der'] as Accion[]).map(this.nombreTecla)); }
-	nombreTecla = (a: Accion) => nombreTecla(teclaDe(this.ajustes.teclas, a));
+	nombreTecla = (a: Accion) => nombreTecla(teclaDe(this.ajustes.teclas, a), this.ajustes.letras);
+	/** Lo que dice la tecla en este teclado: se aprende al apretarla. */
+	aprenderLetra(e: { code: string; key: string; shiftKey?: boolean; altKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }) { const l = letraDe(e); if (l && l !== nombreTecla(e.code, this.ajustes.letras)) { this.ajustes.letras = { ...$state.snapshot(this.ajustes.letras), [e.code]: l }; this.guardar(); } }
 	otra() { if (this.linea) { this.fin = null; this.pantalla = 'sala'; this.linea.di({ q: 'otra' }); this.vitrina(); } else if (this.dia) this.jugarDia(); else this.jugar(); }
 	salir() { this.dejarDia(); this.linea?.cerrar(); this.linea = null; this.enLinea = false; this.sala = null; this.red = ''; this.pantalla = 'menu'; this.controles.activo = false; this.controles.soltar(); this.acomodarDemo(); this.vitrina(); despertar(); }
 	escoger(i: number) { this.elige = i; }
@@ -821,7 +825,7 @@ export class Juego {
 			return t ? 'Cuando quieras, toca la campana' : `Cuando quieras, ${this.nombreTecla('listo')} para que suene la campana`;
 		}
 		if (p.fase === 'prepara' && !j.ofrece.length) { const o = oleadaDe(p), m = o.muertos, antes = total(p) ? this.mundo.datos.oleadas.slice(0, p.oleada - 1) : [], nuevo = (c: ClaseMuerto) => m[c] && (total(p) ? !antes.some((o) => o.muertos[c]) : p.oleada === (c === 'soplon' || c === 'matojo' ? 3 : 4)); if (o.sena) return `${SENAS[o.sena].nombre}. ${SENAS[o.sena].que}`; if (m.tuli) return 'Cuando La Tulivieja llore, métete en el aro verde: pegado a ella no te hace nada'; if (m.diablico) return 'El Diablico gira y deja candela por donde pasa: quítate de la raya naranja y no pises el fuego'; if (m.pala || m.capitan) return `${this.jefe} pinta el piso de naranja antes de pegar: quítate de ahí`; if (nuevo('matojo')) return 'Los Matojos se hacen mata cuando los miras. Un Reflector no los deja esconderse'; if (nuevo('globero')) return 'Los Globeros pasan volando sobre tus obras: reviéntales los globos y se caen'; if (nuevo('tamborero')) return 'Mientras suena el tambor, todos corren y pegan más rápido: tumba primero al que lo toca'; if (nuevo('toldero')) return 'Bajo el toldo les duele la mitad: tumba primero al que lo carga'; if (nuevo('lapidao')) return 'Los de la lápida paran los clavos por delante: pégales por la espalda o rómpela'; if (nuevo('soplon')) return 'Los azules soplan el farol desde lejos: ve por ellos primero'; if (p.oleada === 2 && p.juegos.length) return `Donde veas una estrella hay un juego: arrímate y ${t ? 'toca el boleto' : `préndelo con ${c ? 'LB' : this.nombreTecla('cargar')}`}. Pelea solo un rato`; if (p.oleada === 2 && p.mundo.datos.barriles.length) return 'Pégale a un barril rojo cuando estén cerca: explota y prende a los que toque'; if (p.oleada === 2) return her ? 'Tus golpes también arreglan las barricadas' : j.oficio === 'curandera' ? (p.jugadores.length > 1 ? 'Tu Corro cura a los tuyos y levanta a los caídos' : 'Tu Corro te cura mientras estés adentro') : j.oficio === 'pescador' ? 'A los que amarres les duele más, pegue quien pegue' : j.oficio === 'bombera' ? 'Mientras suena tu Sirena van por ti y te duele menos. Tu Cortina tapa el farol' : j.oficio === 'cocinero' ? 'Tira la Carnada lejos del farol: se van a comer y luego revienta' : 'Una torreta te cuida la espalda'; }
-		if (p.fase === 'pelea' && p.oleada === 1 && this.pego < 40) return w.tipo === 'golpe' ? (t ? 'Deja apretado para pegar: el tercero es el fuerte' : 'Deja apretado el clic: el tercer golpe es el fuerte') : w.tipo === 'lanza' ? (t ? 'Deja apretado y apunta al piso, donde estén juntos' : `Clic para tirar ${j.equipo.arma === 'paila' ? 'el aceite' : j.oficio === 'pescador' ? 'la atarraya' : 'frascos'}: apunta al piso, donde estén juntos`) : j.equipo.arma === 'arpon' ? (t ? 'Deja apretado: el arpón los trae hasta ti' : 'Clic: el arpón los trae hasta ti') : t ? 'Deja apretado para tirar: a la cabeza duele más' : 'Clic para tirar: a la cabeza duele más';
+		if (p.fase === 'pelea' && p.oleada === 1 && this.pego < 40) return w.tipo === 'golpe' ? (t ? 'Deja apretado para pegar: el tercero es el fuerte' : c ? 'Gatillo derecho apretado: el tercer golpe es el fuerte' : 'Deja apretado el clic: el tercer golpe es el fuerte') : w.tipo === 'lanza' ? (t ? 'Deja apretado y apunta al piso, donde estén juntos' : c ? 'Gatillo derecho: apunta al piso, donde estén' : `Clic para tirar ${j.equipo.arma === 'paila' ? 'el aceite' : j.oficio === 'pescador' ? 'la atarraya' : 'frascos'}: apunta al piso, donde estén juntos`) : j.equipo.arma === 'arpon' ? (t ? 'Deja apretado: el arpón los trae hasta ti' : c ? 'Gatillo derecho: el arpón los trae hasta ti' : 'Clic: el arpón los trae hasta ti') : t ? 'Deja apretado para tirar: a la cabeza duele más' : c ? 'Gatillo derecho para tirar: a la cabeza duele más' : 'Clic para tirar: a la cabeza duele más';
 		if (p.fase === 'pelea' && p.oleada === 2 && j.e3 <= 0 && p.muertos.length > 5) return t ? `${hab}: el botón violeta, ${PARA[j.oficio]}` : `${c ? 'RB' : this.nombreTecla('habilidad')}: ${hab}, ${PARA[j.oficio]}`;
 		return '';
 	}

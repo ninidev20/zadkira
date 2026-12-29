@@ -16,7 +16,7 @@
 	const deObra = (n: number) => u.obras[n]?.clase ?? 'obras', cuenta = (o: (typeof u.obras)[number]) => (o.clase === 'recoger' ? (o.precio ? `+${o.precio} clavos` : 'y mover') : o.hay >= o.tope ? `Ya van ${o.tope}` : `${o.precio} clavos`);
 	const iconos = $derived<[Dibujo, Dibujo, Dibujo]>([u.arma, ...PODERES[j.ajustes.oficio]]);
 	const eligiendo = $derived(u.ofrece.length > 0), sobra = $derived(u.fase === 'prepara' && !eligiendo);
-	const teclas = $derived(j.aparato === 'control' ? ['RT', 'LT', 'RB', 'A'] : ['Clic', 'Der', j.nombreTecla('habilidad'), j.nombreTecla('esquiva')]);
+	const teclas = $derived(j.aparato === 'control' ? ['RT', 'LT', 'RB', 'A'] : ['Clic', j.nombreTecla('segundo'), j.nombreTecla('habilidad'), j.nombreTecla('esquiva')]);
 	const M = $derived(u.marcha), llevas = $derived(!!M?.llevas), carga = $derived(!!M && (M.puedes || llevas)), R = $derived(carga || u.obra || u.tumbado ? null : u.juego), Q = $derived(j.aparato === 'control' ? 'LB' : j.nombreTecla('cargar'));
 	const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 	const poderes = $derived<[Dibujo, string, number, number, string][]>([...(llevas ? [['llama', 'Alzar el farol', u.marcha!.alza, 0, teclas[0]]] : [[iconos[1], of.segundo, u.e2, 0, teclas[1]], [iconos[2], of.habilidad, u.e3, 0, teclas[2]]]), ...(carga ? [[llevas ? 'abajo' : 'llama', llevas ? 'Devolver el farol' : 'Cargar el farol', 0, 0, Q]] : []), ['esquive', 'Esquivar', u.cargas ? 0 : 1, u.cargas, teclas[3]]] as [Dibujo, string, number, number, string][]);

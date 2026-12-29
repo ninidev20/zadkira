@@ -4,7 +4,7 @@ import { acomodar, choca, REDONDAS, type Pieza } from '../src/juego/acomodo';
 import { leerCopia, sacarCopia } from '../src/juego/ajustes';
 import { NADA, PASOS, toca } from '../src/juego/guia';
 import { desempacar, empacar } from '../src/juego/noche';
-import { ACCIONES, cambiarTecla, LISTA_ACCIONES, mapaDe, nombreTecla, teclaDe, teclasSanas } from '../src/juego/teclas';
+import { ACCIONES, cambiarTecla, LISTA_ACCIONES, letraDe, letrasSanas, mapaDe, nombreTecla, teclaDe, teclasSanas } from '../src/juego/teclas';
 import { Bot, MANOS } from '../src/nucleo/bot';
 import { LISTA_OFICIOS, OFICIOS } from '../src/nucleo/datos';
 import { LISTA_MAPAS, MAPAS, Mundo, type ClaveMapa } from '../src/nucleo/mundo';
@@ -20,6 +20,11 @@ describe('teclas', () => {
 	test('cambiar una que ya es de otra las intercambia', () => { let t = cambiarTecla({}, 'habilidad', 'KeyR'); expect(teclaDe(t, 'habilidad')).toBe('KeyR'); expect(teclaDe(t, 'recarga')).toBe('KeyQ'); expect(mapaDe(t).KeyR).toBe('habilidad'); t = cambiarTecla(t, 'habilidad', 'KeyQ'); expect(t).toEqual({}); });
 	test('nunca queda una acción sin tecla ni dos con la misma', () => { let t = {}; const l = ['KeyE', 'KeyW', 'Space', 'ShiftLeft', 'KeyC', 'ArrowUp', 'KeyQ']; for (let i = 0; i < 200; i++) { t = cambiarTecla(t, LISTA_ACCIONES[(i * 7) % LISTA_ACCIONES.length], l[(i * 5) % l.length]); expect(new Set(LISTA_ACCIONES.map((a) => teclaDe(t, a))).size).toBe(LISTA_ACCIONES.length); const m = mapaDe(t); for (const a of LISTA_ACCIONES) expect(m[teclaDe(t, a)]).toBe(a); } });
 	test('Escape, P y los números no se dan', () => { for (const c of ['Escape', 'KeyP', 'Digit2', 'F5']) expect(cambiarTecla({}, 'esquiva', c)).toEqual({}); expect(teclasSanas({ esquiva: 'Escape', arriba: 9, zzz: 'KeyC' })).toEqual({}); expect(teclasSanas({ esquiva: 'KeyW' })).toEqual({}); expect(teclasSanas({ esquiva: 'KeyJ' })).toEqual({ esquiva: 'KeyJ' }); });
+	test('el letrero dice la letra del teclado de quien juega', () => {
+		expect(letraDe({ code: 'KeyQ', key: 'a' })).toBe('A'); expect(letraDe({ code: 'Semicolon', key: 'ñ' })).toBe('Ñ'); for (const e of [{ code: 'KeyR', key: 'R', shiftKey: true }, { code: 'KeyQ', key: '@', altKey: true }, { code: 'BracketLeft', key: 'Dead' }, { code: 'Space', key: ' ' }, { code: 'Enter', key: 'Enter' }]) expect(letraDe(e)).toBe('');
+		expect(nombreTecla('KeyQ', { KeyQ: 'A' })).toBe('A'); expect(nombreTecla('KeyQ')).toBe('Q'); expect(letrasSanas({ KeyQ: 'A', KeyW: 9, Space: 'x', KeyE: 'larguísima' })).toEqual({ KeyQ: 'A' }); expect(letrasSanas(null)).toEqual({});
+	});
+	test('la guía dice la tecla del poder corto, también si la cambian', () => { const q = PASOS.find((x) => x.k === 'segundo')!, dice = (t: Record<string, string>) => q.dice('teclado', 'herrera', (a) => nombreTecla(teclaDe(t, a as 'segundo')), ['Yunque', 'x']); expect(dice({})).toBe('Yunque: F o clic derecho'); expect(dice({ segundo: 'KeyZ' })).toBe('Yunque: Z o clic derecho'); });
 	test('todas tienen nombre corto', () => { for (const a of LISTA_ACCIONES) expect(nombreTecla(ACCIONES[a].base).length).toBeLessThanOrEqual(8); });
 });
 describe('la noche a medias', () => {
