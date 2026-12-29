@@ -16,15 +16,20 @@
 	const iconos = $derived<[Dibujo, Dibujo, Dibujo]>([u.arma, ...PODERES[j.ajustes.oficio]]);
 	const eligiendo = $derived(u.ofrece.length > 0), sobra = $derived(u.fase === 'prepara' && !eligiendo);
 	const teclas = $derived(j.aparato === 'control' ? ['RT', 'LT', 'RB', 'A'] : ['Clic', 'Der', j.nombreTecla('habilidad'), j.nombreTecla('esquiva')]);
+	const M = $derived(u.marcha), llevas = $derived(!!M?.llevas);
+	const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+	const poderes = $derived<[Dibujo, string, number, number, string][]>([...(llevas ? [['llama', 'Alzar el farol', u.marcha!.alza, 0, teclas[0]]] : [[iconos[1], of.segundo, u.e2, 0, teclas[1]], [iconos[2], of.habilidad, u.e3, 0, teclas[2]]]), ...(M && (M.puedes || llevas) ? [[llevas ? 'abajo' : 'llama', llevas ? 'Devolver el farol' : 'Cargar el farol', 0, 0, j.aparato === 'control' ? 'LB' : j.nombreTecla('cargar')]] : []), ['esquive', 'Esquivar', u.cargas ? 0 : 1, u.cargas, teclas[3]]] as [Dibujo, string, number, number, string][]);
 	function toca(b: Boton) {
-		if (b === 'pausa') j.pausar(); else if (b === 'listo') j.sonarCampana(); else if (b === 'obras') j.obrar(u.obra || 1); else if (b === 'voltear') j.voltear(); else if (b.startsWith('obra')) j.obrar(+b.slice(4)); else if (b.startsWith('carta')) j.escoger(+b.slice(5) - 1); else j.controles.tocar(b === 'esquivar' ? 'esquiva' : 'recarga');
+		if (b === 'pausa') j.pausar(); else if (b === 'listo') j.sonarCampana(); else if (b === 'obras') j.obrar(u.obra || 1); else if (b === 'voltear') j.voltear(); else if (b === 'cargar') j.cargar(); else if (b.startsWith('obra')) j.obrar(+b.slice(4)); else if (b.startsWith('carta')) j.escoger(+b.slice(5) - 1); else j.controles.tocar(b === 'esquivar' ? 'esquiva' : 'recarga');
 	}
 	onMount(() => {
 		const c = getComputedStyle(sonda), n = (v: string) => parseFloat(v) || 0;
 		orilla = { arriba: Math.max(ORILLA.arriba, n(c.paddingTop) + 4), abajo: Math.max(ORILLA.abajo, n(c.paddingBottom) + 4), izq: Math.max(ORILLA.izq, n(c.paddingLeft) + 4), der: Math.max(ORILLA.der, n(c.paddingRight) + 4) };
 		const d = new Dedos(campo, j.controles, { toca, palanca: (p) => (palanca = p), zurdo: () => j.ajustes.zurdo }); return () => d.cerrar();
 	});
-	const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+	const DICE = { aguarda: '', espera: 'Te espera', miedo: 'Tiene miedo', anda: '', prende: '', sitio: 'Falta el jefe' };
+	const titulo = $derived(M ? (u.oleada > 7 ? 'De vuelta' : `Altar ${u.oleada} de 7`) : `Campanada ${u.oleada}${u.de ? ` de ${u.de}` : ''}`);
+	const va = $derived(u.fase === 'prepara' ? (u.sinPrisa ? 'Sin prisa' : `${M ? 'Sale' : 'Suena'} en ${mmss(u.reloj)}`) : u.fase !== 'pelea' ? '' : M ? DICE[M.paso] || (M.paso === 'prende' ? `Prende ${Math.round(M.prende * 100)} %` : `Faltan ${M.falta} m`) : u.jefe ? u.jefe.nombre : `Quedan ${u.quedan}`);
 </script>
 
 <div class="sonda" bind:this={sonda}></div>
@@ -36,18 +41,19 @@
 {/if}
 {#each u.peligros as a, i (i)}<div class="peligro" style:rotate="{a}rad"></div>{/each}
 {#each u.puertas as p (p.nombre)}<div class="hacia" style:rotate="{p.ang}rad" style:--r="{Math.min(w, h) * 0.27}px"><i></i></div>{/each}
+{#if M?.hacia && u.tumbado === 0}<div class="hacia {M.hacia.que}" style:rotate="{M.hacia.ang}rad" style:--r="{Math.min(w, h) * 0.27}px"><i></i></div>{/if}
 
 <div class={['barra vida', { mal: u.vida / u.vidaMax < 0.3 }]} style={en(s.vida)}><Icono n="corazon" t={24} /><div><b>{u.vida}</b><i><em style:width="{(u.vida / u.vidaMax) * 100}%"></em></i></div>{#if u.velas && !u.gente.length}<Icono n="vela" t={22} />{/if}</div>
 <div class={['barra farol', { mal: u.farol < 0.3, sopla: u.soplan }]} style={en(s.farol)}><Icono n="llama" t={24} /><div><b>Farol {Math.round(u.farol * 100)} %</b><i><em style:width="{u.farol * 100}%"></em></i></div></div>
 {#if dedos}<button class="pausa" data-b="pausa" aria-label="Pausa" style={en(s.pausa)}><Icono n="pausa" t={22} /></button>{/if}
 <div class="clavos" style={en(dedos ? s.clavos : { ...s.clavos, x: s.vida.x })} aria-label="Clavos"><Icono n="clavo" t={20} />{u.clavos}</div>
-<div class="oleada" style={en(s.oleada)}><b>Campanada {u.oleada}{u.de ? ` de ${u.de}` : ''}</b><span>{u.fase === 'prepara' ? u.sinPrisa ? 'Sin prisa' : `Suena en ${mmss(u.reloj)}` : u.fase === 'pelea' ? (u.jefe ? u.jefe.nombre : `Quedan ${u.quedan}`) : ''}</span></div>
+<div class={['oleada', { apura: M?.paso === 'miedo' }]} style={en(s.oleada)}><b>{titulo}</b><span>{va}</span>{#if M?.paso === 'prende'}<i style:width="{M.prende * 100}%"></i>{/if}</div>
 
 {#if u.jefe}<div class={['jefe', { cansado: u.jefe.rendido }]} style={en(s.jefe)}><b>{u.jefe.nombre}</b><i><em style:width="{u.jefe.vida * 100}%"></em></i></div>{/if}
 {#if !eligiendo && !u.jefe && u.consejo}<p class="aviso" style="left:{s.aviso.x}px;top:{s.aviso.y}px;width:{s.aviso.w}px">{#key u.paso}<span class={{ paso: u.paso >= 0 }}>{u.consejo}</span>{/key}{#if u.paso >= 0}<i class="pasos" style:--k={u.paso / u.pasos}></i>{/if}</p>{/if}
 {#if sobra && !u.listo}
-	{#if dedos}<button class="gordo listo" data-b="listo" style={en(s.listo)}><Icono n="campana" t={22} />Que suene ya</button>
-	{:else}<p class="listo tecla" style={en(s.listo)}><kbd>{j.aparato === 'control' ? 'Select' : j.nombreTecla('listo')}</kbd> para que suene la campana ya</p>{/if}
+	{#if dedos}<button class="gordo listo" data-b="listo" style={en(s.listo)}><Icono n="campana" t={22} />{M ? 'Que salga ya' : 'Que suene ya'}</button>
+	{:else}<p class="listo tecla" style={en(s.listo)}><kbd>{j.aparato === 'control' ? 'Select' : j.nombreTecla('listo')}</kbd> para que {M ? 'salga' : 'suene la campana'} ya</p>{/if}
 {/if}
 
 {#if eligiendo}
@@ -61,7 +67,7 @@
 {/if}
 
 <!-- Las obras: en el teclado siempre a la vista; con dedos, al tocar el martillo -->
-{#if (!dedos || u.obra) && u.tumbado === 0 && !(eligiendo && !dedos)}
+{#if (!dedos || u.obra) && !llevas && u.tumbado === 0 && !(eligiendo && !dedos)}
 	{#each u.obras as o, i (o.nombre)}
 		<button class={['obra', { va: u.obra === i + 1, no: o.no }]} data-b="obra{i + 1}" style={en(s[`obra${(i + 1) as 1 | 2 | 3}`])} onclick={() => j.obrar(i + 1)}>
 			<Icono n={DE_OBRA[i]} t={26} /><span><b>{o.nombre}</b><small>{o.hay >= o.tope ? 'Ya no caben' : `${o.precio} clavos`}</small></span>{#if !dedos}<kbd>{i + 1}</kbd>{/if}
@@ -72,27 +78,28 @@
 
 {#if dedos}
 	{#if u.tumbado === 0}
-		<button class="mano atacar" data-b="atacar" aria-label={u.obra ? 'Poner' : ARMAS[u.arma].nombre} style={en(s.atacar)}><Icono n={u.obra ? DE_OBRA[u.obra - 1] : iconos[0]} t={44} /></button>
+		<button class={['mano atacar', { alza: llevas }]} data-b="atacar" aria-label={llevas ? 'Alzar el farol' : u.obra ? 'Poner' : ARMAS[u.arma].nombre} style="{en(s.atacar)};--k:{llevas ? M!.alza : 0}"><Icono n={llevas ? 'llama' : u.obra ? DE_OBRA[u.obra - 1] : iconos[0]} t={44} /></button>
 		{#if u.obra}<button class="mano" data-b="voltear" aria-label="Voltear" style={en(s.voltear)}><Icono n="voltear" t={26} /></button>{/if}
-		<button class="mano" data-b="segundo" aria-label={of.segundo} style="{en(s.segundo)};--k:{u.e2}"><Icono n={iconos[1]} t={30} /></button>
-		<button class={['mano habil', { ya: u.e3 <= 0 }]} data-b="habilidad" aria-label={of.habilidad} style="{en(s.habilidad)};--k:{u.e3}"><Icono n={iconos[2]} t={34} /></button>
+		{#if M && !u.obra && (M.puedes || llevas)}<button class="mano cargar" data-b="cargar" aria-label={llevas ? 'Devolver el farol' : 'Cargar el farol'} style={en(s.voltear)}><Icono n={llevas ? 'abajo' : 'llama'} t={28} /></button>{/if}
+		{#if !llevas}<button class="mano" data-b="segundo" aria-label={of.segundo} style="{en(s.segundo)};--k:{u.e2}"><Icono n={iconos[1]} t={30} /></button>
+		<button class={['mano habil', { ya: u.e3 <= 0 }]} data-b="habilidad" aria-label={of.habilidad} style="{en(s.habilidad)};--k:{u.e3}"><Icono n={iconos[2]} t={34} /></button>{/if}
 		<button class={['mano', { no: !u.cargas }]} data-b="esquivar" aria-label="Esquivar" style={en(s.esquivar)}><Icono n="esquive" t={30} /><small>{u.cargas}</small></button>
-		{#if !her}<button class="mano" data-b="recargar" aria-label="Recargar" style="{en(s.recargar)};--k:{u.recarga ? 1 - u.recarga : 0}"><small class="balas">{u.balas}</small></button>{/if}
-		<button class={['mano obras', { va: u.obra > 0 }]} data-b="obras" aria-label="Obras" style={en(s.obras)}><Icono n="obras" t={28} /></button>
+		{#if !her && !llevas}<button class="mano" data-b="recargar" aria-label="Recargar" style="{en(s.recargar)};--k:{u.recarga ? 1 - u.recarga : 0}"><small class="balas">{u.balas}</small></button>{/if}
+		{#if !llevas}<button class={['mano obras', { va: u.obra > 0 }]} data-b="obras" aria-label="Obras" style={en(s.obras)}><Icono n="obras" t={28} /></button>{/if}
 	{/if}
 	{#if palanca}<div class="palanca" style="left:{palanca.x}px;top:{palanca.y}px;--r:{RADIO}px"><i style="translate:{palanca.dx}px {palanca.dy}px"></i></div>
 	{:else}<div class="palanca quieta" style="left:{s.palanca.x + s.palanca.w / 2}px;top:{s.palanca.y + s.palanca.h / 2}px;--r:{s.palanca.w / 2}px"><i></i></div>{/if}
 {:else if !eligiendo}
 	<div class={['habiles', { sube: w < 1000 }]}>
-		{#if !her}<div class={['municion', { poco: u.balas <= u.cargador * 0.25 }]}><b>{u.recarga ? '···' : u.balas}</b><small>de {u.cargador}</small></div>{/if}
-		{#each [[iconos[1], of.segundo, u.e2, 0], [iconos[2], of.habilidad, u.e3, 0], ['esquive', 'Esquivar', u.cargas ? 0 : 1, u.cargas]] as [n, t, k, c], i (t)}
-			<div class={['habil', { ya: !k }]} style:--k={k} title={t as string}><Icono n={n as Dibujo} t={30} /><kbd>{teclas[i + 1]}</kbd>{#if c}<small>{c}</small>{/if}</div>
+		{#if !her && !llevas}<div class={['municion', { poco: u.balas <= u.cargador * 0.25 }]}><b>{u.recarga ? '···' : u.balas}</b><small>de {u.cargador}</small></div>{/if}
+		{#each poderes as [n, t, k, c, q] (t)}
+			<div class={['habil', { ya: !k }]} style:--k={k} title={t as string}><Icono n={n as Dibujo} t={30} /><kbd>{q}</kbd>{#if c}<small>{c}</small>{/if}</div>
 		{/each}
 	</div>
 {/if}
 
 {#if u.gente.length}<ul class="gente" style="left:{s.vida.x}px;top:{s.clavos.y + s.clavos.h + (h > w && dedos ? 124 : 8)}px">{#each u.gente as g, i (i)}<li class={[g.oficio, { caido: g.caido }]}><b>{g.nombre}</b><i><em style:width="{g.caido ? 0 : g.vida * 100}%"></em></i></li>{/each}</ul>{/if}
-{#if u.tumbado !== 0}<div class="tumbado"><b>{u.tumbado < 0 ? 'Vuelves con la próxima campanada' : u.gente.length ? 'Aguanta' : 'Prendiendo la vela'}</b>{#if u.tumbado > 0}<i><em style:width="{Math.max(0, u.tumbado) * 100}%"></em></i>{/if}</div>{/if}
+{#if u.tumbado !== 0}<div class="tumbado"><b>{u.tumbado < 0 ? M ? 'Vuelves en el próximo altar' : 'Vuelves con la próxima campanada' : u.gente.length ? 'Aguanta' : 'Prendiendo la vela'}</b>{#if u.tumbado > 0}<i><em style:width="{Math.max(0, u.tumbado) * 100}%"></em></i>{/if}</div>{/if}
 {#key j.letrero.n}{#if j.letrero.t}<div class="letrero" style:top="{dedos ? s.listo.y + s.listo.h + 10 : h * 0.31}px"><b>{j.letrero.t}</b><span>{j.letrero.s}</span></div>{/if}{/key}
 
 <style>
@@ -104,6 +111,9 @@
 	.cruz.her { width: 8px; height: 8px; background: #fff; rotate: 45deg; opacity: .7; } .cruz.sobre { filter: drop-shadow(0 0 1px #000) sepia(1) saturate(9) hue-rotate(-30deg); opacity: 1; }
 	.peligro { position: absolute; left: 50%; top: 50%; width: 0; height: 0; } .peligro::before { content: ''; position: absolute; left: -34px; top: -112px; width: 68px; height: 12px; background: var(--rojo); clip-path: polygon(0 100%, 12% 30%, 50% 0, 88% 30%, 100% 100%, 50% 55%); opacity: .75; }
 	.hacia { position: absolute; left: 50%; top: 50%; width: 0; height: 0; } .hacia i { position: absolute; left: -13px; top: calc(var(--r) * -1); width: 26px; height: 18px; background: #ff6b80; clip-path: polygon(50% 0, 100% 100%, 50% 68%, 0 100%); animation: late 1s infinite alternate; } @keyframes late { to { translate: 0 -7px; } }
+	.hacia.altar i { background: var(--flor); } .hacia.farol i { background: var(--violeta); width: 32px; left: -16px; }
+	.oleada i { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--violeta); } .oleada.apura { animation: aviso .5s infinite alternate; }
+	.atacar.alza { background: conic-gradient(#000a calc(var(--k, 0) * 360deg), transparent 0), #7a35ffb8; box-shadow: inset 0 0 0 3px var(--violeta); } .cargar { background: #7a35ffd0; box-shadow: inset 0 0 0 2px var(--hueso); animation: late .8s infinite alternate; }
 	.barra { position: absolute; display: flex; gap: 7px; align-items: center; padding: 3px 8px; background: #150c27b8; } .barra div { flex: 1; min-width: 0; } .barra b { display: block; font-size: 14px; line-height: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 	.barra i, .jefe i, .gente i, .tumbado i { display: block; height: 8px; background: #000a; } em { display: block; height: 100%; background: var(--rojo); transition: width .15s; }
 	.vida { color: #ff8a8a; } .vida b, .farol b { color: var(--hueso); } .farol { color: var(--violeta); } .farol em { background: linear-gradient(90deg, #7a35ff, #d6a6ff); }

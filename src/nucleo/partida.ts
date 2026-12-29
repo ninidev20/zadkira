@@ -8,7 +8,7 @@ import { sortear, type ClaveMejora } from './mejoras';
 import { CADA_JEFE, desvelar, DUREZAS, furiaDe, REGLAS, type OleadaDe, type Reglas } from './modos';
 import { moverMuerto, sacarMuerto, separar, type Muerto } from './muertos';
 import { celda, Mundo, N, sacar } from './mundo';
-import { alzar, carga, colocar, conManos, enProcesion, enSuSitio, MARCHA, marchar, oleadaMarcha, otroMas, pasarFarol, type Farol } from './procesion';
+import { alzar, carga, chocarAltares, colocar, conManos, enProcesion, enSuSitio, MARCHA, marchar, oleadaMarcha, otroMas, pasarFarol, type Farol } from './procesion';
 import { armaDe, cargador, conRama, curar, dejar, empezar2, empezar3, fuerza, golpear, golpesDe, habilidad, herir, males, nubes, saltar, segundo, usarArma, volarFrasco, type Nube } from './pelea';
 
 /** Lo que alguien pide en un tic. Gente y compañeros automáticos mandan lo mismo. */
@@ -246,7 +246,7 @@ export function mandar(p: Partida, j: Jugador, e: Entrada) {
 function empujon(p: Partida, j: Jugador) { const k = Math.exp(-8 * DT); j.x += j.ix * DT; j.z += j.iz * DT; j.ix *= k; j.iz *= k; p.mundo.empujar(j, CUERPO.radio, true); }
 function caminar(p: Partida, j: Jugador) {
 	j.x += j.vx * DT; j.z += j.vz * DT;
-	empujon(p, j);
+	empujon(p, j); chocarAltares(p, j, CUERPO.radio);
 	for (const o of p.obras) if (o.clase === 'torreta' || o.clase === 'barril') sacar(j, CUERPO.radio, { x0: o.x - 0.4, x1: o.x + 0.4, z0: o.z - 0.4, z1: o.z + 0.4 });
 }
 export function morir(p: Partida, z: Muerto, j: Jugador | null, tipo: number) {

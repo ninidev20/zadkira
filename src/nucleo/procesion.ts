@@ -4,7 +4,7 @@ import { Azar } from './azar';
 import { Campo } from './caminos';
 import { DT, esJefe, TICS, type ClaseMuerto } from './datos';
 import type { OleadaDe } from './modos';
-import { centro, N, type DatosMapa, type Mundo } from './mundo';
+import { centro, N, sacar, type DatosMapa, type Mundo } from './mundo';
 import { avisar, dePie, golpear, morir, oleadaDe, type Entrada, type Jugador, type Partida } from './partida';
 
 /** El vecino camina a `paso`; quien lo cargue, a `carga` de lo suyo. `prende`: lo que tarda un altar. */
@@ -42,6 +42,10 @@ export function rutaDe(d: DatosMapa, semilla: number): number[] {
 }
 /** Hasta dónde va el tramo `n`: un altar, o el pedestal si es el último. */
 export function metaDe(p: Partida, n = p.oleada): { x: number; z: number } { return n > MARCHA.altares ? PIE : n < 1 ? PIE : p.mundo.datos.altares[rutaDe(p.mundo.datos, p.semilla)[n - 1]]; }
+/** El altar queda pegado a la orilla, detrás de donde se para el farol, y mira hacia adentro. */
+export function muebleDe(d: DatosMapa, n: number): { x: number; z: number; g: number } { const a = d.altares[n], sx = Math.sign(a.x), sz = Math.sign(a.z); return d.lado - Math.abs(a.x) < d.lado - Math.abs(a.z) ? { x: a.x + sx * 1.15, z: a.z, g: (-sx * Math.PI) / 2 } : { x: a.x, z: a.z + sz * 1.15, g: sz > 0 ? Math.PI : 0 }; }
+/** Que nadie camine por dentro de los altares. */
+export function chocarAltares(p: Partida, q: { x: number; z: number }, r: number) { if (enProcesion(p)) for (const n of rutaDe(p.mundo.datos, p.semilla)) { const m = muebleDe(p.mundo.datos, n), l = Math.abs(Math.sin(m.g)) > 0.5, w = l ? 0.5 : 0.85, d = l ? 0.85 : 0.5; sacar(q, r, { x0: m.x - w, x1: m.x + w, z0: m.z - d, z1: m.z + d }); } }
 /** Lo pone donde empieza el tramo que toca. */
 export function colocar(p: Partida) { const s = enProcesion(p) ? metaDe(p, p.oleada - 1) : p.mundo.datos.farol; Object.assign(p.farol, { x: s.x, z: s.z, lleva: 0, prende: 0, alza: 0 }); }
 

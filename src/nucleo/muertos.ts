@@ -3,7 +3,7 @@ import { ABROJOS, DT, esJefe, LAPIDA, MUERTOS, SOPLO, vidaDe, type ClaseMuerto }
 import { moverJefe } from './jefe';
 import { celda, centro, sacar } from './mundo';
 import { DUREZAS, jefeDe } from './modos';
-import { enProcesion, enSuSitio, radioFarol } from './procesion';
+import { chocarAltares, enProcesion, enSuSitio, radioFarol } from './procesion';
 import { avisar, danarObra, dePie, herir, lastimar, oleadaDe, rigor, type Jugador, type Obra, type Partida } from './partida';
 
 export interface Muerto {
@@ -94,6 +94,7 @@ export function moverMuerto(p: Partida, z: Muerto) {
 	z.vx += (wx * v - z.vx) * 0.14; z.vz += (wz * v - z.vz) * 0.14;
 	z.x += z.vx * DT; z.z += z.vz * DT;
 	p.mundo.empujar(z, m.radio, false);
+	chocarAltares(p, z, m.radio);
 	const o = chocarObras(p, z, m.radio);
 	if (o && z.enfria <= 0 && wx * (o.x - z.x) + wz * (o.z - z.z) > 0.1) { z.contra = 2; z.obra = o.id; z.ataca = m.avisa; avisar(p, 'zarpa', z.id, 0, z.x, 1, z.z); }
 	girar(z, cerca < 3 && recto ? Math.atan2(-dx, -dz) : Math.atan2(-z.vx, -z.vz), 0.16);

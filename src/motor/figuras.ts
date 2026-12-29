@@ -74,6 +74,45 @@ function cuerpo(f: Forma, t: Talle) {
 }
 const ojos = (f: Forma, y: number, z: number, x = 0.062, c = 0x2a1c26) => { for (const s of [-1, 1]) { f.caja(s * x, y, z, 0.055, 0.062, 0.02, 0xf8f4ee, 0.012); f.caja(s * x, y - 0.002, z - 0.009, 0.03, 0.044, 0.014, c, 0.008); } };
 
+export const PALETA_VECINO = paleta(0xd9d0c6, 0x3a3f60, 0x23171c, 0xa36a4a, 0x5a3b2c, 0xd9d4de, 0xd3a650);
+/** El vecino que saca el farol: guayabera, bigote canoso y sombrero pintao. */
+export function vecino(): Forma {
+	const f = new Forma(), y = 0.19;
+	cuerpo(f, { ancho: 1.0, brazo: 0.94, pierna: 0.94, manga: 1, panza: 0.95, bota: OSC, mano: 'puno', manoC: PIEL });
+	f.con(H.torso, () => { for (const s of [-1, 1]) { f.caja(s * 0.075, 0.2, -0.152, 0.022, 0.4, 0.03, P(1, 0.84), 0.006); f.caja(s * 0.118, 0.33, -0.142, 0.075, 0.07, 0.02, P(1, 0.9), 0.008); } f.caja(0, -0.05, 0, 0.375, 0.1, 0.27, CAM, 0.03); for (let i = 0; i < 4; i++) f.caja(0, 0.04 + i * 0.1, -0.165, 0.018, 0.018, 0.012, ACE, 0.004); });
+	f.con(H.cabeza, () => {
+		f.caja(0, y, 0, 0.29, 0.3, 0.285, PIEL, 0.09, [0.98, 0.98]); f.caja(0, y - 0.02, -0.155, 0.055, 0.06, 0.045, P(4, 0.92), 0.018); ojos(f, y + 0.025, -0.14);
+		for (const s of [-1, 1]) { f.caja(s * 0.064, y + 0.078, -0.148, 0.075, 0.024, 0.02, PELO, 0.008); f.en(s * 0.042, y - 0.068, -0.155, 0, 0, s * -0.3, () => f.caja(0, 0, 0, 0.085, 0.034, 0.03, PELO, 0.012)); f.caja(s * 0.15, y - 0.02, 0, 0.03, 0.08, 0.06, P(4, 0.95), 0.014); } f.caja(0, y - 0.02, 0.09, 0.3, 0.17, 0.13, PELO, 0.05);
+		// Pintao: ala ancha volteada, copa baja y las vueltas negras.
+		f.en(0, y + 0.115, 0, -0.06, 0, 0, () => { f.torno([[0.17, 0], [0.33, -0.012], [0.345, 0.02], [0.33, 0.028], [0.17, 0.03]], [0xf0e3c4, 0xe6d5ad, 0x2a1b1e, 0xf0e3c4], 18); f.torno([[0.262, 0.029], [0.274, 0.031], [0.286, 0.029]], 0x2a1b1e, 18); f.torno([[0.178, 0.02], [0.172, 0.1], [0.15, 0.155], [0.06, 0.15], [0, 0.135]], [0x2a1b1e, 0xf0e3c4, 0xe6d5ad, 0xe6d5ad], 16); });
+	});
+	return f;
+}
+/** El farol de mano, en su vara. Se agarra como un arma: la punta va hacia -Z. */
+export function farolito(): Forma {
+	const f = new Forma(), O = 0xe0b75c, N = 0x4d4468;
+	f.con(H.arma, () => f.en(0, 0, 0, -Math.PI / 2, 0, 0, () => {
+		f.torno([[0.022, -0.85], [0.026, 0.62]], 0x6e432f, 7); for (const h of [-0.12, 0.14]) f.torno([[0.032, h], [0.032, h + 0.05]], O, 7);
+		f.torno([[0.03, 0.6], [0.17, 0.64], [0.18, 0.69], [0.13, 0.7]], O, 8); for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283; f.tabla(Math.cos(a) * 0.145, 0.88, Math.sin(a) * 0.145, 0.02, 0.38, 0.02, O); }
+		f.torno([[0.2, 1.06], [0.21, 1.09], [0.13, 1.17], [0.05, 1.27], [0.06, 1.31], [0, 1.36]], [O, N, N, O, O], 8);
+		for (const [i, c] of [0xff5d73, 0xffc23d, 0x52d1b8, 0xb56bff].entries()) { const a = i * 1.57 + 0.4; f.tabla(Math.cos(a) * 0.19, 0.93, Math.sin(a) * 0.19, 0.045, 0.3, 0.012, c, 1); }
+	}));
+	return f;
+}
+/** Un altar de barrio: gradas con mantel, papel picado, flores y velas. La lumbre va aparte. */
+export const VELAS: [number, number, number][] = [[-0.5, 0.82, 0.12], [0.5, 0.82, 0.12], [-0.26, 1.12, -0.12], [0.26, 1.12, -0.12]];
+export function altar(): Forma {
+	const f = new Forma(), C = [0xff5d73, 0xffc23d, 0x52d1b8, 0xb56bff, 0xff9a3d];
+	f.caja(0, 0.12, 0, 1.7, 0.24, 1, 0x8a82a4, 0.03); f.caja(0, 0.45, -0.04, 1.36, 0.46, 0.7, 0xcdbfb4, 0.03); f.caja(0, 0.45, 0.32, 1.2, 0.34, 0.03, 0xb03a5c, 0.01); f.caja(0, 0.84, -0.18, 0.84, 0.34, 0.4, 0xcdbfb4, 0.03); f.caja(0, 0.86, 0.03, 0.7, 0.2, 0.03, 0xb03a5c, 0.01);
+	// El arco de flores y, en medio, el nicho donde se alza la llama.
+	for (let i = 0; i <= 14; i++) { const a = (i / 14) * Math.PI, x = Math.cos(a) * 0.74, h = 0.9 + Math.sin(a) * 1.15; f.bola(x, h, -0.34, 0.095 + (i % 3) * 0.012, C[i % 5], 0.9, 1, 7); f.bola(x * 1.06, h + 0.07, -0.4, 0.075, 0x4f9e5c, 0.9, 1, 6); }
+	for (const s of [-1, 1]) { f.tabla(s * 0.74, 0.62, -0.36, 0.05, 0.8, 0.05, 0x6e432f); f.torno([[0, 0.24], [0.09, 0.26], [0.12, 0.4], [0.08, 0.5], [0.1, 0.52]].map(([r, h]) => [r, h] as [number, number]), 0xc9774d, 8); }
+	f.torno([[0.13, 1.01], [0.17, 1.04], [0.05, 1.08], [0.05, 1.2], [0.15, 1.28]], 0xe0b75c, 8);
+	for (const [x, h, z] of VELAS) f.torno([[0.045, h - 0.15], [0.042, h]], 0xfff2dc, 7);
+	for (let i = 0; i < 9; i++) f.tabla(-0.64 + i * 0.16, 0.6 + (i % 2) * 0.02, 0.35, 0.12, 0.14, 0.01, C[i % 5], 0.4);
+	for (let i = 0; i < 10; i++) f.bola(-0.72 + i * 0.16, 0.28, 0.42 + (i % 2) * 0.05, 0.055, C[(i * 2) % 5], 0.8, 1, 6);
+	return f;
+}
 export function persona(o: Oficio): Forma {
 	const f = new Forma(), y = 0.19;
 	if (o === 'herrera') {

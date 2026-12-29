@@ -5,7 +5,7 @@ import type { Ajustes } from './ajustes';
 import { mapaDe, type Accion } from './teclas';
 
 export type Aparato = 'teclado' | 'tactil' | 'control';
-export interface Pedido { mx: number; mz: number; atacar: boolean; segundo: boolean; habilidad: boolean; esquivar: boolean; recargar: boolean; listo: boolean; /** 1 a 3 si tocó un número. */ numero: number; construir: boolean; voltear: boolean; cancelar: boolean }
+export interface Pedido { mx: number; mz: number; atacar: boolean; segundo: boolean; habilidad: boolean; esquivar: boolean; recargar: boolean; listo: boolean; /** 1 a 3 si tocó un número. */ numero: number; construir: boolean; voltear: boolean; cargar: boolean; cancelar: boolean }
 
 export class Controles {
 	aparato: Aparato = 'teclado';
@@ -66,14 +66,14 @@ export class Controles {
 
 	leer(dt: number): Pedido {
 		const k = (n: string) => this.abajo.has(n) || this.toque.has(n), una = (n: string) => this.toque.has(n), d = this.dedo;
-		const e: Pedido = { mx: (k('der') ? 1 : 0) - (k('izq') ? 1 : 0) + d.mx, mz: (k('arriba') ? 1 : 0) - (k('abajo') ? 1 : 0) + d.mz, atacar: k('ataca') || d.atacar, segundo: k('segundo') || d.segundo, habilidad: k('habilidad') || d.habilidad, esquivar: una('esquiva'), recargar: una('recarga'), listo: una('listo'), numero: this.numero, construir: una('construir'), voltear: una('voltear'), cancelar: una('cancela') };
+		const e: Pedido = { mx: (k('der') ? 1 : 0) - (k('izq') ? 1 : 0) + d.mx, mz: (k('arriba') ? 1 : 0) - (k('abajo') ? 1 : 0) + d.mz, atacar: k('ataca') || d.atacar, segundo: k('segundo') || d.segundo, habilidad: k('habilidad') || d.habilidad, esquivar: una('esquiva'), recargar: una('recarga'), listo: una('listo'), numero: this.numero, construir: una('construir'), voltear: una('voltear'), cargar: una('cargar'), cancelar: una('cancela') };
 		const c = typeof navigator.getGamepads === 'function' ? [...navigator.getGamepads()].find((g) => g && g.mapping === 'standard') : null;
 		if (c) {
 			const zona = (v: number) => (Math.abs(v) < 0.14 ? 0 : (v - Math.sign(v) * 0.14) / 0.86), [lx, ly, rx, ry] = c.axes.map(zona), b = c.buttons.map((q) => q.pressed || q.value > 0.4), ya = (i: number) => b[i] && !this.antes[i];
 			if (lx || ly || rx || ry || b.some(Boolean)) this.usa('control');
 			if (this.aparato === 'control') {
 				e.mx += lx; e.mz -= ly; const cu = (v: number) => Math.sign(v) * Math.abs(v) ** 1.7, s = 3.6 * dt * this.ajustes().raton * this.freno; this.mirar(cu(rx) * s, cu(ry) * s * 0.7);
-				e.atacar ||= b[7]; e.segundo ||= b[6]; e.habilidad ||= b[5]; e.esquivar ||= ya(0) || ya(1); e.recargar ||= ya(2); e.construir ||= ya(3); e.voltear ||= ya(4); e.listo ||= ya(8); if (ya(14)) e.numero = 1; if (ya(12)) e.numero = 2; if (ya(15)) e.numero = 3; if (ya(9)) this.avisa.pausa();
+				e.atacar ||= b[7]; e.segundo ||= b[6]; e.habilidad ||= b[5]; e.esquivar ||= ya(0) || ya(1); e.recargar ||= ya(2); e.construir ||= ya(3); e.voltear ||= ya(4); e.cargar ||= ya(4); e.listo ||= ya(8); if (ya(14)) e.numero = 1; if (ya(12)) e.numero = 2; if (ya(15)) e.numero = 3; if (ya(9)) this.avisa.pausa();
 			}
 			this.antes = b;
 		}
