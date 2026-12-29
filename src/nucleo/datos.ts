@@ -6,12 +6,12 @@ export type Oficio = 'herrera' | 'electricista' | 'curandera' | 'pescador' | 'bo
 export interface DatosOficio { nombre: string; rol: string; que: string; vida: number; paso: number; segundo: string; habilidad: string; enfria2: number; enfria3: number }
 /** `rol`: para qué sirve en un equipo, dicho en dos palabras. */
 export const OFICIOS: Record<Oficio, DatosOficio> = {
-	herrera: { nombre: 'Herrera', rol: 'Aguanta y arregla', que: 'Pelea pegada a ellos. Resiste más, repara las obras y paga la mitad por las barricadas.', vida: 150, paso: 5.7, segundo: 'Herradura', habilidad: 'Yunque', enfria2: 200, enfria3: 480 },
-	electricista: { nombre: 'Electricista', rol: 'Tumba de lejos', que: 'Los para a distancia. Sus torretas cuestan menos y su corriente salta de uno a otro.', vida: 100, paso: 5.4, segundo: 'Corrientazo', habilidad: 'Cortocircuito', enfria2: 240, enfria3: 600 },
-	curandera: { nombre: 'Curandera', rol: 'Cura y levanta', que: 'Mantiene a todos de pie. Cura mientras pelea, duerme a los muertos y levanta a quien caiga.', vida: 115, paso: 5.5, segundo: 'Humo', habilidad: 'Corro', enfria2: 330, enfria3: 840 },
-	pescador: { nombre: 'Pescador', rol: 'Amarra y junta', que: 'Los junta y los amarra para que los demás los rematen. Su Ola se lleva a todos por delante.', vida: 120, paso: 5.6, segundo: 'Red', habilidad: 'Ola', enfria2: 270, enfria3: 660 },
-	bombera: { nombre: 'Bombera', rol: 'Provoca y protege', que: 'Llama la atención para que dejen en paz a los demás. Su Cortina de agua cuida el farol.', vida: 145, paso: 5.5, segundo: 'Sirena', habilidad: 'Cortina', enfria2: 480, enfria3: 780 },
-	cocinero: { nombre: 'Cocinero', rol: 'Alimenta y distrae', que: 'Les tira una Carnada y se olvidan de todo. Con su Sazón el equipo entero pega más fuerte.', vida: 125, paso: 5.5, segundo: 'Carnada', habilidad: 'Sazón', enfria2: 540, enfria3: 840 }
+	herrera: { nombre: 'Herrera', rol: 'Aguanta y arregla', que: 'Pelea pegada a ellos. Resiste más y repara lo que esté golpeado. Construye con hierro.', vida: 150, paso: 5.7, segundo: 'Herradura', habilidad: 'Yunque', enfria2: 200, enfria3: 480 },
+	electricista: { nombre: 'Electricista', rol: 'Tumba de lejos', que: 'Los para a distancia y su corriente salta de uno a otro. Construye máquinas que pelean solas.', vida: 100, paso: 5.4, segundo: 'Corrientazo', habilidad: 'Cortocircuito', enfria2: 240, enfria3: 600 },
+	curandera: { nombre: 'Curandera', rol: 'Cura y levanta', que: 'Mantiene a todos de pie. Cura mientras pelea, duerme a los muertos y levanta a quien caiga. Construye con humo y abejas.', vida: 115, paso: 5.5, segundo: 'Humo', habilidad: 'Corro', enfria2: 330, enfria3: 840 },
+	pescador: { nombre: 'Pescador', rol: 'Amarra y junta', que: 'Los junta y los amarra para que los demás los rematen. Su Ola se lleva a todos por delante. Construye trampas.', vida: 120, paso: 5.6, segundo: 'Red', habilidad: 'Ola', enfria2: 270, enfria3: 660 },
+	bombera: { nombre: 'Bombera', rol: 'Provoca y protege', que: 'Llama la atención para que dejen en paz a los demás. Su Cortina de agua cuida el farol. Construye para alejarlos.', vida: 145, paso: 5.5, segundo: 'Sirena', habilidad: 'Cortina', enfria2: 480, enfria3: 780 },
+	cocinero: { nombre: 'Cocinero', rol: 'Alimenta y distrae', que: 'Les tira una Carnada y se olvidan de todo. Con su Sazón el equipo entero pega más fuerte. Construye con candela.', vida: 125, paso: 5.5, segundo: 'Carnada', habilidad: 'Sazón', enfria2: 540, enfria3: 840 }
 };
 export const LISTA_OFICIOS = Object.keys(OFICIOS) as Oficio[];
 export const CUERPO = { radio: 0.38, hombro: 1.25, alto: 1.75 };
@@ -46,27 +46,65 @@ export const SAZON = { radio: 6.5, dura: 480, fuerza: 0.25, paso: 1.1, cura: 14 
 export const HIELO = { junta: 9, dura: 84, duele: 1.35 };
 
 // ── Obras ─────────────────────────────────────────────────────────────────────────────────────────
-export type ClaseObra = 'barricada' | 'abrojos' | 'torreta' | 'reflector' | 'puchero' | 'trampa' | 'barril';
-/** Las que se pueden poner. */
-export const LISTA_OBRAS: ClaseObra[] = ['barricada', 'abrojos', 'torreta', 'reflector', 'puchero', 'trampa'];
-/** Todas, con lo que ya trae el mapa. */
-export const TODAS_OBRAS: ClaseObra[] = [...LISTA_OBRAS, 'barril'];
+export type ClaseObra = 'barricada' | 'abrojos' | 'torreta' | 'reflector' | 'puchero' | 'trampa' | 'barril' | 'reja' | 'martinete' | 'bobina' | 'incensario' | 'catre' | 'panal' | 'garfio' | 'jabon' | 'hidrante' | 'muneco' | 'espuma' | 'tanque' | 'aceite';
+/** Lo que construye cada clase: la barricada es de todos y lo demás es suyo. El orden es el de los botones. */
+export const OBRAS_DE: Record<Oficio, ClaseObra[]> = {
+	herrera: ['barricada', 'reja', 'abrojos', 'martinete'],
+	electricista: ['barricada', 'torreta', 'bobina', 'reflector'],
+	curandera: ['barricada', 'panal', 'incensario', 'catre'],
+	pescador: ['barricada', 'garfio', 'trampa', 'jabon'],
+	bombera: ['barricada', 'hidrante', 'muneco', 'espuma'],
+	cocinero: ['barricada', 'tanque', 'aceite', 'puchero']
+};
+/** Con este número no se pone nada: se recoge lo que se apunta. */
+export const RECOGE = 5;
+/** Todas, con lo que ya trae el mapa. El orden viaja por la red: las nuevas van al final. */
+export const TODAS_OBRAS: ClaseObra[] = ['barricada', 'abrojos', 'torreta', 'reflector', 'puchero', 'trampa', 'barril', 'reja', 'martinete', 'bobina', 'incensario', 'catre', 'panal', 'garfio', 'jabon', 'hidrante', 'muneco', 'espuma', 'tanque', 'aceite'];
+/** `tope`: las que puede tener una persona que juega sola; con más gente baja, y entre todos suman más. */
 export const OBRAS: Record<ClaseObra, { nombre: string; que: string; precio: number; vida: number; w: number; d: number; tope: number }> = {
-	barricada: { nombre: 'Barricada', que: 'Los frena. Tú la saltas y los clavos pasan.', precio: 20, vida: 170, w: 2, d: 0.7, tope: 24 },
-	abrojos: { nombre: 'Abrojos', que: 'Hierros en el piso: cortan y hacen caminar lento.', precio: 30, vida: 60, w: 2, d: 2, tope: 12 },
-	torreta: { nombre: 'Torreta', que: 'Dispara sola a lo que se acerque.', precio: 100, vida: 130, w: 1, d: 1, tope: 2 },
-	reflector: { nombre: 'Reflector', que: 'A los que alumbra les duele más, van lentos y no se pueden esconder.', precio: 45, vida: 110, w: 1, d: 1, tope: 3 },
-	puchero: { nombre: 'Sancocho', que: 'Cura a quien se le arrime, hasta que se acabe.', precio: 55, vida: 120, w: 1, d: 1, tope: 2 },
-	trampa: { nombre: 'Trampa', que: 'Una red en el piso: amarra a los que la pisen. Sirve cuatro veces.', precio: 40, vida: 40, w: 2, d: 2, tope: 4 },
+	barricada: { nombre: 'Barricada', que: 'Los frena. Tú la saltas y los clavos pasan.', precio: 20, vida: 170, w: 2, d: 0.7, tope: 20 },
+	reja: { nombre: 'Reja', que: 'De hierro: aguanta el doble y le duele a quien le pega.', precio: 35, vida: 400, w: 2, d: 0.7, tope: 8 },
+	abrojos: { nombre: 'Abrojos', que: 'Hierros en el piso: cortan y hacen caminar lento.', precio: 30, vida: 60, w: 2, d: 2, tope: 10 },
+	martinete: { nombre: 'Martinete', que: 'Un mazo que cae solo sobre los que se arrimen.', precio: 75, vida: 170, w: 1, d: 1, tope: 4 },
+	torreta: { nombre: 'Torreta', que: 'Dispara sola a lo que se acerque.', precio: 90, vida: 120, w: 1, d: 1, tope: 3 },
+	bobina: { nombre: 'Bobina', que: 'Suelta un rayo que salta de uno a otro.', precio: 95, vida: 110, w: 1, d: 1, tope: 2 },
+	reflector: { nombre: 'Reflector', que: 'A los que alumbra les duele más, van lentos y no se pueden esconder.', precio: 35, vida: 110, w: 1, d: 1, tope: 4 },
+	panal: { nombre: 'Panal', que: 'Sus abejas pican de lejos y envenenan.', precio: 70, vida: 120, w: 1, d: 1, tope: 3 },
+	incensario: { nombre: 'Incensario', que: 'Cada rato echa un humo que duerme a los que estén cerca.', precio: 60, vida: 120, w: 1, d: 1, tope: 3 },
+	catre: { nombre: 'Catre', que: 'Cura poco a poco y levanta solo a quien se caiga cerca.', precio: 55, vida: 130, w: 1, d: 1, tope: 2 },
+	garfio: { nombre: 'Garfio', que: 'Engancha al que esté más lejos y lo trae amarrado.', precio: 60, vida: 150, w: 1, d: 1, tope: 4 },
+	trampa: { nombre: 'Trampa', que: 'Una red en el piso: amarra a los que la pisen. Sirve ocho veces.', precio: 30, vida: 80, w: 2, d: 2, tope: 8 },
+	jabon: { nombre: 'Jabón', que: 'Piso resbaloso: el que lo pisa se va de boca.', precio: 20, vida: 50, w: 2, d: 2, tope: 8 },
+	hidrante: { nombre: 'Hidrante', que: 'Un chorro que los empuja hacia atrás y los moja.', precio: 65, vida: 170, w: 1, d: 1, tope: 3 },
+	muneco: { nombre: 'Muñeco', que: 'De práctica: suena, los llama y aguanta los golpes por ti.', precio: 45, vida: 340, w: 1, d: 1, tope: 3 },
+	espuma: { nombre: 'Espuma', que: 'Los hace ir lento y los va congelando.', precio: 30, vida: 70, w: 2, d: 2, tope: 8 },
+	tanque: { nombre: 'Tanque', que: 'Pégale y explota, o espera a que ellos lo golpeen.', precio: 25, vida: 40, w: 1, d: 1, tope: 6 },
+	aceite: { nombre: 'Aceite', que: 'Hirviendo en el piso: quema a los que pasan.', precio: 25, vida: 80, w: 2, d: 2, tope: 8 },
+	puchero: { nombre: 'Sancocho', que: 'Cura a quien se le arrime, hasta que se acabe.', precio: 40, vida: 140, w: 1, d: 1, tope: 3 },
 	barril: { nombre: 'Barril', que: 'Pégale y explota, con todos los que tenga cerca.', precio: 0, vida: 10, w: 0.8, d: 0.8, tope: 0 }
 };
+/** Lo que le queda del tope a cada quien según cuántos juegan: entre cuatro ponen el doble que uno solo. */
+export const REPARTE = [1, 1, 0.75, 0.6, 0.5];
 export const BARRIL = { radio: 3.6, dano: 120, quema: 200, duele: 14 };
-export const TORRETA = { alcance: 11.5, cada: 24, dano: 9, gira: 0.12 };
+export const TORRETA = { alcance: 10.5, cada: 30, dano: 7, gira: 0.12 };
 /** El haz del Reflector sale hacia donde miraba quien lo puso. */
 export const REFLECTOR = { largo: 11, arco: 0.56, duele: 1.25, paso: 0.7 };
 export const PUCHERO = { radio: 3.4, cada: 15, cura: 1.4, gasta: 0.7 };
-export const TRAMPA = { radio: 2, amarra: 130, vuelve: 480 };
+export const TRAMPA = { radio: 2, amarra: 130, vuelve: 420 };
 export const ABROJOS = { cada: 26, dano: 7, lento: 0.45 };
+export const REJA = { pua: 1.5 };
+export const MARTINETE = { alcance: 2.2, radio: 2.7, cada: 165, dano: 34, empuja: 7, aturde: 42 };
+export const BOBINA = { alcance: 6, cada: 180, dano: 12, saltos: 4, aturde: 26 };
+export const PANAL = { alcance: 7.5, cada: 95, dano: 4, veneno: 50 };
+export const INCENSARIO = { alcance: 3.2, radio: 2.7, cada: 640, dura: 110 };
+export const CATRE = { radio: 3, cada: 30, cura: 1, levanta: 150, gasta: 30 };
+export const GARFIO = { alcance: 11, cada: 130, dano: 30, amarra: 90 };
+export const JABON = { aturde: 75, empuja: 7, vuelve: 180 };
+export const HIDRANTE = { alcance: 6.5, arco: 0.42, abre: 100, cada: 270, empuja: 5, dano: 2.5 };
+export const MUNECO = { llama: 6.5 };
+export const ESPUMA = { cada: 20, frio: 2, gasta: 0.35 };
+export const ACEITE = { cada: 24, quema: 170 };
+export const TANQUE = { radio: 3.6, dano: 140 };
 
 // ── Muertos ───────────────────────────────────────────────────────────────────────────────────────
 export type ClaseMuerto = 'tieso' | 'apurao' | 'soplon' | 'lapidao' | 'pala' | 'capitan' | 'matojo' | 'toldero' | 'tuli' | 'globero' | 'tamborero' | 'diablico';

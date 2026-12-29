@@ -2,7 +2,7 @@
 // una hoja de estilo para poder revisar sin navegador que nada se monte sobre nada.
 export interface Sitio { x: number; y: number; w: number; h: number }
 export interface Orilla { arriba: number; abajo: number; izq: number; der: number }
-export type Pieza = 'atacar' | 'segundo' | 'habilidad' | 'esquivar' | 'recargar' | 'obras' | 'pausa' | 'vida' | 'farol' | 'oleada' | 'clavos' | 'aviso' | 'palanca' | 'listo' | 'obra1' | 'obra2' | 'obra3' | 'obra4' | 'obra5' | 'obra6' | 'voltear' | 'jefe' | 'cartas' | 'senas' | 'sena1' | 'sena2' | 'sena3' | 'sena4';
+export type Pieza = 'atacar' | 'segundo' | 'habilidad' | 'esquivar' | 'recargar' | 'obras' | 'pausa' | 'vida' | 'farol' | 'oleada' | 'clavos' | 'aviso' | 'palanca' | 'listo' | 'obra1' | 'obra2' | 'obra3' | 'obra4' | 'obra5' | 'voltear' | 'jefe' | 'cartas' | 'senas' | 'sena1' | 'sena2' | 'sena3' | 'sena4';
 export const ORILLA: Orilla = { arriba: 10, abajo: 12, izq: 12, der: 12 };
 
 export function acomodar(w: number, h: number, tactil: boolean, o: Orilla = ORILLA, zurdo = false): Record<Pieza, Sitio> {
@@ -23,7 +23,7 @@ export function acomodar(w: number, h: number, tactil: boolean, o: Orilla = ORIL
 		farol: { x: R - vw - (parado ? 0 : 0), y: o.arriba, w: vw, h: 40 },
 		pausa: { x: 0, y: 0, w: 44, h: 44 },
 		oleada: { x: 0, y: 0, w: 0, h: 0 }, clavos: { x: 0, y: 0, w: 0, h: 0 }, aviso: { x: 0, y: 0, w: 0, h: 0 }, listo: { x: 0, y: 0, w: 0, h: 0 }, jefe: { x: 0, y: 0, w: 0, h: 0 },
-		obra1: { x: 0, y: 0, w: 0, h: 0 }, obra2: { x: 0, y: 0, w: 0, h: 0 }, obra3: { x: 0, y: 0, w: 0, h: 0 }, obra4: { x: 0, y: 0, w: 0, h: 0 }, obra5: { x: 0, y: 0, w: 0, h: 0 }, obra6: { x: 0, y: 0, w: 0, h: 0 }, voltear: { x: 0, y: 0, w: 0, h: 0 }, cartas: { x: 0, y: 0, w: 0, h: 0 }, senas: { x: 0, y: 0, w: 0, h: 0 }, sena1: { x: 0, y: 0, w: 0, h: 0 }, sena2: { x: 0, y: 0, w: 0, h: 0 }, sena3: { x: 0, y: 0, w: 0, h: 0 }, sena4: { x: 0, y: 0, w: 0, h: 0 }
+		obra1: { x: 0, y: 0, w: 0, h: 0 }, obra2: { x: 0, y: 0, w: 0, h: 0 }, obra3: { x: 0, y: 0, w: 0, h: 0 }, obra4: { x: 0, y: 0, w: 0, h: 0 }, obra5: { x: 0, y: 0, w: 0, h: 0 }, voltear: { x: 0, y: 0, w: 0, h: 0 }, cartas: { x: 0, y: 0, w: 0, h: 0 }, senas: { x: 0, y: 0, w: 0, h: 0 }, sena1: { x: 0, y: 0, w: 0, h: 0 }, sena2: { x: 0, y: 0, w: 0, h: 0 }, sena3: { x: 0, y: 0, w: 0, h: 0 }, sena4: { x: 0, y: 0, w: 0, h: 0 }
 	};
 	// Las señas, solo en línea: el botón sobre la palanca y las cuatro donde no tapan nada que se use a la vez.
 	r.senas = { x: o.izq, y: r.palanca.y - 52, w: 46, h: 46 };
@@ -35,21 +35,21 @@ export function acomodar(w: number, h: number, tactil: boolean, o: Orilla = ORIL
 	const jw = Math.min(340, w - 2 * (r.clavos.x + r.clavos.w + 8));
 	r.jefe = parado ? { x: o.izq, y: bajo + 52, w: w - o.izq - o.der, h: 34 } : { x: Math.round(w / 2 - jw / 2), y: bajo + 2, w: jw, h: 34 };
 	r.listo = tactil ? { x: Math.round(w / 2 - 92), y: r.aviso.y + r.aviso.h + 8, w: 184, h: 46 } : { x: Math.round(w / 2 - 120), y: r.aviso.y + r.aviso.h + 6, w: 240, h: 34 };
-	// Las seis obras: con dedos, dos filas de tres (arriba de la mano si está parado, entre las dos manos si no); con teclado, una sola.
-	const x0 = parado || !tactil ? o.izq : o.izq + 122, x1 = parado ? R : tactil ? ax - d(142) - d(24) - 8 : w < ESTRECHO ? R : R - 320, n = tactil ? 3 : 6, ow = Math.min(150, Math.floor((x1 - x0 - (n - 1) * 6) / n)), oh = tactil && Math.min(w, h) < 380 ? 48 : 52, mx = Math.round((x0 + x1) / 2 - (ow * n + (n - 1) * 6) / 2), piso = parado ? ay - d(124) - d(26) - oh - 8 : B - oh;
-	for (const i of OBRAS6) r[`obra${i}`] = { x: mx + ((i - 1) % n) * (ow + 6), y: tactil && i < 4 ? piso - oh - 6 : piso, w: ow, h: oh };
+	// Las cuatro de su clase y recoger: con dedos, tres arriba y dos abajo; con teclado, una sola fila.
+	const x0 = parado || !tactil ? o.izq : o.izq + 122, x1 = parado ? R : tactil ? ax - d(142) - d(24) - 8 : w < ESTRECHO ? R : R - 320, n = tactil ? 3 : 5, ow = Math.min(150, Math.floor((x1 - x0 - (n - 1) * 6) / n)), oh = tactil && Math.min(w, h) < 380 ? 48 : 52, lleno = ow * n + (n - 1) * 6, mx = Math.round((x0 + x1) / 2 - lleno / 2), piso = parado ? ay - d(124) - d(26) - oh - 8 : B - oh;
+	const obrar = (x: number) => { for (const i of CINCO) { const abajo = tactil && i > 3; r[`obra${i}`] = { x: Math.round(x + ((i - 1) % n) * (ow + 6) + (abajo ? (ow + 6) / 2 : 0)), y: tactil && !abajo ? piso - oh - 6 : piso, w: ow, h: oh }; } }; obrar(mx);
 	r.voltear = c(ax - d(142), ay - d(40), d(48));
 	// Las tres mejoras: una sobre otra con el teléfono parado, en fila si está acostado o con teclado.
 	if (!tactil) { const cw = Math.min(720, w - 24), ch = 128; r.cartas = { x: Math.round((w - cw) / 2), y: B - ch, w: cw, h: ch }; }
 	else if (parado) { const y = r.aviso.y, alto = Math.min(200, ay - d(124) - d(26) - 8 - y); r.cartas = { x: o.izq, y, w: w - o.izq - o.der, h: alto }; }
 	else { const x = r.clavos.x + r.clavos.w + 8, y = bajo + 4, cw = w - 2 * x; r.cartas = { x, y, w: cw, h: Math.min(104, ay - d(124) - d(26) - 6 - y) }; }
 	// Para zurdos la mano de pelear va a la izquierda: se voltea lo de las manos y lo de arriba queda igual.
-	if (tactil && zurdo) { for (const k of REDONDAS) r[k] = { ...r[k], x: w - r[k].x - r[k].w }; const x = w - (r.obra6.x + r.obra6.w); for (const i of OBRAS6) r[`obra${i}`] = { ...r[`obra${i}`], x: x + ((i - 1) % n) * (ow + 6) }; for (const i of [1, 2, 3, 4] as const) r[`sena${i}`] = { ...r[`sena${i}`], x: w - r[`sena${i}`].x - 84 }; }
+	if (tactil && zurdo) { for (const k of REDONDAS) r[k] = { ...r[k], x: w - r[k].x - r[k].w }; obrar(w - mx - lleno); for (const i of [1, 2, 3, 4] as const) r[`sena${i}`] = { ...r[`sena${i}`], x: w - r[`sena${i}`].x - 84 }; }
 	return r;
 }
 /** Con teclado, por debajo de este ancho los poderes van encima de la fila de obras y no al lado. */
 export const ESTRECHO = 1100;
-const OBRAS6 = [1, 2, 3, 4, 5, 6] as const;
+const CINCO = [1, 2, 3, 4, 5] as const;
 /** Los botones de la mano y la palanca son redondos: entre ellos cuenta la distancia, no la caja. */
 export const REDONDAS: Pieza[] = ['atacar', 'segundo', 'habilidad', 'esquivar', 'recargar', 'obras', 'voltear', 'palanca', 'senas'];
 export function choca(a: Sitio, b: Sitio, ra = false, rb = false) {

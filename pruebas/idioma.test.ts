@@ -18,7 +18,7 @@ describe('idioma', () => {
 		expect([...falta]).toEqual([]);
 	});
 	test('los avisos, la guía y todo lo que tiene nombre también', async () => {
-		const falta = new Set<string>(); for (const h of ['juego/juego.svelte.ts', 'juego/guia.ts', 'juego/teclas.ts', 'red/linea.ts', 'interfaz/iconos.ts', ...['datos', 'modos', 'mundo', 'juegos', 'progreso', 'partida', 'mejoras', 'logros', 'cuaderno', 'ropa', 'armas'].map((x) => `nucleo/${x}.ts`)]) { const q = frases(await Bun.file(R + h).text()); for (const x of [...q.con.map((c) => c.k).filter(dice), ...q.sueltos].filter(parece)) if (!(x in INGLES) && !APARTE.test(x)) falta.add(`${h}: ${x}`); }
+		const falta = new Set<string>(); for (const h of ['juego/juego.svelte.ts', 'juego/guia.ts', 'juego/teclas.ts', 'red/linea.ts', 'interfaz/iconos.ts', ...['datos', 'modos', 'mundo', 'juegos', 'progreso', 'partida', 'obras', 'mejoras', 'logros', 'cuaderno', 'ropa', 'armas'].map((x) => `nucleo/${x}.ts`)]) { const q = frases(await Bun.file(R + h).text()); for (const x of [...q.con.map((c) => c.k).filter(dice), ...q.sueltos].filter(parece)) if (!(x in INGLES) && !APARTE.test(x)) falta.add(`${h}: ${x}`); }
 		expect([...falta]).toEqual([]);
 	});
 	test('las frases llevan los mismos datos y no quedó nada en español', () => {

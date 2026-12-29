@@ -10,7 +10,7 @@ import { juntar, progresoSano, type Progreso } from '../nucleo/progreso';
 export interface Tienda { precio: string; pronto: boolean }
 export interface Cuenta { nombre: string; comprado: boolean }
 /** Una noche entera con su jefe, y todo lo del taller de dos clases, solo, con amigos o con gente. Nunca corta a media partida. */
-export const DEMO = { mapas: ['plaza'] as ClaveMapa[], oficios: ['herrera', 'electricista'] as Oficio[], modos: ['noche'] as ClaveModo[], durezas: ['tranquila', 'normal'] as Dureza[], obras: 3 };
+export const DEMO = { mapas: ['plaza'] as ClaveMapa[], oficios: ['herrera', 'electricista'] as Oficio[], modos: ['noche'] as ClaveModo[], durezas: ['tranquila', 'normal'] as Dureza[] };
 /** Lo que se dice mientras el sitio no lo venda: sin precio y sin botón. */
 const PRONTO: Tienda = { precio: '', pronto: true };
 const JUEGO = 'zadkira', API = '/cuenta/api/', YA = LLAVE + ':tienda';

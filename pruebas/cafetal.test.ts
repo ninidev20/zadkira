@@ -47,7 +47,7 @@ describe('el Reflector', () => {
 		const m = pon(), o = m.z(0, 6, 'matojo'); m.j.x = 0; m.corre(30); expect(o.oculto).toBe(false);
 		const anda = (luz: boolean) => { const q = luz ? pon() : lab(), t = q.z(0, 4); if (!luz) q.j.x = 2; const a = { x: t.x, z: t.z }; q.corre(50); return Math.hypot(t.x - a.x, t.z - a.z); }; expect(anda(true)).toBeLessThan(anda(false) * 0.85);
 	});
-	test('caben tres y no más', () => { const l = lab(); l.j.clavos = 9999; const puestos = [[-4, 12], [0, 12], [-2, 16], [2, 16]].map(([x, z]) => { l.j.x = x; l.j.z = z + 1.6; return poner(l.p, l.j, 'reflector', x, z, 0); }); expect(puestos).toEqual([true, true, true, false]); });
+	test('caben cuatro y no más', () => { const l = lab(); l.j.clavos = 9999; const puestos = [[-4, 12], [0, 12], [-2, 16], [2, 16], [0, 18]].map(([x, z]) => { l.j.x = x; l.j.z = z + 1.6; return poner(l.p, l.j, 'reflector', x, z, 0); }); expect(puestos).toEqual([true, true, true, true, false]); });
 });
 describe('La Tulivieja', () => {
 	const pelea = () => { const l = lab(4), t = sacarMuerto(l.p, 'tuli', 0, 0, 10); t.sale = 0; t.descansa = 9999; t.giro = Math.PI; l.j.oficio = 'herrera'; return { ...l, t }; };

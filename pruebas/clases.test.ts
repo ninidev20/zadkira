@@ -74,7 +74,7 @@ describe('árbol de clase', () => {
 	});
 	test('electricista: torretas', () => {
 		const tira = (ramas: ClaveRama[], d: number, n: number) => { const l = lab('clavadora', { ramas }); l.j.clavos = 999; poner(l.p, l.j, 'torreta', 0, 12, 0); const o = l.p.obras.at(-1)!, z = l.z(0, 0); const e: Que[] = []; for (let i = 0; i < n; i++) { z.x = o.x; z.z = o.z + d; e.push(...l.corre(1)); } return e; };
-		expect(tira([], 7, 5).length + 1).toBeGreaterThan(0); const a = lab('clavadora', { ramas: ['e7', 'e8'] }); expect(topeObra(a.p, 'torreta')).toBe(3); expect(tira(['e7', 'e8', 'e9'], 3, 460)).toContain('rayo');
+		expect(tira([], 7, 5).length + 1).toBeGreaterThan(0); const a = lab('clavadora', { ramas: ['e7', 'e8'] }); expect(topeObra(a.p, a.j, 'torreta')).toBe(5); expect(tira(['e7', 'e8', 'e9'], 3, 460)).toContain('rayo');
 	});
 	test('curandera: manos', () => {
 		const da = (ramas: ClaveRama[]) => { const l = lab('honda', { ramas }); l.j.vida = 20; curar(l.p, l.j, 20, l.j); return l.j.vida - 20; }; expect(da(['c1'])).toBeCloseTo(da([]) * 1.3, 3);

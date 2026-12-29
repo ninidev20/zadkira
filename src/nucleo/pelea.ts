@@ -3,7 +3,7 @@
 import { arma, MAS_POR_NIVEL, type Arma, type ClaveMod, type ClaveRama, type Golpe3, type Tiro, LISTA_ARMAS } from './armas';
 import { AMARRADO, CADENA, CANDELA, CARNADA, CLAVADORA, CORRIENTAZO, CORRO, CORTINA, CORTO, CUERPO, DT, GLOBOS, HERRADURA, HIELO, HUMO, esJefe, LAPIDA, MOJADO, MUERTOS, OFICIOS, OLA, RED, REFLECTOR, SAZON, SIRENA, TOLDO, YUNQUE } from './datos';
 import type { Muerto } from './muertos';
-import { avisar, danarObra, dePie, lastimar, tiene, type Accion, type Entrada, type Jugador, type Partida } from './partida';
+import { avisar, danarObra, estalla, dePie, lastimar, tiene, type Accion, type Entrada, type Jugador, type Partida } from './partida';
 import { morir } from './partida';
 
 export const armaDe = (j: Jugador): Arma => arma(j.equipo.arma);
@@ -77,7 +77,7 @@ function golpear3(p: Partida, j: Jugador, e: Entrada, a: Arma): number {
 				if (conRama(j, 'h9') && Math.hypot(j.x - p.farol.x, j.z - p.farol.z) < 3.4 && p.farol.vida > 0 && p.farol.vida < p.farol.max) { p.farol.vida = Math.min(p.farol.max, p.farol.vida + 5); avisar(p, 'aviva', j.id, 5, p.farol.x, 2, p.farol.z); }
 				for (const o of p.obras) {
 					const dx = o.x - j.x, dz = o.z - j.z, d = Math.hypot(dx, dz);
-					if (j.oficio !== 'herrera' || o.clase === 'barril' || o.vida >= o.vidaMax || d > 2.6 || (d > 1 && (-Math.sin(j.giro) * dx - Math.cos(j.giro) * dz) / d < 0.3)) continue;
+					if (j.oficio !== 'herrera' || estalla(o.clase) || o.vida >= o.vidaMax || d > 2.6 || (d > 1 && (-Math.sin(j.giro) * dx - Math.cos(j.giro) * dz) / d < 0.3)) continue;
 					o.vida = Math.min(o.vidaMax, o.vida + g.dano); avisar(p, 'arregla', o.id, 0, o.x, 0.8, o.z);
 				}
 			}
@@ -102,7 +102,7 @@ function barrer(p: Partida, j: { x: number; z: number; giro: number }, alcance: 
 		herir(p, z, dano * (raja && (z.clase === 'lapidao' || z.clase === 'toldero' || z.clase === 'tamborero' || esJefe(z.clase)) ? 1.35 : 1), de, junta ? { ix: 0, iz: 0, aturde, congela, tipo } : { ix: ux * empuja * k, iz: uz * empuja * k, aturde, congela, tipo });
 		if (junta && z.vida > 0) llevar(z, j.x + fx * 2.3, j.z + fz * 2.3, 0.75);
 	}
-	if (!p.sombra) for (const o of [...p.obras]) if (o.clase === 'barril') { const dx = o.x - j.x, dz = o.z - j.z, d = Math.hypot(dx, dz) || 1e-3; if (d < alcance + 0.4 && (d < 0.9 || (dx * fx + dz * fz) / d > Math.cos(Math.min(Math.PI, arco)))) danarObra(p, o, dano, de); }
+	if (!p.sombra) for (const o of [...p.obras]) if (estalla(o.clase)) { const dx = o.x - j.x, dz = o.z - j.z, d = Math.hypot(dx, dz) || 1e-3; if (d < alcance + 0.4 && (d < 0.9 || (dx * fx + dz * fz) / d > Math.cos(Math.min(Math.PI, arco)))) danarObra(p, o, dano, de); }
 	return n;
 }
 /** Golpe en círculo. */
@@ -112,7 +112,7 @@ export function golpear(p: Partida, j: Jugador | null, x: number, z: number, r: 
 		if (d - MUERTOS[q.clase].radio > r) continue;
 		herir(p, q, dano * (1 - 0.35 * Math.min(1, d / r)), j, { ix: (dx / d) * empuja, iz: (dz / d) * empuja, aturde, congela: 3, tipo });
 	}
-	for (const o of [...p.obras]) if (o.clase === 'barril' && p.obras.includes(o) && Math.hypot(o.x - x, o.z - z) < r + 0.4) danarObra(p, o, dano, j);
+	for (const o of [...p.obras]) if (estalla(o.clase) && p.obras.includes(o) && Math.hypot(o.x - x, o.z - z) < r + 0.4) danarObra(p, o, dano, j);
 }
 
 /** Lo desliza hacia un punto; `k` es cuánto del camino hace. A los pesados se les mueve menos y a los jefes nada. */
@@ -173,7 +173,7 @@ function tirar(p: Partida, j: Jugador, e: Entrada, t: Tiro): number {
 function enBarril(o: { x: number; z: number }, j: Jugador, dx: number, dy: number, dz: number) { const h = Math.hypot(dx, dz) || 1, ox = o.x - j.x, oz = o.z - j.z, t = (ox * dx + oz * dz) / (h * h), y = CUERPO.hombro + dy * t; return t > 0 && y > -0.1 && y < 1.15 && Math.abs(ox * dz - oz * dx) / h < 0.44 ? Math.max(0, t - 0.4) : Infinity; }
 /** Una bala, clavo, grapa o dardo. Devuelve si dio en una cabeza. */
 function unTiro(p: Partida, j: Jugador, t: Tiro, dano: number, g: number, b: number, i: number): boolean {
-	const dx = -Math.sin(g) * Math.cos(b), dy = Math.sin(b), dz = -Math.cos(g) * Math.cos(b), presion = conMod(j, 'presion'), empuja = t.empuja * (presion ? 2 : 1), pared = p.mundo.rayo(j.x, CUERPO.hombro, j.z, dx, dy, dz, t.alcance * (presion ? 1.35 : 1)).d, barril = p.obras.filter((o) => o.clase === 'barril').map((o) => ({ o, d: enBarril(o, j, dx, dy, dz) })).filter((q) => q.d < pared).sort((a, b) => a.d - b.d)[0], tope = barril?.d ?? pared, l = tocados(p, j.x, CUERPO.hombro, j.z, dx, dy, dz, tope);
+	const dx = -Math.sin(g) * Math.cos(b), dy = Math.sin(b), dz = -Math.cos(g) * Math.cos(b), presion = conMod(j, 'presion'), empuja = t.empuja * (presion ? 2 : 1), pared = p.mundo.rayo(j.x, CUERPO.hombro, j.z, dx, dy, dz, t.alcance * (presion ? 1.35 : 1)).d, barril = p.obras.filter((o) => estalla(o.clase)).map((o) => ({ o, d: enBarril(o, j, dx, dy, dz) })).filter((q) => q.d < pared).sort((a, b) => a.d - b.d)[0], tope = barril?.d ?? pared, l = tocados(p, j.x, CUERPO.hombro, j.z, dx, dy, dz, tope);
 	let fin = tope, quedan = 1 + t.pasa + tiene(j, 'pasa'), acabo = false; const ya: Muerto[] = [];
 	const ultimo = j.balas <= 0 && conRama(j, 'e6') && i === 0;
 	for (const q of l) {
@@ -318,7 +318,7 @@ export function habilidad(p: Partida, j: Jugador) {
 			const z = enAbanico(p, j, j.giro, CORTO.alcance, 0.45);
 			if (z) saltar(p, j, z, CORTO.saltos + 3 * tiene(j, 'cadena') + (conRama(j, 'e1') ? 3 : 0), CORTO.dano, CORTO.aturde);
 			else avisar(p, 'rayo', j.id, 0, j.x, 1.2, j.z, j.x - Math.sin(j.giro) * 5, j.z - Math.cos(j.giro) * 5);
-			for (const o of p.obras) if (o.clase === 'torreta' && Math.hypot(o.x - j.x, o.z - j.z) < 12) { o.carga = CORTO.carga; avisar(p, 'rayo', j.id, 1, j.x, 1.2, j.z, o.x, o.z); }
+			for (const o of p.obras) if ((o.clase === 'torreta' || o.clase === 'bobina') && Math.hypot(o.x - j.x, o.z - j.z) < 12) { o.carga = CORTO.carga; avisar(p, 'rayo', j.id, 1, j.x, 1.2, j.z, o.x, o.z); }
 		} else if (j.oficio === 'bombera') { const k = 1 + 0.5 * tiene(j, 'chorro'); dejar(p, 6, j.x, j.z, CORTINA.radio * (conRama(j, 'b4') ? 1.25 : 1), Math.round(CORTINA.dura * (conRama(j, 'b6') ? 1.5 : 1)), j, k); }
 		else if (j.oficio === 'cocinero') sazonar(p, j);
 		else if (j.oficio === 'pescador') soltarOla(p, j, conRama(j, 'p4') ? 1.4 : 1, 1, 1, conRama(j, 'p6') ? 1 : 0);

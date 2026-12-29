@@ -1,13 +1,13 @@
 // La demo y la cuenta: qué se queda abierto y cómo se junta lo de dos aparatos.
 import { describe, expect, test } from 'bun:test';
 import { DEMO, enSitio, recordar } from '../src/juego/tienda';
-import { LISTA_OBRAS } from '../src/nucleo/datos';
+import { LISTA_OFICIOS, OBRAS_DE } from '../src/nucleo/datos';
 import { juntar, progresoLleno, progresoNuevo, progresoSano, puntos } from '../src/nucleo/progreso';
 
 describe('demo', () => {
 	test('es una noche entera con dos clases, como dice el plan', async () => {
-		expect(DEMO).toEqual({ mapas: ['plaza'], oficios: ['herrera', 'electricista'], modos: ['noche'], durezas: ['tranquila', 'normal'], obras: 3 }); expect(LISTA_OBRAS.slice(0, DEMO.obras)).toEqual(['barricada', 'abrojos', 'torreta']);
-		const plan = await Bun.file(`${import.meta.dir}/../docs/PLAN.md`).text(); expect(plan).toMatch(/Clases, cada una con su papel \| 2 \|/); expect(plan).toMatch(/Dificultades \| 2 \|/); expect(plan).toMatch(/Obras para defenderte \| 3 \|/);
+		expect(DEMO).toEqual({ mapas: ['plaza'], oficios: ['herrera', 'electricista'], modos: ['noche'], durezas: ['tranquila', 'normal'] }); const abiertas = new Set(DEMO.oficios.flatMap((o) => OBRAS_DE[o])), todas = new Set(LISTA_OFICIOS.flatMap((o) => OBRAS_DE[o]));
+		const plan = await Bun.file(`${import.meta.dir}/../docs/PLAN.md`).text(); expect(plan).toMatch(/Clases, cada una con su papel \| 2 \|/); expect(plan).toMatch(/Dificultades \| 2 \|/); expect(plan).toMatch(new RegExp(`Obras para defenderte \\| ${abiertas.size} \\| ${todas.size}`));
 	});
 	test('fuera del sitio no hay tienda ni candados', () => { expect(enSitio()).toBe(false); expect(recordar()).toEqual({ tienda: null, cuenta: null, hay: false }); });
 });

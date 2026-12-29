@@ -18,7 +18,7 @@ Se paga una vez y te llevas esto:
 | Muertos distintos, sin contar jefes | 4 | 8 ° | 8 |
 | Modos | Noche | 3 °: Noche, Desvelo y Procesión | 3 |
 | Dificultades | 2 | 3 ° | 3 |
-| Obras para defenderte | 3 | 6 ° | 6 |
+| Obras para defenderte | 7 | 19 ° | 19 |
 | Mejoras que salen en la noche | todas las de sus clases | 40 ° | 40 |
 | Con quién | solo, con amigos o con gente al azar, hasta 4 | lo mismo, y tus amigos juegan contigo cualquier mapa sin comprarlo | encendido, en pruebas |
 
