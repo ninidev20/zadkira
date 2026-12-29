@@ -677,7 +677,7 @@ export class Juego {
 			if (o.clase === 'reflector') { this.haz(o.x, o.z, o.giro, 0.3); b.set(giroXYZ(o.x, 0, o.z, 0, o.giro, 0), 0); }
 			if (gira) b.set(giroXYZ(o.x, 0, o.z, 0, o.giro, 0), 16);
 			// El mazo del Martinete cae de golpe y sube despacio.
-			if (o.clase === 'martinete') { const d = this.t - (this.mazos.get(o.id) ?? -9), k = d < 0.06 ? d / 0.06 : 1 - Math.min(1, Math.max(0, d - 0.25) / 1.1); b.set(giroXYZ(o.x, -1.04 * k, o.z, 0, 0, 0), 16); }
+			if (o.clase === 'martinete') { const d = this.t - (this.mazos.get(o.id) ?? -9), k = d < 0.06 ? d / 0.06 : 1 - Math.min(1, Math.max(0, d - 0.25) / 1.1); b.set(giroXYZ(o.x, -0.82 * k, o.z, 0, 0, 0), 16); }
 			const alza = this.construye === RECOGE && o.id === this.recoge;
 			l.push({ malla: m.obra[i], huesos: b, paleta: BLANCA, x: o.x, z: o.z, tinte: alza ? [1, 0.85, 0.3, 0.45 + 0.2 * Math.sin(this.t * 9)] : o.carga > 0 && o.clase !== 'hidrante' ? [0.4, 0.9, 1, 0.25 + 0.15 * Math.sin(this.t * 24)] : o.clase === 'trampa' && o.enfria > 0 ? [0.05, 0.03, 0.1, 0.6] : undefined });
 			this.animarObra(o);
@@ -837,7 +837,7 @@ const NUBES: [readonly [number, number, number], string, number, number][] = [[[
 const VESTIR: Record<ClaveMapa, (m: DatosMapa) => Vestido> = { plaza: vestirPlaza, puerto: vestirPuerto, cafetal: vestirCafetal, feria: vestirFeria };
 /** Las que giran la cabeza, el alto de su barra de vida y hasta dónde llega lo que hacen. */
 const GIRAN = new Set<ClaseObra>(['torreta', 'reflector', 'garfio', 'hidrante']);
-const ALTO_OBRA: Partial<Record<ClaseObra, number>> = { barricada: 1.5, reja: 1.8, martinete: 2.4, torreta: 1.75, bobina: 2, reflector: 2, panal: 1.7, incensario: 2, catre: 1.3, garfio: 1.6, hidrante: 1.5, muneco: 2.3, tanque: 1.5, puchero: 1.5 };
+const ALTO_OBRA: Partial<Record<ClaseObra, number>> = { barricada: 1.5, reja: 1.8, martinete: 2.35, torreta: 1.75, bobina: 2, reflector: 2, panal: 1.7, incensario: 2, catre: 1.3, garfio: 1.6, hidrante: 1.5, muneco: 2.3, tanque: 1.5, puchero: 1.5 };
 const RADIO_OBRA: Partial<Record<ClaseObra, number>> = { torreta: TORRETA.alcance, bobina: BOBINA.alcance, martinete: MARTINETE.radio, panal: PANAL.alcance, incensario: INCENSARIO.radio, catre: CATRE.radio, garfio: GARFIO.alcance, hidrante: HIDRANTE.alcance, muneco: MUNECO.llama, puchero: PUCHERO.radio, tanque: TANQUE.radio };
 const BLANCA = new Float32Array(24).fill(1), NEGRO = [0, 0, 0.02] as const;
 const bajar = (s: string) => { const q = t(s); return q[0].toLowerCase() + q.slice(1); };
