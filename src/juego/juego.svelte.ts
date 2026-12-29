@@ -1,6 +1,6 @@
 // Junta todo: lee los controles, avanza la partida, mueve la cámara, dibuja, suena y le cuenta a la interfaz.
 import { huesosNuevos, enArma, enHueso, posarMuerto, posarPersona } from '../motor/animar';
-import { altar, ancla, escudo, farolito, frasco, H, herradura, malla, matojo, MOLDES, muerto, obra as moldeObra, ola, pala, PALETAS, plato, paletaMuerto, persona, piedra, vecino } from '../motor/figuras';
+import { altar, ancla, escudo, farolito, frasco, H, herradura, malla, matojo, MOLDES, muerto, obra as moldeObra, ola, pala, plato, paletaMuerto, persona, piedra, vecino } from '../motor/figuras';
 import { escala, giroXYZ, hacia, mezclar, topar } from '../motor/mates';
 import { HUESOS, Pintor, Quads, type Escena, type Figura, type Finura, type Luz, type Malla } from '../motor/pintor';
 import { DIBUJO } from '../motor/pixeles';
@@ -8,6 +8,8 @@ import { vestirPlaza, type Vestido } from '../motor/plaza';
 import { vestirCafetal } from '../motor/cafetal';
 import { MAR, vestirPuerto } from '../motor/puerto';
 import { vestirFeria } from '../motor/feria';
+import { espalda, paletaDe } from '../motor/ropa';
+import { LISTA_ESPALDAS, type ClaveEspalda } from '../nucleo/ropa';
 import { LISTA_ARMAS, type ClaveArma, type Equipo } from '../nucleo/armas';
 import { Bot, completar, MANOS, nombreBot } from '../nucleo/bot';
 import { CUERPO, ESQUIVE, GLOBOS, PREPARA, PUCHERO, REFLECTOR, TOLDO, LISTA_MUERTOS, LISTA_OBRAS, LISTA_OFICIOS, OFICIOS, MUERTOS, OBRAS, TODAS_OBRAS, esJefe, TICS, TUMBADO, type ClaseMuerto, type Oficio } from '../nucleo/datos';
@@ -15,14 +17,16 @@ import { mejora, type ClaveMejora } from '../nucleo/mejoras';
 import { MAPAS, Mundo, type ClaveMapa, type DatosMapa } from '../nucleo/mundo';
 import { SENAS, type Reglas } from '../nucleo/modos';
 import { carga, enProcesion } from '../nucleo/procesion';
-import { anotar, equipoDe, marcaDe, nivelClase, paga, progresoLleno, progresoNuevo, type Marca, type Progreso } from '../nucleo/progreso';
+import { fechaDe, nocheDelDia, type ClaveLogro } from '../nucleo/logros';
+import { anotar, cerrarNoche, equipoDe, marcaDe, nivelClase, paga, progresoLleno, progresoNuevo, type Marca, type Progreso } from '../nucleo/progreso';
 import { armaDe, avanzar, cargador, cargas, crearPartida, cuadrar, dePie, enAbanico, espera2, espera3, golpesDe, jefeDeOleada, meter, noPone, oleadaDe, precio, puertasDe, quedan, QUIETO, recarga, tocados, topeObra, total, type Entrada, type Evento, type Jugador, type Nube, type Partida } from '../nucleo/partida';
 import { aRitmo, type Muerto } from '../nucleo/muertos';
 import { JUEGOS, LISTA_JUEGOS } from '../nucleo/juegos';
 import { SALTO } from '../nucleo/jefe';
 import { codigoNuevo, esCodigo, SENAS_RAPIDAS, type DeAlla } from '../red/cable';
 import { Linea } from '../red/linea';
-import { guardarAjustes, guardarProgreso, leerAjustes, leerCopia, leerProgreso, sacarCopia } from './ajustes';
+import { type Ajustes, guardarAjustes, guardarProgreso, leerAjustes, leerCopia, leerProgreso, sacarCopia } from './ajustes';
+import { Anota } from './anota';
 import { nuevoCadaver, pasoCadaver, type Cadaver } from './cadaveres';
 import { Controles, type Aparato, type Pedido } from './controles';
 import { COLOR, Efectos, marcar, plano, sprite, uv } from './efectos';
@@ -46,7 +50,7 @@ export interface Hud {
 	jefe: { nombre: string; vida: number; rendido: boolean } | null; peligros: number[]; mira: boolean; listo: boolean; consejo: string; /** Por cuál paso de la guía va, o -1. */ paso: number; pasos: number; sinPrisa: boolean; soplan: boolean;
 	gente: { nombre: string; oficio: Oficio; vida: number; caido: boolean; bot: boolean; /** Lo que acaba de decir. */ sena: string }[]; /** Hacia dónde está quien llama. */ llaman: number[]; /** Solo en Procesión. */ marcha: HudMarcha | null; /** Solo en la Feria, con uno al lado. */ juego: HudJuego | null;
 }
-export interface Final { gana: boolean; oleada: number; bajas: number; tiempo: number; porque: 'farol' | 'gente' | 'sueno' | ''; de: number; donde: string; como: Reglas; mejor: boolean; /** Lo que te llevas de esta noche. */ hierro: number; xp: number; nivel: number; subio: boolean; gente: { nombre: string; oficio: Oficio; bajas: number; yo: boolean }[] }
+export interface Final { gana: boolean; oleada: number; bajas: number; tiempo: number; porque: 'farol' | 'gente' | 'sueno' | ''; de: number; donde: string; como: Reglas; mejor: boolean; /** Lo que te llevas de esta noche. */ hierro: number; xp: number; nivel: number; subio: boolean; logros: ClaveLogro[]; /** Era la noche del día. */ dia: boolean; gente: { nombre: string; oficio: Oficio; bajas: number; yo: boolean }[] }
 interface Actor { x: number; z: number; giro: number; mira: number; fase: number; corre: number; dx: number; dz: number; b: Float32Array; arma: Float32Array; duele: number; golpe: number; tras: number; tiro: number; visto: number; tumba: number; atacando: number; paso: number }
 export const FINURAS: Record<'baja' | 'media' | 'alta', Finura & { dpr: number; chispas: number }> = { baja: { luces: 4, sombras: 0, dpr: 0.85, chispas: 0.5 }, media: { luces: 8, sombras: 1024, dpr: 1.3, chispas: 0.8 }, alta: { luces: 8, sombras: 2048, dpr: 2, chispas: 1 } };
 const VACIO: Hud = { arma: 'mazo', tiro: false, vida: 1, vidaMax: 1, tumbado: 0, ayuda: 0, velas: 1, farol: 1, oleada: 1, de: 8, fase: 'prepara', reloj: 0, quedan: 0, puertas: [], clavos: 0, balas: 0, cargador: 1, recarga: 0, e2: 0, e3: 0, cargas: 2, tope: 2, ofrece: [], mias: [], obra: 0, obras: [], noObra: '', jefe: null, peligros: [], mira: false, listo: false, consejo: '', paso: -1, pasos: PASOS.length, sinPrisa: false, soplan: false, gente: [], llaman: [], marcha: null, juego: null };
@@ -83,9 +87,9 @@ export class Juego {
 	mundo = new Mundo(MAPAS.plaza());
 	private bots: Bot[] = [];
 	private pintor!: Pintor; private lienzo!: HTMLCanvasElement;
-	private mallas = {} as { plaza: Malla; persona: Record<Oficio, Malla>; arma: Record<ClaveArma, Malla>; frasco: Malla; malla: Malla; ola: Malla; plato: Malla; muerto: Record<ClaseMuerto, Malla>; pala: Malla; ancla: Malla; mata: Malla; escudo: Malla; obra: Malla[]; herradura: Malla; piedra: Malla } & Mallas;
+	private mallas = {} as { plaza: Malla; persona: Record<Oficio, Malla>; espalda: Record<ClaveEspalda, Malla>; arma: Record<ClaveArma, Malla>; frasco: Malla; malla: Malla; ola: Malla; plato: Malla; muerto: Record<ClaseMuerto, Malla>; pala: Malla; ancla: Malla; mata: Malla; escudo: Malla; obra: Malla[]; herradura: Malla; piedra: Malla } & Mallas;
 	private faroles: { x: number; y: number; z: number }[] = [];
-	readonly efectos = new Efectos(); private marcha = new Marcha(); private ruedo = new Ruedo(); private carga = false;
+	readonly efectos = new Efectos(); private marcha = new Marcha(); private anota = new Anota(); private ruedo = new Ruedo(); private carga = false;
 	private actores = new Map<number, Actor>(); private antes = new Map<number, { x: number; z: number }>();
 	private cuerpos: Cadaver[] = []; private sueltas: Float32Array[] = [];
 	private piso = new Quads(2600); private chispas = new Quads(3800);
@@ -158,7 +162,7 @@ export class Juego {
 	private empezarEnLinea(m: DeAlla & { q: 'empieza' }) {
 		this.ponerMapa(m.mapa); const p = (this.p = crearPartida(this.mundo, m.semilla, m.reglas)); this.limpiar(); this.bots = [];
 		for (const g of m.gente) { const j = meter(p, g.nombre, g.oficio, g.bot, g.equipo); j.id = g.id; if (g.id === m.yo) this.yo = j; }
-		this.ajustes.oficio = this.yo.oficio; this.enLinea = true; this.entrarAPlaza();
+		this.ajustes.oficio = this.yo.oficio; this.enLinea = true; this.entrarAPlaza(); this.anota.empieza(p, this.yo, '', m.va > 0);
 		const l = m.gente.filter((g) => !g.bot && g.id !== m.yo).map((g) => g.nombre); if (m.va) this.avisarGrande('Llegaste a tiempo', `Van por ${m.reglas.modo === 'procesion' ? 'el altar' : 'la campanada'} ${m.va}`); else if (l.length) this.avisarGrande('Que no se apague el farol', `Con ${lista(l)}`);
 	}
 	/** Alguien tomó un puesto a mitad de la noche. */
@@ -182,7 +186,7 @@ export class Juego {
 		if (!gl) throw new Error('Sin WebGL');
 		this.pintor = new Pintor(gl);
 		const p = this.pintor, m = this.mallas; this.vestido = ''; this.ponerMapa(this.mundo.datos.id);
-		m.persona = Object.fromEntries(LISTA_OFICIOS.map((o) => [o, p.malla(persona(o))])) as Record<Oficio, Malla>; m.arma = Object.fromEntries(LISTA_ARMAS.map((k) => [k, p.malla(MOLDES[k]())])) as Record<ClaveArma, Malla>; m.frasco = p.malla(frasco()); m.malla = p.malla(malla()); m.plato = p.malla(plato()); m.ola = p.malla(ola());
+		m.persona = Object.fromEntries(LISTA_OFICIOS.map((o) => [o, p.malla(persona(o))])) as Record<Oficio, Malla>; m.espalda = Object.fromEntries(LISTA_ESPALDAS.map((k) => [k, p.malla(espalda(k))])) as Record<ClaveEspalda, Malla>; m.arma = Object.fromEntries(LISTA_ARMAS.map((k) => [k, p.malla(MOLDES[k]())])) as Record<ClaveArma, Malla>; m.frasco = p.malla(frasco()); m.malla = p.malla(malla()); m.plato = p.malla(plato()); m.ola = p.malla(ola());
 		m.muerto = Object.fromEntries(LISTA_MUERTOS.map((c) => [c, p.malla(muerto(c))])) as Record<ClaseMuerto, Malla>;
 		m.pala = p.malla(pala()); m.ancla = p.malla(ancla()); m.mata = p.malla(matojo()); m.escudo = p.malla(escudo()); m.obra = TODAS_OBRAS.map((c) => p.malla(moldeObra(c))); m.herradura = p.malla(herradura()); m.piedra = p.malla(piedra()); m.vecino = p.malla(vecino()); m.farolito = p.malla(farolito()); m.altar = p.malla(altar());
 		this.ruedo.armar((f) => p.malla(f)); this.medida.nivel = this.ajustes.calidad === 'auto' ? (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'media' : 'alta') : this.ajustes.calidad;
@@ -216,17 +220,25 @@ export class Juego {
 	seguirNoche() {
 		despertar(); const g = this.guardada, r = g && desempacar(g, (m) => { this.ponerMapa(m); return this.mundo; }); if (!r) { guardarNoche(null); this.guardada = null; this.vitrina(); return; }
 		this.p = r.p; this.yo = r.yo; this.limpiar(); this.bots = r.p.jugadores.filter((j) => j.bot).map((j, i) => new Bot(j.id, MANOS.normal, r.p.semilla + i)); Object.assign(this.ajustes, { oficio: r.yo.oficio, mapa: r.p.mundo.datos.id, ...r.p.reglas }); this.guardar();
-		this.linea = null; this.enLinea = false; this.entrarAPlaza(); this.esLaGuardada = true;
+		this.linea = null; this.enLinea = false; this.entrarAPlaza(); this.esLaGuardada = true; this.anota.empieza(r.p, r.yo, '', true);
 	}
 	/** Sale al menú y deja la noche donde empezó esta campanada. */
 	guardarYSalir() { this.dejarGuardada(); this.salir(); }
 	get sePuedeGuardar() { return !this.linea && (this.esLaGuardada || (this.p.fase === 'prepara' && this.p.oleada > 1)); }
+	/** Fecha si se está jugando la noche del día. Al salir vuelve todo a como lo tenías escogido. */
+	private dia = ''; private antesDelDia: Partial<Ajustes> | null = null;
+	get hoy() { return fechaDe(new Date()); }
+	jugarDia() {
+		const a = this.ajustes, f = this.hoy, q = nocheDelDia(f); this.antesDelDia ??= { oficio: a.oficio, mapa: a.mapa, modo: a.modo, dureza: a.dureza, companeros: a.companeros };
+		Object.assign(a, { oficio: q.oficio, mapa: q.mapa, ...q.reglas, companeros: 1 }); this.dia = f; this.jugar(q.semilla);
+	}
+	private dejarDia() { this.dia = ''; if (this.antesDelDia) { Object.assign(this.ajustes, this.antesDelDia); this.antesDelDia = null; this.guardar(); } }
 	jugar(semilla = (Math.random() * 2 ** 31) | 0) {
 		despertar(); this.guardar();
 		this.ponerMapa(this.ajustes.mapa); const o = this.ajustes.oficio, p = (this.p = crearPartida(this.mundo, semilla, this.reglas)); this.limpiar();
 		this.yo = meter(p, this.ajustes.nombre || 'Tú', o, false, this.equipo(o)); this.bots = [];
 		completar([o], 1 + this.ajustes.companeros, semilla % 4).forEach((q, i) => this.bots.push(new Bot(meter(p, nombreBot(q, i), q, true).id, MANOS.normal, semilla + i)));
-		this.linea?.cerrar(); this.linea = null; this.enLinea = false; this.entrarAPlaza();
+		this.linea?.cerrar(); this.linea = null; this.enLinea = false; this.entrarAPlaza(); this.anota.empieza(p, this.yo, this.dia);
 		if (!this.ajustes.guiada) { this.guia = 0; this.hecho = { ...NADA }; }
 	}
 	private get guiaViene() { return !this.linea && !this.ajustes.guiada; }
@@ -259,8 +271,8 @@ export class Juego {
 	/** Las cuatro de caminar, como se leen. */
 	get paso4() { return juntas((['arriba', 'izq', 'abajo', 'der'] as Accion[]).map(this.nombreTecla)); }
 	nombreTecla = (a: Accion) => nombreTecla(teclaDe(this.ajustes.teclas, a));
-	otra() { if (this.linea) { this.fin = null; this.pantalla = 'sala'; this.linea.di({ q: 'otra' }); this.vitrina(); } else this.jugar(); }
-	salir() { this.linea?.cerrar(); this.linea = null; this.enLinea = false; this.sala = null; this.red = ''; this.pantalla = 'menu'; this.controles.activo = false; this.controles.soltar(); this.vitrina(); despertar(); }
+	otra() { if (this.linea) { this.fin = null; this.pantalla = 'sala'; this.linea.di({ q: 'otra' }); this.vitrina(); } else if (this.dia) this.jugarDia(); else this.jugar(); }
+	salir() { this.dejarDia(); this.linea?.cerrar(); this.linea = null; this.enLinea = false; this.sala = null; this.red = ''; this.pantalla = 'menu'; this.controles.activo = false; this.controles.soltar(); this.vitrina(); despertar(); }
 	escoger(i: number) { this.elige = i; }
 	sonarCampana() { this.quiereListo = true; }
 	obrar(n: number) { this.construye = this.construye === n ? 0 : n; this.volteo = 0; sonar('boton', 0.5); }
@@ -277,8 +289,8 @@ export class Juego {
 		const p = this.p, g = p.fase === 'gana', a = this.ajustes, llego = p.oleada; this.olvidarGuardada(); if (this.guia >= 0 && p.oleada > 1) a.guiada = true; this.guia = -1;
 		a.jugadas++; if (g) a.ganadas++; a.mejor = Math.max(a.mejor, llego); this.guardar();
 		// Lo ganado se guarda siempre en lo de verdad, no en lo de prueba.
-		const o = this.yo.oficio, w = this.progreso, d = paga(llego, g, this.yo.bajas, p.reglas), mejor = anotar(w, marcaDe(this.mundo.datos.id, p.reglas), llego, g), era = nivelClase(w.xp[o]).nivel; w.hierro += d.hierro; w.xp[o] += d.xp; const nivel = nivelClase(w.xp[o]).nivel; guardarProgreso($state.snapshot(w) as Progreso);
-		this.fin = { gana: g, oleada: llego, bajas: this.yo.bajas, tiempo: Math.round(p.t / TICS), porque: g ? '' : sueno ? 'sueno' : p.farol.vida <= 0 ? 'farol' : 'gente', de: total(p), donde: this.mundo.datos.nombre, como: p.reglas, mejor, ...d, nivel, subio: nivel > era, gente: p.jugadores.map((j) => ({ nombre: j.nombre, oficio: j.oficio, bajas: j.bajas, yo: j === this.yo })) };
+		const o = this.yo.oficio, w = this.progreso, d = paga(llego, g, this.yo.bajas, p.reglas), mejor = anotar(w, marcaDe(this.mundo.datos.id, p.reglas), llego, g), era = nivelClase(w.xp[o]).nivel; w.hierro += d.hierro; w.xp[o] += d.xp; const logros = cerrarNoche(w, this.anota.cierra(p, this.yo)); const nivel = nivelClase(w.xp[o]).nivel; guardarProgreso($state.snapshot(w) as Progreso);
+		this.fin = { gana: g, oleada: llego, bajas: this.yo.bajas, tiempo: Math.round(p.t / TICS), porque: g ? '' : sueno ? 'sueno' : p.farol.vida <= 0 ? 'farol' : 'gente', de: total(p), donde: this.mundo.datos.nombre, como: p.reglas, mejor, ...d, nivel, subio: nivel > era, logros, dia: !!this.dia, gente: p.jugadores.map((j) => ({ nombre: j.nombre, oficio: j.oficio, bajas: j.bajas, yo: j === this.yo })) };
 		sonar(g || sueno ? 'gana' : 'pierde', 0.9);
 		this.cierra = g ? 4.2 : 2.6;
 	}
@@ -389,7 +401,7 @@ export class Juego {
 		this.anduvo += Math.hypot(this.yo.x - x, this.yo.z - z); if (this.guia >= 0) this.guiar(x, z, this.giroAntes, tumbo); this.giroAntes = this.controles.giro;
 		this.controles.usado(); if (this.pedido) { this.pedido.esquivar = this.pedido.recargar = false; } this.elige = -1; this.quiereListo = this.carga = false;
 		if (this.sopla > 0) this.sopla--; if (this.aviso > 0) this.aviso--;
-		for (const q of eventos) this.suceder(q);
+		for (const q of eventos) { this.anota.evento(p, this.yo, q); this.suceder(q); } this.anota.tic(p);
 		if (f !== p.fase) { if (p.fase === 'pelea') this.construye = 0; if (p.fase === 'prepara') this.dejarGuardada(); if (p.fase === 'gana' || p.fase === 'pierde') this.acabar(); this.contar(); }
 	}
 
@@ -549,8 +561,8 @@ export class Juego {
 			const g = j.accion >= 1 && j.accion <= 3 ? golpesDe(j)[Math.min(j.accion, golpesDe(j).length) - 1] : null;
 			posarPersona({ oficio: j.oficio, lleva: j.equipo.arma, x: a.x, y: 0, z: a.z, giro: a.giro, alza: menu ? 0 : j.alza, t: this.t + j.id * 3, fase: a.fase, corre: a.corre, dx: a.dx, dz: a.dz, accion: j.accion, at: j.at + (j.congela ? 0 : k), pega: g?.pega ?? 0, dura: g?.dura ?? 0, esquive: j.esquive / ESQUIVE.dura, ex: j.ex, ez: j.ez, tumbado: a.tumba > 0.02 ? a.tumba : 0, tiro: a.tiro, recarga: j.recarga > 0 ? 1 - j.recarga / recarga(j) : 0, duele: a.duele, arma: a.arma, dt, vitrina: menu, carga: carga(p, j) ? this.marcha.alto() : undefined }, a.b);
 			const cerca = j === this.yo && !menu && this.lejos < 1.5 ? 0.35 : 1;
-			const fig = { huesos: a.b, paleta: PALETAS[j.oficio], x: a.x, z: a.z, golpe: a.golpe, entera: cerca, tinte: menu && j.oficio !== this.ajustes.oficio ? ([0.02, 0.015, 0.06, 0.62] as const) : undefined };
-			l.push({ malla: m.persona[j.oficio], ...fig }); if (!carga(p, j)) l.push({ malla: m.arma[j.equipo.arma], ...fig }); plano(this.piso, a.x, 0.02, a.z, 0.62, 0.62, 0, DIBUJO.sombra, NEGRO, 0.55, 0);
+			const fig = { huesos: a.b, paleta: paletaDe(j.oficio, j.equipo.ropa?.traje), x: a.x, z: a.z, golpe: a.golpe, entera: cerca, tinte: menu && j.oficio !== this.ajustes.oficio ? ([0.02, 0.015, 0.06, 0.62] as const) : undefined };
+			l.push({ malla: m.persona[j.oficio], ...fig }); if (j.equipo.ropa?.espalda) l.push({ malla: m.espalda[j.equipo.ropa.espalda], ...fig }); if (!carga(p, j)) l.push({ malla: m.arma[j.equipo.arma], ...fig }); plano(this.piso, a.x, 0.02, a.z, 0.62, 0.62, 0, DIBUJO.sombra, NEGRO, 0.55, 0);
 			if (!menu) { this.estela(j, a); if (a.corre > 0.5 && j.esquive <= 0) { const n = Math.floor(a.fase / Math.PI); if (n !== a.paso) { a.paso = n; sonar('paso', j === this.yo ? 0.16 : 0.1, j === this.yo ? undefined : { x: a.x, y: 0, z: a.z }); } } if (j !== this.yo) plano(this.piso, a.x, 0.025, a.z, 0.7, 0.7, this.t, DIBUJO.aro, j.oficio === 'herrera' ? COLOR.oro : j.oficio === 'curandera' ? COLOR.verde : j.oficio === 'pescador' ? AGUA : j.oficio === 'bombera' ? COLOR.rojo : j.oficio === 'cocinero' ? COLOR.naranja : COLOR.cian, 0.4, 1); if (j.escudo > 0) { plano(this.piso, a.x, 0.03, a.z, 1.15, 1.15, -this.t * 3, DIBUJO.aro, COLOR.rojo, 0.75, 1); if (this.cuadro % 26 === 0) f.onda(a.x, a.z, 3, COLOR.rojo, 0.55); } if (j.sazon > 0 && this.cuadro % 5 === 0) f.chispa(a.x + (Math.random() - 0.5) * 0.7, 0.4 + Math.random() * 1.2, a.z + (Math.random() - 0.5) * 0.7, 0, 0.8, 0, COLOR.naranja, { a: 0.1, b: 0.03, suma: 0.9, cae: -0.8, vive: 0.6 }); if (j.derribo > 0) plano(this.piso, a.x, 0.03, a.z, 1.9, 1.9, this.t * 0.5, DIBUJO.aro, COLOR.violeta, 0.4 + 0.3 * Math.sin(this.t * 6), 1); }
 		}
 		for (const z of p.muertos) {

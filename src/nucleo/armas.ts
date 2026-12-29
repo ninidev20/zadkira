@@ -1,5 +1,6 @@
 // Lo que cada clase puede llevar: sus armas, lo que se les pone encima y su árbol. Todo son datos; cómo se
 // pelea con ellas está en pelea.ts. Los números son por golpe, en tics y metros.
+import { ropaSana, type Ropa } from './ropa';
 import type { Oficio } from './datos';
 
 export type TipoArma = 'golpe' | 'tiro' | 'lanza';
@@ -140,11 +141,11 @@ export const NOMBRE_RAMA: Record<Oficio, [string, string, string]> = { herrera: 
 export const costoRama = (k: ClaveRama) => (RAMAS[k].paso === 2 ? 2 : 1);
 
 // ── Con qué sales a la plaza ──────────────────────────────────────────────────────────────────────
-export interface Equipo { arma: ClaveArma; nivel: number; mods: ClaveMod[]; ramas: ClaveRama[] }
+export interface Equipo { arma: ClaveArma; nivel: number; mods: ClaveMod[]; ramas: ClaveRama[]; /** Solo se ve: no cambia nada de la pelea. */ ropa?: Ropa }
 export const equipoBase = (o: Oficio): Equipo => ({ arma: armasDe(o)[0], nivel: 1, mods: [], ramas: [] });
 /** Deja un equipo posible: nada de otra clase, ni más puestos, ni más puntos de los que existen. También lo usa el servidor. */
 export function equipoSano(o: Oficio, e: unknown): Equipo {
 	const q = (e && typeof e === 'object' ? e : {}) as Partial<Record<keyof Equipo, unknown>>, k = armasDe(o).find((a) => a === q.arma) ?? armasDe(o)[0], nivel = Math.max(1, Math.min(NIVEL_ARMA, Math.round(Number(q.nivel)) || 1));
 	const lista = <T extends string>(l: unknown, vale: T[]) => (Array.isArray(l) ? vale.filter((x) => l.includes(x)) : []), ramas = lista(q.ramas, ramasDe(o));
-	return { arma: k, nivel, mods: lista(q.mods, modsDe(k)).slice(0, puestos(nivel)), ramas: ramas.filter((x) => ramas.filter((y) => RAMAS[y].rama === RAMAS[x].rama && RAMAS[y].paso < RAMAS[x].paso).length === RAMAS[x].paso) };
+	return { arma: k, nivel, mods: lista(q.mods, modsDe(k)).slice(0, puestos(nivel)), ramas: ramas.filter((x) => ramas.filter((y) => RAMAS[y].rama === RAMAS[x].rama && RAMAS[y].paso < RAMAS[x].paso).length === RAMAS[x].paso), ...(q.ropa ? { ropa: ropaSana(q.ropa) } : {}) };
 }
