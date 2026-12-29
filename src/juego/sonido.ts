@@ -35,6 +35,8 @@ const RECETAS: Record<string, [number, () => Onda]> = {
 	fuego: [0.8, () => ruido((t) => 400 + 1800 * ex(t, 5), (t) => Math.min(1, t * 20) * ex(t, 5) * 1.3)],
 	cura: [0.5, () => junta(...[988, 1319].map((f, i) => tras(i * 0.07, clic(f, 9, 0.22))))],
 	corro: [1.4, () => junta(...[330, 440, 554, 659].map((f, i) => tras(i * 0.08, bronce(f, 3, 0.3))), ruido((t) => 500 + 1500 * t, (t) => Math.min(1, t * 6) * ex(t, 3) * 0.4))],
+	red: [0.7, () => junta(ruido((t) => 1200 + 2600 * ex(t, 7), (t) => Math.min(1, t * 25) * ex(t, 7) * 0.9), ...[0.12, 0.17, 0.2, 0.26, 0.3].map((d, i) => tras(d, clic(1500 + i * 330, 46, 0.3))), tras(0.13, (t) => baja(t, 150, 60, 18) * ex(t, 12) * 0.8))],
+	arponazo: [0.5, () => junta(ruido((t) => 700 + 3200 * ex(t, 26), (t) => Math.min(1, t * 400) * ex(t, 16) * 1.1), (t) => baja(t, 210, 80, 26) * ex(t, 17), tras(0.12, (t) => Math.sin(T * (320 + 260 * Math.sin(t * 70)) * t) * ex(t, 9) * 0.22))],
 	ola: [0.8, () => ruido((t) => 300 + 2600 * Math.sin(Math.min(1, t * 3) * 3.14), (t) => Math.min(1, t * 14) * ex(t, 4.5) * 1.5)],
 	zumba: [0.3, () => ruido((t) => 500 + 2600 * Math.sin(Math.min(1, t * 7) * 3.14), (t) => Math.sin(Math.min(1, t * 4.4) * 3.14) * 0.9)],
 	zumbon: [0.42, () => ruido((t) => 300 + 2100 * Math.sin(Math.min(1, t * 4) * 3.14), (t) => Math.sin(Math.min(1, t * 2.8) * 3.14) * 1.1)],
@@ -143,6 +145,8 @@ export function despertar() {
 			c.threshold.value = -14; c.ratio.value = 5; c.attack.value = 0.002; c.release.value = 0.12;
 			sale.connect(c); musica.connect(c); fondo.connect(c); c.connect(ctx.destination);
 			ponerVolumen(volumen, volMusica, volAmbiente);
+			// Hay navegadores que no despiertan a la primera: se insiste con cada toque hasta que suene.
+			for (const q of ['pointerup', 'touchend', 'keydown'] as const) addEventListener(q, () => { if (!dormido && ctx?.state === 'suspended') void ctx.resume().catch(() => {}); }, { passive: true });
 			// Primero lo que suena al primer golpe; el resto, de a poquitos entre cuadro y cuadro.
 			const l = [...SONIDOS]; let va: { n: string; g: ReturnType<typeof fabrica> } | null = null; guardar('mazazo', fabricar('mazazo'));
 			const sigueFabricando = () => {
@@ -154,11 +158,12 @@ export function despertar() {
 			};
 			sigueFabricando();
 		}
-		void ctx.resume().catch(() => {});
+		dormido = false; void ctx.resume().catch(() => {});
 	} catch { ctx = null; }
 }
 export function ponerVolumen(v: number, m: number, a: number) { volumen = v; volMusica = m; volAmbiente = a; if (ctx) { sale.gain.value = v * v; musica.gain.value = m * m * 0.75; fondo.gain.value = a * a; } }
-export const dormir = () => void ctx?.suspend().catch(() => {});
+let dormido = false;
+export const dormir = () => { dormido = true; void ctx?.suspend().catch(() => {}); };
 
 function guardar(n: string, d: Float32Array): AudioBuffer { const b = ctx!.createBuffer(1, d.length, FS); b.getChannelData(0).set(d); listos.set(n, b); return b; }
 const bufer = (n: string): AudioBuffer => listos.get(n) ?? guardar(n, fabricar(n));

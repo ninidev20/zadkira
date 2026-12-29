@@ -40,11 +40,14 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 	await j(p, 'let i = 0; for (const z of j.p.muertos) { z.sale = 0; z.x = j.yo.x - 1.5 + i * 0.9; z.z = j.yo.z - 2.2 - i * 0.4; i++; } j.controles.giro = 0;'); if (!dedos) await p.mouse.down(); await p.waitForTimeout(700); await p.screenshot({ path: `${n}-4-pelea.png` }); await p.waitForTimeout(1200); if (!dedos) await p.mouse.up();
 	const c0 = await j(p, 'return j.cuadro'), q = Date.now(); await p.waitForTimeout(2000); const fps = ((await j(p, 'return j.cuadro')) - c0) / ((Date.now() - q) / 1000);
 	const oye = await p.evaluate(() => { const o = (window as any).oreja; if (!o?.an) return null; const d = new Float32Array(o.an.fftSize); o.an.getFloatTimeDomainData(d); let s = 0, m = 0; for (const x of d) { s += x * x; m = Math.max(m, Math.abs(x)); } return { estado: o.ctx.state as string, medio: Math.sqrt(s / d.length), pico: m }; });
-	if (oye?.estado === 'running') { if (oye.medio < 0.004) fallas.push(`${w}×${h}: no suena (${oye.medio.toFixed(4)})`); if (oye.pico > 1.02) fallas.push(`${w}×${h}: el sonido satura (${oye.pico.toFixed(2)})`); }
+	if (oye?.estado !== 'running') fallas.push(`${w}×${h}: el sonido no arrancó (${oye?.estado ?? 'sin salida'})`);
+	else { if (oye.medio < 0.004) fallas.push(`${w}×${h}: no suena (${oye.medio.toFixed(4)})`); if (oye.pico > 1.02) fallas.push(`${w}×${h}: el sonido satura (${oye.pico.toFixed(2)})`); }
 	await j(p, 'j.p.farol.vida = 0;'); await p.waitForFunction('window.zadkira.pantalla === "fin"', undefined, { timeout: 30_000 }); await p.waitForTimeout(700); await p.screenshot({ path: `${n}-5-fin.png` }); await revisa('final'); const bajas = await j(p, 'return j.fin.bajas');
 	// La Procesión: el vecino, y el farol en tus manos.
 	await j(p, "j.ajustes.guiada = true; j.ajustes.modo = 'procesion'; j.fin = null; j.jugar(5); j.p.reloj = 2; j.yo.vida = j.yo.vidaMax = 9999;"); await p.waitForTimeout(2600); await p.screenshot({ path: `${n}-6-marcha.png` }); if (dedos) await revisa('procesión');
-	await j(p, 'j.yo.x = j.p.farol.x + 0.8; j.yo.z = j.p.farol.z + 0.5; j.cargar();'); await p.waitForTimeout(900); if (!(await j(p, 'return j.hud.marcha.llevas'))) fallas.push(`${w}×${h}: no cargó el farol`); await p.screenshot({ path: `${n}-7-lleva.png` }); if (dedos) await revisa('con el farol');
+	// Se espera a que pase, no un tiempo fijo: esta máquina dibuja sin tarjeta y puede dar dos cuadros por segundo.
+	let lleva = false; for (let i = 0; i < 4 && !lleva; i++) { await j(p, 'j.yo.x = j.p.farol.x + 0.8; j.yo.z = j.p.farol.z + 0.5; j.cargar();'); lleva = await p.waitForFunction('window.zadkira.hud.marcha?.llevas', undefined, { timeout: 6000 }).then(() => true, () => false); }
+	if (!lleva) fallas.push(`${w}×${h}: no cargó el farol`); await p.screenshot({ path: `${n}-7-lleva.png` }); if (dedos) await revisa('con el farol');
 	for (const e of errores) fallas.push(`${w}×${h}: ${e}`);
 	dice(`${w}×${h} abre en ${abre} ms, caminó ${camino.toFixed(1)} m, ${fps.toFixed(0)} cuadros por segundo sin tarjeta gráfica, bajas ${bajas}, sonido ${oye ? `${oye.estado}, medio ${oye.medio.toFixed(3)}, pico ${oye.pico.toFixed(2)}` : 'sin salida'}`);
 	await c.close();

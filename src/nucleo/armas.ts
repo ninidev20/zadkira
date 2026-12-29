@@ -3,9 +3,9 @@
 import type { Oficio } from './datos';
 
 export type TipoArma = 'golpe' | 'tiro' | 'lanza';
-export interface Golpe3 { dura: number; pega: number; dano: number; alcance: number; arco: number; empuja: number; aturde: number; congela: number; /** Suelta una onda de este tamaño. */ onda?: number }
-export interface Tiro { cada: number; dano: number; cabeza: number; cargador: number; recarga: number; alcance: number; abre: number; tope: number; empuja: number; /** Cuántos salen de una vez. */ salen: number; pasa: number; /** Tics de veneno que deja. */ veneno: number }
-export interface Lanza { dura: number; suelta: number; dano: number; radio: number; cura: number }
+export interface Golpe3 { dura: number; pega: number; dano: number; alcance: number; arco: number; empuja: number; aturde: number; congela: number; /** Suelta una onda de este tamaño. */ onda?: number; /** En vez de botarlos, los junta enfrente. */ junta?: boolean }
+export interface Tiro { cada: number; dano: number; cabeza: number; cargador: number; recarga: number; alcance: number; abre: number; tope: number; empuja: number; /** Cuántos salen de una vez. */ salen: number; pasa: number; /** Tics de veneno que deja. */ veneno: number; /** Trae hasta tus pies a quien le dé. */ jala?: boolean }
+export interface Lanza { dura: number; suelta: number; dano: number; radio: number; cura: number; /** Tics que amarra a los que caigan adentro. */ red?: number }
 export interface Arma { oficio: Oficio; tipo: TipoArma; nombre: string; que: string; precio: number; golpes?: Golpe3[]; tiro?: Tiro; lanza?: Lanza; /** Tics de sangrado que deja. */ sangra?: number; /** Cuánto dejas de caminar mientras pegas. */ frena?: number; /** Humo que cura a los tuyos con el último golpe. */ sahuma?: number }
 
 const T = (o: Partial<Tiro> & Pick<Tiro, 'cada' | 'dano' | 'cargador' | 'recarga' | 'alcance'>): Tiro => ({ cabeza: 1.8, abre: 0.0045, tope: 0.045, empuja: 1.1, salen: 1, pasa: 0, veneno: 0, ...o });
@@ -22,7 +22,11 @@ export const ARMAS = {
 	honda: { oficio: 'curandera', tipo: 'lanza', nombre: 'Honda', que: 'Frascos que revientan: a los muertos les arde y a los tuyos los cura.', precio: 0, lanza: { dura: 28, suelta: 11, dano: 48, radio: 2.3, cura: 9 } },
 	cerbatana: { oficio: 'curandera', tipo: 'tiro', nombre: 'Cerbatana', que: 'Dardos callados con veneno que sigue doliendo.', precio: 90, tiro: T({ cada: 14, dano: 19, cargador: 24, recarga: 70, alcance: 30, abre: 0.002, tope: 0.02, empuja: 0.4, veneno: 260 }) },
 	sahumerio: { oficio: 'curandera', tipo: 'golpe', nombre: 'Sahumerio', que: 'Pega en redondo y deja humo que cura a quien pelee contigo.', precio: 130, sahuma: 150, frena: 0.85, golpes: [
-		{ dura: 23, pega: 8, dano: 30, alcance: 2.6, arco: 1.9, empuja: 4, aturde: 16, congela: 3 }, { dura: 23, pega: 8, dano: 30, alcance: 2.6, arco: 1.9, empuja: 4, aturde: 16, congela: 3 }, { dura: 30, pega: 11, dano: 52, alcance: 2.9, arco: 3.2, empuja: 7, aturde: 30, congela: 5 }] }
+		{ dura: 23, pega: 8, dano: 30, alcance: 2.6, arco: 1.9, empuja: 4, aturde: 16, congela: 3 }, { dura: 23, pega: 8, dano: 30, alcance: 2.6, arco: 1.9, empuja: 4, aturde: 16, congela: 3 }, { dura: 30, pega: 11, dano: 52, alcance: 2.9, arco: 3.2, empuja: 7, aturde: 30, congela: 5 }] },
+	arpon: { oficio: 'pescador', tipo: 'tiro', nombre: 'Arpón', que: 'Ensarta a dos y los trae hasta tus pies. Al Lapidao le arranca la lápida.', precio: 0, tiro: T({ cada: 31, dano: 50, cargador: 6, recarga: 66, alcance: 20, abre: 0, tope: 0.006, empuja: 0, pasa: 1, jala: true }) },
+	remo: { oficio: 'pescador', tipo: 'golpe', nombre: 'Remo', que: 'Dos barridas los juntan enfrente y la tercera los bota a todos.', precio: 90, frena: 0.6, golpes: [
+		{ dura: 25, pega: 9, dano: 27, alcance: 3.15, arco: 2, empuja: 5, aturde: 20, congela: 4, junta: true }, { dura: 25, pega: 9, dano: 27, alcance: 3.15, arco: 2, empuja: 5, aturde: 20, congela: 4, junta: true }, { dura: 36, pega: 15, dano: 62, alcance: 3.3, arco: 1.1, empuja: 12, aturde: 42, congela: 7 }] },
+	atarraya: { oficio: 'pescador', tipo: 'lanza', nombre: 'Atarraya', que: 'Se abre en el aire, cae encima de todos y los deja amarrados.', precio: 130, lanza: { dura: 38, suelta: 15, dano: 37, radio: 2.6, cura: 0, red: 56 } }
 } satisfies Record<string, Arma>;
 export type ClaveArma = keyof typeof ARMAS;
 export const LISTA_ARMAS = Object.keys(ARMAS) as ClaveArma[];
@@ -34,7 +38,7 @@ export const costoNivel = (n: number) => [0, 40, 70, 110, 160][n] ?? 0;
 export const puestos = (nivel: number) => (nivel >= 4 ? 2 : nivel >= 2 ? 1 : 0);
 
 // ── Modificaciones: cambian cómo se juega el arma, no solo cuánto pega ───────────────────────────
-export interface Mod { tipo: TipoArma; nombre: string; que: string; precio: number }
+export interface Mod { tipo: TipoArma; /** Solo le queda a las armas de esta clase. */ de?: Oficio; nombre: string; que: string; precio: number }
 export const MODS = {
 	brasa: { tipo: 'golpe', nombre: 'Al rojo vivo', que: 'El último golpe de la fila deja fuego en el piso.', precio: 60 },
 	gancho: { tipo: 'golpe', nombre: 'Gancho', que: 'El último golpe los jala hacia ti en vez de botarlos.', precio: 60 },
@@ -47,11 +51,16 @@ export const MODS = {
 	racimo: { tipo: 'lanza', nombre: 'Racimo', que: 'El frasco suelta tres más chicos al reventar.', precio: 80 },
 	miel: { tipo: 'lanza', nombre: 'Miel de caña', que: 'Deja un charco que los pone lentos.', precio: 60 },
 	brinco: { tipo: 'lanza', nombre: 'Frasco brincón', que: 'Después de reventar, brinca al muerto más cercano.', precio: 60 },
-	brasero: { tipo: 'lanza', nombre: 'Hierba encendida', que: 'Lo que reviente queda ardiendo.', precio: 70 }
+	brasero: { tipo: 'lanza', nombre: 'Hierba encendida', que: 'Lo que reviente queda ardiendo.', precio: 70 },
+	cabo: { tipo: 'tiro', de: 'pescador', nombre: 'Doble cabo', que: 'El arpón también se trae al que esté al lado.', precio: 60 },
+	marejada: { tipo: 'golpe', de: 'pescador', nombre: 'Marejada', que: 'El último golpe del remo suelta una ola corta.', precio: 80 },
+	plomos: { tipo: 'lanza', de: 'pescador', nombre: 'Plomos', que: 'La atarraya cae pesada: golpea y aturde más.', precio: 70 },
+	anzuelos: { tipo: 'lanza', de: 'pescador', nombre: 'Anzuelos', que: 'Los que queden adentro de la atarraya sangran.', precio: 60 }
 } satisfies Record<string, Mod>;
 export type ClaveMod = keyof typeof MODS;
 export const LISTA_MODS = Object.keys(MODS) as ClaveMod[];
-export const modsDe = (t: TipoArma) => LISTA_MODS.filter((k) => MODS[k].tipo === t);
+export const leQueda = (a: ClaveArma, k: ClaveMod) => { const m: Mod = MODS[k]; return m.tipo === ARMAS[a].tipo && (!m.de || m.de === ARMAS[a].oficio); };
+export const modsDe = (a: ClaveArma) => LISTA_MODS.filter((k) => leQueda(a, k));
 
 // ── Árbol de clase: tres ramas de tres, y hay que ir en orden ────────────────────────────────────
 export interface Rama { oficio: Oficio; rama: number; paso: 0 | 1 | 2; nombre: string; que: string }
@@ -83,12 +92,21 @@ export const RAMAS = {
 	c6: r('curandera', 1, 2, 'Contagio', 'Si uno cae dormido o envenenado, duerme a los de al lado.'),
 	c7: r('curandera', 2, 0, 'Más sancocho', 'Salen el doble de ollas.'),
 	c8: r('curandera', 2, 1, 'Para todos', 'Una olla cura a todo el equipo.'),
-	c9: r('curandera', 2, 2, 'Olla al fuego', 'Cada campanada empieza con dos ollas junto al farol.')
+	c9: r('curandera', 2, 2, 'Olla al fuego', 'Cada campanada empieza con dos ollas junto al farol.'),
+	p1: r('pescador', 0, 0, 'Nudo ciego', 'Lo que amarres queda amarrado 40 % más tiempo.'),
+	p2: r('pescador', 0, 1, 'Nudo que aprieta', 'A los amarrados les duele 25 % más, pegue quien pegue.'),
+	p3: r('pescador', 0, 2, 'Red llena', 'Cada amarrado que caiga adelanta tu Red un segundo.'),
+	p4: r('pescador', 1, 0, 'Mar picado', 'Tu Ola llega 40 % más lejos.'),
+	p5: r('pescador', 1, 1, 'Agua bendita', 'Tu Ola cura a los tuyos y aviva el farol.'),
+	p6: r('pescador', 1, 2, 'Resaca', 'Tu Ola se devuelve y los trae.'),
+	p7: r('pescador', 2, 0, 'Buena pesca', 'Los que caigan amarrados pagan el doble de clavos.'),
+	p8: r('pescador', 2, 1, 'Mano firme', 'Con alguien amarrado cerca, te duele 30 % menos.'),
+	p9: r('pescador', 2, 2, 'Lance completo', 'Con tres o más amarrados, pegas 35 % más.')
 } satisfies Record<string, Rama>;
 export type ClaveRama = keyof typeof RAMAS;
 export const LISTA_RAMAS = Object.keys(RAMAS) as ClaveRama[];
 export const ramasDe = (o: Oficio) => LISTA_RAMAS.filter((k) => RAMAS[k].oficio === o);
-export const NOMBRE_RAMA: Record<Oficio, [string, string, string]> = { herrera: ['Fragua', 'Aguante', 'Taller'], electricista: ['Corriente', 'Puntería', 'Torretas'], curandera: ['Manos', 'Humo', 'Olla'] };
+export const NOMBRE_RAMA: Record<Oficio, [string, string, string]> = { herrera: ['Fragua', 'Aguante', 'Taller'], electricista: ['Corriente', 'Puntería', 'Torretas'], curandera: ['Manos', 'Humo', 'Olla'], pescador: ['Nudos', 'Marea', 'Faena'] };
 export const costoRama = (k: ClaveRama) => (RAMAS[k].paso === 2 ? 2 : 1);
 
 // ── Con qué sales a la plaza ──────────────────────────────────────────────────────────────────────
@@ -98,5 +116,5 @@ export const equipoBase = (o: Oficio): Equipo => ({ arma: armasDe(o)[0], nivel: 
 export function equipoSano(o: Oficio, e: unknown): Equipo {
 	const q = (e && typeof e === 'object' ? e : {}) as Partial<Record<keyof Equipo, unknown>>, k = armasDe(o).find((a) => a === q.arma) ?? armasDe(o)[0], nivel = Math.max(1, Math.min(NIVEL_ARMA, Math.round(Number(q.nivel)) || 1));
 	const lista = <T extends string>(l: unknown, vale: T[]) => (Array.isArray(l) ? vale.filter((x) => l.includes(x)) : []), ramas = lista(q.ramas, ramasDe(o));
-	return { arma: k, nivel, mods: lista(q.mods, modsDe(ARMAS[k].tipo)).slice(0, puestos(nivel)), ramas: ramas.filter((x) => ramas.filter((y) => RAMAS[y].rama === RAMAS[x].rama && RAMAS[y].paso < RAMAS[x].paso).length === RAMAS[x].paso) };
+	return { arma: k, nivel, mods: lista(q.mods, modsDe(k)).slice(0, puestos(nivel)), ramas: ramas.filter((x) => ramas.filter((y) => RAMAS[y].rama === RAMAS[x].rama && RAMAS[y].paso < RAMAS[x].paso).length === RAMAS[x].paso) };
 }

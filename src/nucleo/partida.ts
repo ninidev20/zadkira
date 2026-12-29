@@ -9,7 +9,7 @@ import { CADA_JEFE, desvelar, DUREZAS, furiaDe, REGLAS, type OleadaDe, type Regl
 import { moverMuerto, sacarMuerto, separar, type Muerto } from './muertos';
 import { celda, Mundo, N, sacar } from './mundo';
 import { alzar, carga, chocarAltares, colocar, conManos, enProcesion, enSuSitio, MARCHA, marchar, oleadaMarcha, otroMas, pasarFarol, type Farol } from './procesion';
-import { armaDe, cargador, conRama, curar, dejar, empezar2, empezar3, fuerza, golpear, golpesDe, habilidad, herir, males, nubes, saltar, segundo, usarArma, volarFrasco, type Nube } from './pelea';
+import { armaDe, cargador, conRama, correrOla, curar, dejar, empezar2, empezar3, fuerza, golpear, golpesDe, habilidad, herir, males, nubes, saltar, segundo, usarArma, volarFrasco, type Nube } from './pelea';
 
 /** Lo que alguien pide en un tic. Gente y compañeros automáticos mandan lo mismo. */
 export interface Entrada {
@@ -53,13 +53,13 @@ export interface Jugador {
 	salto: number; brio: number; firme: number; terca: number;
 }
 export interface Obra { id: number; clase: ClaseObra; x: number; z: number; g: number; vida: number; vidaMax: number; de: number; enfria: number; giro: number; carga: number; pua: number; rapida: number; tiros?: number }
-/** Lo que va por el aire: 0 herradura, 1 lápida de Don Pala, 2 frasco. */
-export interface Vuelo { id: number; clase: 0 | 1 | 2; x: number; y: number; z: number; vx: number; vy: number; vz: number; vive: number; rebota: number; de: number; ya: number[]; dano: number; radio?: number; chico?: boolean }
+/** Lo que va por el aire: 0 herradura, 1 lápida de Don Pala, 2 frasco, 3 atarraya, 4 ola (su `y` es medio ancho). */
+export interface Vuelo { id: number; clase: 0 | 1 | 2 | 3 | 4; x: number; y: number; z: number; vx: number; vy: number; vz: number; vive: number; rebota: number; de: number; ya: number[]; dano: number; radio?: number; chico?: boolean }
 /** Marca en el piso de lo que va a pasar: 0 círculo, 1 arco, 2 línea. */
 export interface Aviso { clase: 0 | 1 | 2; x: number; z: number; giro: number; r: number; ancho: number; t: number; dura: number }
 export interface Olla { id: number; x: number; z: number; t: number }
 
-export const QUE = ['pega', 'muere', 'clavo', 'rayo', 'yunque', 'corriente', 'duele', 'tumba', 'levanta', 'pone', 'rota', 'arregla', 'farol', 'oleada', 'campana', 'olla', 'lapida', 'ruge', 'cae', 'torreta', 'mejora', 'vacio', 'recarga', 'fin', 'zumba', 'esquiva', 'sale', 'nope', 'zarpa', 'sopla', 'suena', 'clan', 'herradura', 'aturdido', 'golpeobra', 'nube', 'frasco', 'revienta', 'cura', 'brinca', 'eco', 'aviva', 'terca', 'altar', 'toma', 'fogon'] as const;
+export const QUE = ['pega', 'muere', 'clavo', 'rayo', 'yunque', 'corriente', 'duele', 'tumba', 'levanta', 'pone', 'rota', 'arregla', 'farol', 'oleada', 'campana', 'olla', 'lapida', 'ruge', 'cae', 'torreta', 'mejora', 'vacio', 'recarga', 'fin', 'zumba', 'esquiva', 'sale', 'nope', 'zarpa', 'sopla', 'suena', 'clan', 'herradura', 'aturdido', 'golpeobra', 'nube', 'frasco', 'revienta', 'cura', 'brinca', 'eco', 'aviva', 'terca', 'altar', 'toma', 'fogon', 'red', 'ola'] as const;
 export type Que = (typeof QUE)[number];
 /** Algo que pasó en este tic, para verlo y oírlo. Los números cambian de sentido según `q`. */
 export interface Evento { q: Que; a: number; b: number; x: number; y: number; z: number; u: number; w: number }
@@ -256,7 +256,7 @@ export function morir(p: Partida, z: Muerto, j: Jugador | null, tipo: number) {
 	const m = MUERTOS[z.clase], n = p.jugadores.length;
 	avisar(p, 'muere', z.id, LISTA_CLASE[z.clase], z.x, tipo, z.z, z.ix * m.peso, z.iz * m.peso);
 	if (j) { j.bajas++; const s = tiene(j, 'sed'); if (s && dePie(j)) j.vida = Math.min(j.vidaMax, j.vida + 2 * s); }
-	const doble = oleadaDe(p).sena === 'cosecha' ? 2 : 1; for (const q of p.jugadores) q.clavos += Math.round(m.paga * doble * (n > 1 ? 0.75 : 1) * (1 + 0.3 * tiene(q, 'ahorro')));
+	const doble = (oleadaDe(p).sena === 'cosecha' ? 2 : 1) * (z.red > 0 && p.jugadores.some((q) => conRama(q, 'p7')) ? 2 : 1); for (const q of p.jugadores) q.clavos += Math.round(m.paga * doble * (n > 1 ? 0.75 : 1) * (1 + 0.3 * tiene(q, 'ahorro')));
 	if (p.azar.n() < OLLA.sale * (p.jugadores.some((q) => conRama(q, 'c7')) ? 2 : 1) && !esJefe(z.clase) && p.ollas.length < 3) p.ollas.push({ id: p.sigue++, x: z.x, z: z.z, t: OLLA.dura });
 	// Cuando cae Don Pala, los demás vuelven a su sitio.
 	if (esJefe(z.clase)) { p.cola = []; p.avisos = []; for (const q of [...p.muertos]) { q.vida = 0; morir(p, q, null, 2); } }
@@ -265,7 +265,7 @@ const LISTA_CLASE: Record<ClaseMuerto, number> = { tieso: 0, apurao: 1, soplon: 
 
 export function lastimar(p: Partida, j: Jugador, dano: number, x: number, z: number, empuja = 0) {
 	if (!dePie(j) || j.limpio > 0 || j.dolor > 0) return;
-	dano *= rigor(p) * 0.86 ** tiene(j, 'coraza') * (conRama(j, 'h4') ? 0.85 : 1) * (j.firme > 0 ? 0.5 : 1);
+	dano *= rigor(p) * 0.86 ** tiene(j, 'coraza') * (conRama(j, 'h4') ? 0.85 : 1) * (j.firme > 0 ? 0.5 : 1) * (conRama(j, 'p8') && p.muertos.some((q) => q.red > 0 && Math.hypot(q.x - j.x, q.z - j.z) < 6) ? 0.7 : 1);
 	j.vida -= dano; j.dolor = 16;
 	const dx = j.x - x, dz = j.z - z, d = Math.hypot(dx, dz) || 1;
 	if (empuja) { j.ix += (dx / d) * empuja; j.iz += (dz / d) * empuja; }
@@ -371,7 +371,8 @@ function vuelos(p: Partida) {
 		if (v.clase === 1) {
 			v.vy -= 16 * DT;
 			if (v.y <= 0.1) { fin = true; avisar(p, 'cae', 0, 0, v.x, 0, v.z, 1.9); for (const j of p.jugadores) if (Math.hypot(j.x - v.x, j.z - v.z) < 1.9) lastimar(p, j, v.dano, v.x, v.z, 7); for (const o of [...p.obras]) if (Math.hypot(o.x - v.x, o.z - v.z) < 1.9) danarObra(p, o, 60); }
-		} else if (v.clase === 2) fin = volarFrasco(p, v);
+		} else if (v.clase === 2 || v.clase === 3) fin = volarFrasco(p, v);
+		else if (v.clase === 4) fin = correrOla(p, v);
 		else {
 			const j = p.jugadores.find((q) => q.id === v.de) ?? null, z = p.muertos.find((q) => !v.ya.includes(q.id) && q.sale <= 20 && Math.hypot(q.x - v.x, q.z - v.z) < MUERTOS[q.clase].radio + 0.45);
 			if (z) {

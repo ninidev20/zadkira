@@ -37,5 +37,5 @@
 
 <style>
 	ul { list-style: none; padding: 0; display: grid; gap: 4px; } li { display: flex; justify-content: space-between; gap: 10px; background: #ffffff10; padding: 10px 12px; } .yo { box-shadow: inset 3px 0 0 var(--flor); } .libre { color: var(--humo); background: #ffffff08; } span { color: var(--humo); }
-	.oficios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .rol { text-align: center; color: var(--flor); font-weight: 600; } .oficios button { min-height: 46px; padding: 4px 2px; font-size: 15px; background: #ffffff14; font-weight: 600; } .oficios .va { background: var(--violeta); color: #1d0b38; }
+	.oficios { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 5px; } .rol { text-align: center; color: var(--flor); font-weight: 600; } .oficios button { min-height: 46px; padding: 4px 2px; font-size: 15px; background: #ffffff14; font-weight: 600; } .oficios .va { background: var(--violeta); color: #1d0b38; }
 </style>

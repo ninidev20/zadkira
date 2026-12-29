@@ -39,7 +39,9 @@ jobs:
         with: { name: pagina, path: dist }
       - run: bunx playwright install --with-deps ${{ matrix.cual }}
       # Firefox solo da WebGL por software si tiene una pantalla, aunque sea de mentira.
-      - run: sudo apt-get install -y -q xvfb libgl1-mesa-dri libegl1 libgles2
+      - run: sudo apt-get install -y -q xvfb libgl1-mesa-dri libegl1 libgles2 pulseaudio
+      # Una bocina de mentira: sin ninguna, Firefox no arranca el sonido.
+      - run: pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=mentira && pactl set-default-sink mentira
       - run: xvfb-run -a bun run navegador ${{ matrix.cual }}
       - uses: actions/upload-artifact@v4
         if: always()

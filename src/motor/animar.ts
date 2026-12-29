@@ -50,7 +50,7 @@ export interface PosePersona {
 }
 const tmp = uno(), tmp2 = uno();
 export function posarPersona(p: PosePersona, b: Float32Array) {
-	const c: Cuerpo = { raiz: giroXYZ(p.x, p.y, p.z, 0, p.giro, 0), b, tor: tmp2, cadera: 0 }, dos = !p.carga && (p.lleva === 'mazo' || p.lleva === 'pison'), una = !p.carga && (p.lleva === 'machete' || p.lleva === 'sahumerio'), lanza = !p.carga && p.lleva === 'honda', cerca = dos || una || lanza, resp = Math.sin(p.t * 2.2) * 0.012;
+	const c: Cuerpo = { raiz: giroXYZ(p.x, p.y, p.z, 0, p.giro, 0), b, tor: tmp2, cadera: 0 }, dos = !p.carga && (p.lleva === 'mazo' || p.lleva === 'pison' || p.lleva === 'remo'), una = !p.carga && (p.lleva === 'machete' || p.lleva === 'sahumerio'), lanza = !p.carga && (p.lleva === 'honda' || p.lleva === 'atarraya'), cerca = dos || una || lanza, resp = Math.sin(p.t * 2.2) * 0.012;
 	if (p.esquive > 0) {
 		// Voltereta hacia donde se quita.
 		const g = Math.atan2(-p.ex, -p.ez), k = 1 - p.esquive, m = giroXYZ(p.x, p.y + 0.62 - Math.sin(k * Math.PI) * 0.12, p.z, 0, g, 0);
