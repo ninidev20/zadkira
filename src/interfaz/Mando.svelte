@@ -73,7 +73,7 @@
 			<Icono n={DE_OBRA[i]} t={s.obra1.w < 116 ? 20 : 26} /><span><b>{o.nombre}</b><small>{o.hay >= o.tope ? 'Ya no caben' : `${o.precio} clavos`}</small></span>{#if !dedos}<kbd>{i + 1}</kbd>{/if}
 		</button>
 	{/each}
-	{#if u.obra}<p class="noobra" style:top="{h * 0.5 + 40}px">{u.noObra || (dedos ? '' : `Clic la pone. ${j.nombreTecla('voltear')} la voltea. Clic derecho, soltarla`)}</p>{/if}
+	{#if u.obra}<p class="noobra" style:top="{dedos && h > w ? s.obra1.y - 24 : h * 0.5 + 40}px">{u.noObra || (dedos ? '' : `Clic la pone. ${j.nombreTecla('voltear')} la voltea. Clic derecho, soltarla`)}</p>{/if}
 {/if}
 
 {#if dedos}
