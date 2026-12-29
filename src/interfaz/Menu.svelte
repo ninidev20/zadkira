@@ -21,7 +21,7 @@
 	const con = $derived(j.ajustes.con), limpio = $derived(codigo.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6));
 	const CON: [Con, string][] = [['solo', 'Solo'], ['amigos', 'Con amigos'], ['gente', 'Con gente']];
 	const TITULOS = { '': '', ajustes: 'Ajustes', como: 'Cómo se juega', noche: 'Tu noche', hoy: 'La de hoy', cuaderno: 'Cuaderno' };
-	const hoy = $derived(nocheDelDia(j.hoy)), dias = $derived(j.progreso.hoja.dias), jugada = $derived(dias.ultimo === j.hoy), fecha = new Date().toLocaleDateString('es', { day: 'numeric', month: 'short' });
+	const hoy = $derived(nocheDelDia(j.hoy)), dias = $derived(j.progreso.hoja.dias), jugada = $derived(dias.ultimo === j.hoy), fecha = new Date().toLocaleDateString(document.documentElement.lang, { day: 'numeric', month: 'short' });
 	const lleva = $derived(j.mio.lleva[j.ajustes.oficio]), sobra = $derived(puntos(j.mio, j.ajustes.oficio));
 	const pone = (k: Oficio) => { j.ajustes.oficio = k; j.guardar(); };
 </script>

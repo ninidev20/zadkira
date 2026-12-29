@@ -24,7 +24,7 @@ const toca = async (p: Page, name: string) => { const b = p.getByRole('button', 
 const j = (p: Page, f: string) => p.evaluate(`(() => { const j = window.zadkira; ${f} })()`) as Promise<any>;
 const fallas: string[] = [];
 for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true], [844, 390, true], [1280, 720, false]] as const) {
-	const c = await nav.newContext({ viewport: { width: w, height: h }, hasTouch: dedos, deviceScaleFactor: 1, ...(cual === 'firefox' ? {} : { isMobile: dedos }) }), p = await c.newPage(), n = `${D}/${cual}-${w}x${h}`;
+	const c = await nav.newContext({ locale: 'es-PA', viewport: { width: w, height: h }, hasTouch: dedos, deviceScaleFactor: 1, ...(cual === 'firefox' ? {} : { isMobile: dedos }) }), p = await c.newPage(), n = `${D}/${cual}-${w}x${h}`;
 	const errores: string[] = []; p.on('pageerror', (e) => errores.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load/.test(m.text())) errores.push(m.text()); });
 	// Una oreja en la salida: para saber si suena y si satura.
 	await p.addInitScript(() => { const w = window as any, A = w.AudioContext; if (!A) return; w.AudioContext = class extends A { constructor(o?: unknown) { super(o); w.oreja = { ctx: this }; } }; const c = DynamicsCompressorNode.prototype.connect as any; (DynamicsCompressorNode.prototype as any).connect = function (this: AudioNode, ...a: unknown[]) { const o = w.oreja; if (o && !o.an) { o.an = o.ctx.createAnalyser(); o.an.fftSize = 32768; c.call(this, o.an); } return c.apply(this, a); }; });
@@ -66,7 +66,7 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 }
 // Las tres formas de jugar: el menú de cada una cabe, con las salas apagadas y prendidas.
 const salas = Bun.spawn(['bun', 'servidor/local.ts'], { env: { ...process.env, PORT: '8799' }, stdout: 'ignore', stderr: 'inherit' }), nuevas: string[] = []; await Bun.sleep(1500);
-const abre = async (w: number, h: number, en: string) => { const c = await nav.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, deviceScaleFactor: 1, ...(cual === 'firefox' ? {} : { isMobile: w < 900 }) }), p = await c.newPage(); await p.addInitScript(() => { try { const k = 'juego-zombis:ajustes'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ guiada: true, sonido: 0, musica: 0, ambiente: 0 })); } catch { /* sin guardar */ } }); await p.goto(url + en, { waitUntil: 'commit' }); await p.waitForFunction('window.zadkira?.listo || window.zadkira?.falla', undefined, { timeout: 60_000 }); return { c, p }; };
+const abre = async (w: number, h: number, en: string, locale = 'es-PA') => { const c = await nav.newContext({ locale, viewport: { width: w, height: h }, hasTouch: w < 900, deviceScaleFactor: 1, ...(cual === 'firefox' ? {} : { isMobile: w < 900 }) }), p = await c.newPage(); await p.addInitScript(() => { try { const k = 'juego-zombis:ajustes'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ guiada: true, sonido: 0, musica: 0, ambiente: 0 })); } catch { /* sin guardar */ } }); await p.goto(url + en, { waitUntil: 'commit' }); await p.waitForFunction('window.zadkira?.listo || window.zadkira?.falla', undefined, { timeout: 60_000 }); return { c, p }; };
 const retrata = async (p: Page, f: string, l = nuevas) => { await p.screenshot({ path: `${D}/${cual}-juntos-${f}.png` }); l.push(f); };
 const pegar = async (l: string[], hoja: string) => { const fotos = (await Promise.all(l.map(async (n) => `<img height=420 src="data:image/png;base64,${Buffer.from(await Bun.file(`${D}/${cual}-juntos-${n}.png`).arrayBuffer()).toString('base64')}">`))).join(''), p = await nav.newPage({ viewport: { width: 2600, height: 700 } }); await p.setContent(`<body style="margin:4px;background:#444;display:flex;flex-wrap:wrap;gap:4px">${fotos}`); await p.waitForTimeout(400); await p.screenshot({ path: `${D}/hoja-${cual}-${hoja}.jpg`, type: 'jpeg', quality: 80, fullPage: true }); await p.close(); };
 for (const [w, h] of [[320, 568], [568, 320], [844, 390], [1280, 720]] as const) for (const en of ['', '#local-8799']) {
@@ -100,6 +100,16 @@ salas.kill(); await pegar(nuevas, 'juntos');
 		await p.getByRole('button', { name: 'Menú', exact: true }).click(); await j(p, 'j.ajustes.letra = true; j.ajustes.claros = true; j.guardar();'); await ve('letra-menu', 500); await p.getByRole('button', { name: 'Con amigos', exact: true }).click(); await ve('letra-amigos', 300); await p.getByRole('button', { name: 'Solo', exact: true }).click(); await p.getByRole('button', { name: 'Ajustes', exact: true }).click(); await ve('letra-ajustes', 300); await p.getByRole('button', { name: 'Listo', exact: true }).click(); await j(p, 'j.taller = true'); await p.getByRole('tab', { name: 'Ropa' }).click(); await ve('letra-ropa', 900); await p.getByRole('button', { name: 'Listo', exact: true }).click(); await j(p, "j.ajustes.oficio = 'bombera'; j.jugar(5); j.yo.clavos = 300; j.p.muertos = [];"); await ve('letra-juego', 1500); await c.close();
 	}
 	await pegar(volver, 'volver');
+}
+// En inglés las palabras miden otra cosa: las mismas hojas tienen que caber.
+{
+	const ingles: string[] = [];
+	for (const [w, h] of [[320, 568], [568, 320], [1280, 720]] as const) {
+		const { c, p } = await abre(w, h, '#local-8799', 'en-US'), ve = async (q: string, espera = 400) => { await p.waitForTimeout(espera); for (const m of await cabe(p)) fallas.push(`inglés ${w}x${h} ${q}: ${m}`); await retrata(p, `en-${w}x${h}-${q}`, ingles); }, b = (name: string) => p.getByRole('button', { name, exact: true }).click();
+		await ve('menu'); await b('Friends'); await ve('friends'); await b('Online'); await ve('online'); await b('Solo'); await p.locator('button.noche:not(.hoy, .sigue)').click(); await b('Procession'); await ve('noche'); await b('Night'); await b('Done'); await p.locator('button.hoy').click(); await ve('hoy'); await b('Back'); await b('Notebook'); await ve('logros'); await b('Done'); await b('How to play'); await ve('como'); await b('Done');
+		await j(p, 'j.progreso.hierro = 500; j.taller = true'); await ve('armas'); await p.getByRole('tab', { name: 'Class', exact: true }).click(); await ve('clase'); await b('Done'); await j(p, "j.ajustes.oficio = 'bombera'; j.jugar(5); j.yo.clavos = 300; j.p.muertos = [];"); await ve('juego', 1500); await j(p, "j.yo.ofrece = ['corazon', 'cargador', 'pua']"); await ve('mejoras', 700); await j(p, "j.yo.ofrece = []; j.pausar()"); await ve('pausa'); await c.close();
+	}
+	await pegar(ingles, 'ingles');
 }
 // Dos hojas con todas las fotos, para revisarlas de un vistazo.
 for (const [hoja, l, alto] of [['parado', ['320x568', '360x640', '390x844'], 620], ['acostado', ['844x390', '1280x720'], 330]] as const) {

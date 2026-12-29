@@ -1,7 +1,9 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { defineConfig, type Plugin } from 'vite';
+import { enCodigo, enHoja } from './herramientas/traducir';
 import { prendidas, RUTA } from './publicar';
+import { INGLES } from './src/idioma/ingles';
 
 /** Mete el estilo y el código dentro de la página: un solo viaje a la red y ya se puede jugar. */
 function enUnaPagina(): Plugin {
@@ -29,8 +31,13 @@ function paraElSitio(): Plugin {
 		generateBundle() { this.emitFile({ type: 'asset', fileName: '_headers', source: `${RUTA}/*\n\tX-Content-Type-Options: nosniff\n\tReferrer-Policy: strict-origin-when-cross-origin\n\tX-Frame-Options: SAMEORIGIN\n\tPermissions-Policy: camera=(), microphone=(), geolocation=()\n` }); }
 	};
 }
+/** Hace que los textos pasen por el idioma escogido. Se escriben en español donde van: ver `herramientas/traducir.ts`. */
+const hojas = { name: 'zadkira:idioma', markup: ({ content, filename }: { content: string; filename?: string }) => (/\/src\/interfaz\//.test(filename ?? '') ? { code: enHoja(content, INGLES).hoja } : undefined) };
+function frases(): Plugin {
+	return { name: 'zadkira:frases', enforce: 'pre', applyToEnvironment: (e) => e.name === 'client', transform(c, id) { if (!/\/src\/(juego|nucleo)\/[\w.]+\.ts$/.test(id)) return; const q = enCodigo(c, INGLES); if (q !== c) return { code: `import { f as __f } from '../idioma/idioma';${q}`, map: null }; } };
+}
 /** `vite build` hace la página suelta. Con `--mode nube` sale lo que va a Cloudflare: la página en su ruta y el servidor. */
 export default defineConfig(({ mode }) => {
 	const nube = mode === 'nube';
-	return { base: nube ? `${RUTA}/` : './', define: { __PRIVADA__: JSON.stringify(!nube) }, plugins: [svelte(), enUnaPagina(), ...(nube ? [paraElSitio(), cloudflare()] : [])], build: { target: 'es2022', modulePreload: false, assetsInlineLimit: 100000, chunkSizeWarningLimit: 900 } };
+	return { base: nube ? `${RUTA}/` : './', define: { __PRIVADA__: JSON.stringify(!nube) }, plugins: [frases(), svelte({ preprocess: [hojas] }), enUnaPagina(), ...(nube ? [paraElSitio(), cloudflare()] : [])], build: { target: 'es2022', modulePreload: false, assetsInlineLimit: 100000, chunkSizeWarningLimit: 900 } };
 });

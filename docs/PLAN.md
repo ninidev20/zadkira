@@ -97,6 +97,7 @@ Lo pidió el dueño el 28 dic 2026: que se pueda jugar solo, con amigos o con ge
 
 ### 0.14 · Inglés, demo y compra
 - **Entra:** el juego en español e inglés; la demo separada del juego completo; la compra con la cuenta NiniDev20, probada sin cobrarle a nadie; lo guardado en la demo pasa a la versión completa; quitar «Abrir todo para probar».
+- **Ya está °:** el inglés. Sale solo si el navegador no pide español, y se cambia en Ajustes sin recargar. Los textos se escriben en español donde van; `herramientas/traducir.ts` los pasa por el diccionario (`src/idioma/ingles.ts`) al compilar. Falta que lo lea alguien que hable inglés de nacimiento.
 - **Lista cuando:** se puede jugar la demo, comprar de prueba y seguir la misma partida sin recargar.
 - **Espera el sí del dueño:** encender el cobro.
 

@@ -25,4 +25,5 @@
 	@media (max-width: 480px) { .cuatro { flex-wrap: wrap; } .cuatro button { flex-basis: 40%; } }
 	button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 6px; background: #ffffff14; color: var(--humo); font-weight: 700; font-size: 17px; } .va { background: var(--violeta); color: #1d0b38; }
 	p { font-size: 15px; color: var(--hueso); min-height: 2.7em; } .marca { color: var(--flor); min-height: 0; font-weight: 600; }
+	@media (max-width: 350px) { button { padding: 4px 2px; font-size: 15px; } }
 </style>

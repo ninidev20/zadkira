@@ -4,6 +4,7 @@
 	import { ARMAS } from '../nucleo/armas';
 	import { DUREZAS, MODOS } from '../nucleo/modos';
 	import { MAPAS } from '../nucleo/mundo';
+	import { t } from '../idioma/idioma';
 	import Elegir from './Elegir.svelte';
 	import { IR } from './iconos';
 	import { LISTA_OFICIOS, OFICIOS } from '../nucleo/datos';
@@ -12,7 +13,7 @@
 	const s = $derived(j.sala), manda = $derived(!!s && s.manda === s.yo), hay = $derived(s?.gente.length ?? 0), listo = $derived(!!s?.gente.find((g) => g.id === s.yo)?.listo), fallo = $derived(!s && !!j.red && !/^Conectando|Volviendo$/.test(j.red));
 	async function invitar() {
 		const url = j.enlace();
-		try { if (j.aparato === 'tactil' && navigator.share) { await navigator.share({ title: 'Zadkira', text: 'Ven a cuidar el farol conmigo', url }); return; } await navigator.clipboard.writeText(url); copiado = true; setTimeout(() => (copiado = false), 2500); } catch { /* cerró la hoja de compartir */ }
+		try { if (j.aparato === 'tactil' && navigator.share) { await navigator.share({ title: 'Zadkira', text: t('Ven a cuidar el farol conmigo'), url }); return; } await navigator.clipboard.writeText(url); copiado = true; setTimeout(() => (copiado = false), 2500); } catch { /* cerró la hoja de compartir */ }
 	}
 </script>
 

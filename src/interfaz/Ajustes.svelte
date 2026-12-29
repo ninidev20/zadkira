@@ -15,6 +15,7 @@
 	<label><span>Ambiente</span><input type="range" min="0" max="1" step="0.05" bind:value={a.ambiente} /></label>
 	{#if j.aparato === 'tactil'}<label><span>Rapidez del dedo</span><input type="range" min="0.4" max="2.2" step="0.05" bind:value={a.dedo} /></label>
 	{:else}<label><span>Rapidez del ratón</span><input type="range" min="0.2" max="3" step="0.05" bind:value={a.raton} /></label>{/if}
+	<label><span>Idioma</span><select bind:value={a.idioma}><option value="auto">Automático</option><option value="es">Español</option><option value="en">English</option></select></label>
 	<label><span>Gráficos</span><select bind:value={a.calidad}><option value="auto">Automáticos</option><option value="alta">Altos</option><option value="media">Medios</option><option value="baja">Sencillos</option><option value="minima">Mínimos</option></select></label>
 	<label><span>Gastar menos batería</span><input type="checkbox" bind:checked={a.ahorra} /></label>
 	<label><span>Letra grande</span><input type="checkbox" bind:checked={a.letra} /></label>

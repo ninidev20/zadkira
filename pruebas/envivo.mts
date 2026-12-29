@@ -7,7 +7,7 @@ mkdirSync(D, { recursive: true });
 const args = cual === 'chromium' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [], nav = await { chromium, firefox, webkit }[cual].launch({ args, headless: cual !== 'firefox' || !process.env.DISPLAY, firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } });
 const dice = (t: string) => console.log(`[${cual}] ${t}`), j = (p: Page, f: string) => p.evaluate(`(() => { const j = window.zadkira; ${f} })()`) as Promise<any>;
 const abre = async (w: number, h: number, en = '') => {
-	const c = await nav.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, ...(cual === 'firefox' ? {} : { isMobile: w < 900 }) }), p = await c.newPage(); p.on('pageerror', (e) => fallas.push(`error: ${e.message}`));
+	const c = await nav.newContext({ locale: 'es-PA', viewport: { width: w, height: h }, hasTouch: w < 900, ...(cual === 'firefox' ? {} : { isMobile: w < 900 }) }), p = await c.newPage(); p.on('pageerror', (e) => fallas.push(`error: ${e.message}`));
 	await p.addInitScript(() => { try { const k = 'juego-zombis:ajustes'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ guiada: true, sonido: 0, musica: 0, ambiente: 0 })); } catch { /* sin guardar */ } });
 	const t = Date.now(), r = await p.goto(url + en, { waitUntil: 'commit' }); await p.waitForFunction('window.zadkira?.listo || window.zadkira?.falla', undefined, { timeout: 60_000 }); const falla = await j(p, 'return j.falla'); if (falla) fallas.push(falla);
 	return { c, p, ms: Date.now() - t, r };

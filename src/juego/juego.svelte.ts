@@ -27,6 +27,7 @@ import { codigoNuevo, esCodigo, SENAS_RAPIDAS, type DeAlla } from '../red/cable'
 import { Linea } from '../red/linea';
 import { type Ajustes, guardarAjustes, guardarProgreso, leerAjustes, leerCopia, leerProgreso, sacarCopia } from './ajustes';
 import { Anota } from './anota';
+import { t } from '../idioma/idioma';
 import { apretarEnfoque, colores, moverEnfoque, otraPestana, unaMano, volver } from './comodo';
 import { nuevoCadaver, pasoCadaver, type Cadaver } from './cadaveres';
 import { Controles, type Aparato, type Pedido } from './controles';
@@ -781,6 +782,6 @@ const VOCES: Record<ClaseMuerto, [string, number, number]> = { tieso: ['gemido',
 const NUBES: [readonly [number, number, number], string, number, number][] = [[[0.56, 0.46, 1], 'sopla', 0.7, 0.8], [COLOR.verde, 'sopla', 0.35, 1.3], [COLOR.naranja, 'fuego', 0.6, 1], [[0.95, 0.62, 0.12], 'olla', 0.35, 0.6], [COLOR.cian, 'corriente', 0.5, 1.2], [[0.55, 1, 0.72], 'corro', 0.8, 1], [AGUA, 'ola', 0.9, 1.1], [[1, 0.62, 0.24], 'sarten', 0.35, 1.7], [[1, 0.36, 0.1], 'fuego', 0.5, 1.1], [COLOR.naranja, 'fuego', 0.3, 1.4]];
 const VESTIR: Record<ClaveMapa, (m: DatosMapa) => Vestido> = { plaza: vestirPlaza, puerto: vestirPuerto, cafetal: vestirCafetal, feria: vestirFeria };
 const BLANCA = new Float32Array(24).fill(1), NEGRO = [0, 0, 0.02] as const;
-const bajar = (s: string) => s[0].toLowerCase() + s.slice(1);
-export const lista = (l: string[]) => (l.length < 2 ? (l[0] ?? '') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1]);
+const bajar = (s: string) => { const q = t(s); return q[0].toLowerCase() + q.slice(1); };
+export const lista = (l: string[]) => (l.length < 2 ? t(l[0] ?? '') : l.slice(0, -1).map(t).join(', ') + t(' y ') + t(l[l.length - 1]));
 
