@@ -19,7 +19,7 @@ export interface Muerto {
 	brinca: number; atasco: number; ax: number; az: number;
 	ultimo: number; dolio: number;
 	/** Tics que le quedan ardiendo, envenenado, sangrando y dormido; de quién vienen, y clavos cargados que lleva encima. */
-	quema: number; veneno: number; sangra: number; dormido: number; mal: number; clavos: number;
+	quema: number; veneno: number; sangra: number; dormido: number; mal: number; clavos: number; /** Tics amarrado en una red, y mojado: la corriente le duele más. */ red: number; moja: number;
 	/** De Don Pala: qué está haciendo, cuánto lleva, cuánto aguanta antes de rendirse y si está furioso. */
 	plan: 0 | 1 | 2 | 3 | 4; pt: number; aguante: number; rendido: number; furia: boolean; descansa: number; vueltas: number;
 }
@@ -28,7 +28,7 @@ export function sacarMuerto(p: Partida, clase: ClaseMuerto, puerta: number, x?: 
 	const g = p.mundo.datos.puertas[puerta], a = p.azar, lado = a.entre(-2, 2), q = DUREZAS[p.reglas.dureza], corren = oleadaDe(p).sena === 'carrera', v = Math.round(vidaDe(clase, p.oleada, p.jugadores.length) * q.vida * (corren ? 0.75 : 1) * (esJefe(clase) && p.reglas.modo === 'desvelo' ? jefeDe(p.oleada) : 1));
 	const m: Muerto = {
 		id: p.sigue++, clase, x: x ?? g.x + (g.dz ? lado : a.entre(-1, 1)), z: z ?? g.z + (g.dx ? lado : a.entre(-1, 1)), vx: 0, vz: 0, ix: 0, iz: 0, giro: x === undefined ? Math.atan2(-g.dx, -g.dz) : a.entre(0, 6), vida: v, vidaMax: v, lapida: clase === 'lapidao' ? LAPIDA.vida : 0,
-		sale: esJefe(clase) ? 110 : 42, ataca: 0, contra: 0, obra: 0, enfria: 20, aturde: 0, lento: 0, congela: 0, aire: a.entre(0.86, 1.16) * (1 + 0.022 * Math.min(14, p.oleada - 1)) * q.paso * (corren ? 1.25 : 1), brinca: a.entero(60), atasco: 0, ax: 0, az: 0, ultimo: 0, dolio: -99, quema: 0, veneno: 0, sangra: 0, dormido: 0, mal: 0, clavos: 0, plan: 0, pt: 0, aguante: 520, rendido: 0, furia: false, descansa: 90, vueltas: 0
+		sale: esJefe(clase) ? 110 : 42, ataca: 0, contra: 0, obra: 0, enfria: 20, aturde: 0, lento: 0, congela: 0, aire: a.entre(0.86, 1.16) * (1 + 0.022 * Math.min(14, p.oleada - 1)) * q.paso * (corren ? 1.25 : 1), brinca: a.entero(60), atasco: 0, ax: 0, az: 0, ultimo: 0, dolio: -99, quema: 0, veneno: 0, sangra: 0, dormido: 0, mal: 0, clavos: 0, red: 0, moja: 0, plan: 0, pt: 0, aguante: 520, rendido: 0, furia: false, descansa: 90, vueltas: 0
 	};
 	p.muertos.push(m);
 	avisar(p, 'sale', m.id, 0, m.x, 0, m.z);

@@ -29,7 +29,10 @@ export const MEJORAS = {
 	suelta: { nombre: 'Mano suelta', que: 'Lanzas 15 % más seguido', max: 3, arma: 'lanza' },
 	mata: { nombre: 'Hierbabuena', que: 'Curas 25 % más', max: 3, de: 'curandera' },
 	humo: { nombre: 'Humo espeso', que: 'Tu Humo abarca y dura 25 % más', max: 2, de: 'curandera' },
-	corro: { nombre: 'Corro grande', que: 'Tu Corro abarca 25 % más', max: 2, de: 'curandera' }
+	corro: { nombre: 'Corro grande', que: 'Tu Corro abarca 25 % más', max: 2, de: 'curandera' },
+	malla: { nombre: 'Malla ancha', que: 'Tu Red abarca 20 % más', max: 2, de: 'pescador' },
+	marea: { nombre: 'Marea alta', que: 'Tu Ola es 30 % más ancha y fuerte', max: 2, de: 'pescador' },
+	nudo: { nombre: 'Nudo de pescador', que: 'Pegas 18 % más a los amarrados', max: 3, de: 'pescador' }
 } satisfies Record<string, Mejora>;
 export type ClaveMejora = keyof typeof MEJORAS;
 export const LISTA_MEJORAS = Object.keys(MEJORAS) as ClaveMejora[];

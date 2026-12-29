@@ -1,6 +1,6 @@
 // Lo que se queda contigo entre noches: hierro, armas, modificaciones y el árbol de cada clase.
 // Se guarda entre noches: cada una te deja un poco más fuerte.
-import { ARMAS, armasDe, costoNivel, costoRama, equipoSano, LISTA_ARMAS, LISTA_MODS, LISTA_RAMAS, MODS, modsDe, NIVEL_ARMA, puestos, RAMAS, type ClaveArma, type ClaveMod, type ClaveRama, type Equipo } from './armas';
+import { ARMAS, armasDe, costoNivel, costoRama, equipoSano, leQueda, LISTA_ARMAS, LISTA_MODS, LISTA_RAMAS, MODS, modsDe, NIVEL_ARMA, puestos, RAMAS, type ClaveArma, type ClaveMod, type ClaveRama, type Equipo } from './armas';
 import { LISTA_OFICIOS, type Oficio } from './datos';
 import { LISTA_MAPAS, type ClaveMapa } from './mundo';
 import { CADA_JEFE, DUREZAS, LISTA_DUREZAS, LISTA_MODOS, type Reglas } from './modos';
@@ -38,7 +38,7 @@ export function subirArma(p: Progreso, k: ClaveArma) { const n = p.armas[k]; if 
 export function comprarMod(p: Progreso, k: ClaveMod) { if (p.mods.includes(k)) return 'Ya es tuya'; const no = pagar(p, MODS[k].precio); if (!no) p.mods.push(k); return no; }
 /** Pone o quita. Si no hay puesto, cambia la más vieja. */
 export function ponerMod(p: Progreso, a: ClaveArma, k: ClaveMod) {
-	const n = puestos(p.armas[a] ?? 0), l = p.puesto[a] ?? []; if (!p.mods.includes(k)) return 'Primero cómprala'; if (MODS[k].tipo !== ARMAS[a].tipo) return 'No le queda a esta arma'; if (!n) return 'Sube el arma al nivel 2 para ponerle algo';
+	const n = puestos(p.armas[a] ?? 0), l = p.puesto[a] ?? []; if (!p.mods.includes(k)) return 'Primero cómprala'; if (!leQueda(a, k)) return 'No le queda a esta arma'; if (!n) return 'Sube el arma al nivel 2 para ponerle algo';
 	p.puesto[a] = l.includes(k) ? l.filter((x) => x !== k) : [...l, k].slice(-n); return '';
 }
 export function abrirRama(p: Progreso, k: ClaveRama) {
@@ -51,7 +51,7 @@ export function equipoDe(p: Progreso, o: Oficio): Equipo { const a = p.lleva[o];
 /** Lee lo guardado sin creerle: lo que no cuadre vuelve a su sitio. */
 export function progresoSano(d: unknown): Progreso {
 	const b = progresoNuevo(), q = (d && typeof d === 'object' ? d : {}) as Partial<Progreso>, num = (x: unknown, m: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(0, Math.min(m, Math.round(x))) : 0);
-	b.hierro = num(q.hierro, 99999); for (const k of LISTA_ARMAS) { const n = num(q.armas?.[k], NIVEL_ARMA); if (n) b.armas[k] = n; const l = q.puesto?.[k]; if (Array.isArray(l) && b.armas[k]) b.puesto[k] = modsDe(ARMAS[k].tipo).filter((m) => l.includes(m)).slice(0, puestos(b.armas[k]!)); }
+	b.hierro = num(q.hierro, 99999); for (const k of LISTA_ARMAS) { const n = num(q.armas?.[k], NIVEL_ARMA); if (n) b.armas[k] = n; const l = q.puesto?.[k]; if (Array.isArray(l) && b.armas[k]) b.puesto[k] = modsDe(k).filter((m) => l.includes(m)).slice(0, puestos(b.armas[k]!)); }
 	for (const a of LISTA_MAPAS) for (const modo of LISTA_MODOS) for (const dureza of LISTA_DUREZAS) { const k = marcaDe(a, { modo, dureza }), m = q.marcas?.[k]; if (m && num(m.veces, 99999)) b.marcas[k] = { llego: num(m.llego, 255), gano: num(m.gano, 99999), veces: num(m.veces, 99999) }; }
 	b.mods = Array.isArray(q.mods) ? LISTA_MODS.filter((m) => q.mods!.includes(m)) : [];
 	for (const o of LISTA_OFICIOS) { b.xp[o] = num(q.xp?.[o], 99999); const a = q.lleva?.[o]; if (a && armasDe(o).includes(a) && b.armas[a]) b.lleva[o] = a; b.ramas[o] = equipoSano(o, { ramas: q.ramas?.[o] }).ramas; if (puntos(b, o) < 0) b.ramas[o] = []; }

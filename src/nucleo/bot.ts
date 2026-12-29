@@ -66,7 +66,7 @@ export class Bot {
 		return Math.abs(d);
 	}
 	private pelear(p: Partida, j: Jugador, e: Entrada) {
-		const w = armaDe(j), melee = w.tipo === 'golpe', lanza = w.tipo === 'lanza', cura = j.oficio === 'curandera', corta = !!w.tiro && w.tiro.alcance < 20, m = this.mano, marcha = enProcesion(p), cx = marcha ? p.farol.x : 0, cz = marcha ? p.farol.z : 0;
+		const w = armaDe(j), melee = w.tipo === 'golpe', lanza = w.tipo === 'lanza', cura = j.oficio === 'curandera', corta = !!w.tiro && w.tiro.alcance < 21, m = this.mano, marcha = enProcesion(p), cx = marcha ? p.farol.x : 0, cz = marcha ? p.farol.z : 0;
 		if (--this.piensa <= 0) { this.piensa = 20 + this.z.entero(30); if (this.z.n() < 0.4) this.lado = -this.lado; this.error = (this.z.n() - 0.5) * 0.16 * (1.15 - m.punteria); }
 		// Escoge: lo cercano primero, y los que le soplan al farol pesan más.
 		let nota = Infinity; this.meta = null;
@@ -113,13 +113,14 @@ export class Bot {
 		e.atacar = melee ? d < a.radio + 2.6 && falla < 0.8 : falla < 0.14 + a.radio / Math.max(2, d) && d < (lanza ? 13 : corta ? 9 : 99);
 		if (j.oficio === 'herrera') { e.segundo = d > 3 && d < 11 && falla < 0.2; e.habilidad = (cerca >= 3 || esJefe(z.clase)) && d < 6 && falla < 0.5; }
 		else if (cura) { e.segundo = p.muertos.filter((q) => q.sale <= 0 && Math.hypot(q.x - z.x, q.z - z.z) < 3).length >= 3 && d < 10 && falla < 0.5; e.habilidad = j.vida < j.vidaMax * 0.45 || p.jugadores.some((q) => q !== j && !q.fuera && (q.derribo > 0 || q.vida < q.vidaMax * 0.4) && Math.hypot(q.x - j.x, q.z - j.z) < 4.5); }
+		else if (j.oficio === 'pescador') { const cuantos = (r: number) => p.muertos.filter((q) => q.sale <= 0 && Math.hypot(q.x - z.x, q.z - z.z) < r).length; e.segundo = d < 12 && falla < 0.5 && cuantos(3.2) >= 3; e.habilidad = d < 9 && falla < 0.35 && (cuantos(4) >= 5 || cerca >= 5 || (esJefe(z.clase) && cuantos(5) >= 3)); }
 		else { e.segundo = cerca >= 2; e.habilidad = p.muertos.length > 5 && d < 11 && falla < 0.3; }
 		if (cerca >= 4 && j.cargas > 0 && this.z.n() < 0.03 * m.reflejo) { e.esquivar = true; e.x = ex; e.z = ez; }
 	}
 }
-export const nombreBot = (o: Oficio, i: number) => ({ herrera: ['Chela', 'Fragua', 'Nita'], electricista: ['Voltio', 'Cusín', 'Tito'], curandera: ['Doña Mica', 'Altagracia', 'Yeya'] }[o])[i % 3];
+export const nombreBot = (o: Oficio, i: number) => ({ herrera: ['Chela', 'Fragua', 'Nita'], electricista: ['Voltio', 'Cusín', 'Tito'], curandera: ['Doña Mica', 'Altagracia', 'Yeya'], pescador: ['Don Chelo', 'Toño', 'Beto'] }[o])[i % 3];
 /** Las clases que mejor completan un equipo: primero las que faltan. */
 export function completar(hay: Oficio[], n: number): Oficio[] {
-	const r = [...hay]; while (r.length < n) r.push((['herrera', 'curandera', 'electricista'] as Oficio[]).sort((a, b) => r.filter((o) => o === a).length - r.filter((o) => o === b).length)[0]);
+	const r = [...hay]; while (r.length < n) r.push((['herrera', 'curandera', 'electricista', 'pescador'] as Oficio[]).sort((a, b) => r.filter((o) => o === a).length - r.filter((o) => o === b).length)[0]);
 	return r.slice(hay.length);
 }

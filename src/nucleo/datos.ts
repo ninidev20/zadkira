@@ -2,13 +2,14 @@
 export const TICS = 60, DT = 1 / TICS;
 
 // ── Gente ─────────────────────────────────────────────────────────────────────────────────────────
-export type Oficio = 'herrera' | 'electricista' | 'curandera';
+export type Oficio = 'herrera' | 'electricista' | 'curandera' | 'pescador';
 export interface DatosOficio { nombre: string; rol: string; que: string; vida: number; paso: number; segundo: string; habilidad: string; enfria2: number; enfria3: number }
 /** `rol`: para qué sirve en un equipo, dicho en dos palabras. */
 export const OFICIOS: Record<Oficio, DatosOficio> = {
 	herrera: { nombre: 'Herrera', rol: 'Aguanta y arregla', que: 'Pelea pegada a ellos. Resiste más, repara las obras y paga la mitad por las barricadas.', vida: 150, paso: 5.7, segundo: 'Herradura', habilidad: 'Yunque', enfria2: 200, enfria3: 480 },
 	electricista: { nombre: 'Electricista', rol: 'Tumba de lejos', que: 'Los para a distancia. Sus torretas cuestan menos y su corriente salta de uno a otro.', vida: 100, paso: 5.4, segundo: 'Corrientazo', habilidad: 'Cortocircuito', enfria2: 240, enfria3: 600 },
-	curandera: { nombre: 'Curandera', rol: 'Cura y levanta', que: 'Mantiene a todos de pie. Cura mientras pelea, duerme a los muertos y levanta a quien caiga.', vida: 115, paso: 5.5, segundo: 'Humo', habilidad: 'Corro', enfria2: 330, enfria3: 840 }
+	curandera: { nombre: 'Curandera', rol: 'Cura y levanta', que: 'Mantiene a todos de pie. Cura mientras pelea, duerme a los muertos y levanta a quien caiga.', vida: 115, paso: 5.5, segundo: 'Humo', habilidad: 'Corro', enfria2: 330, enfria3: 840 },
+	pescador: { nombre: 'Pescador', rol: 'Amarra y junta', que: 'Los junta y los amarra para que los demás los rematen. Su Ola se lleva a todos por delante.', vida: 120, paso: 5.6, segundo: 'Red', habilidad: 'Ola', enfria2: 270, enfria3: 660 }
 };
 export const LISTA_OFICIOS = Object.keys(OFICIOS) as Oficio[];
 export const CUERPO = { radio: 0.38, hombro: 1.25, alto: 1.75 };
@@ -26,6 +27,12 @@ export const CORTO = { alcance: 15, salto: 5.5, saltos: 7, dano: 58, aturde: 90,
 /** El Humo de la Curandera duerme; su Corro cura y levanta a quien esté adentro. */
 export const HUMO = { alcance: 12, radio: 2.8, dura: 170 };
 export const CORRO = { radio: 5, dura: 330 };
+
+/** La Red cae donde está el montón, los junta y los amarra. La Ola corre hacia el frente y se los lleva. */
+export const RED = { alcance: 13, radio: 3.2, dano: 14, dura: 105 };
+export const OLA = { v: 11.5, vive: 72, ancho: 2.7, dano: 34, aturde: 26, moja: 330 };
+/** Lo que duele de más la corriente en un mojado, y lo que un amarrado recibe de quien sea. */
+export const MOJADO = 1.6, AMARRADO = 1.12;
 
 // ── Obras ─────────────────────────────────────────────────────────────────────────────────────────
 export type ClaseObra = 'barricada' | 'abrojos' | 'torreta' | 'barril';
