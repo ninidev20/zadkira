@@ -27,7 +27,7 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 	await p.waitForTimeout(1200); await p.screenshot({ path: `${n}-1-menu.png` });
 	const revisa = async (donde: string) => { for (const m of await cabe(p)) fallas.push(`${w}×${h} ${donde}: ${m}`); };
 	await revisa('menú');
-	await p.locator('button.noche').click(); await p.waitForTimeout(400); await p.screenshot({ path: `${n}-2-noche.png` }); await revisa('tu noche'); await p.getByRole('button', { name: 'Listo' }).click();
+	await p.locator('button.noche:not(.hoy, .sigue)').click(); await p.waitForTimeout(400); await p.screenshot({ path: `${n}-2-noche.png` }); await revisa('tu noche'); await p.getByRole('button', { name: 'Listo' }).click();
 	await p.locator('.taller').first().click(); await p.waitForTimeout(400); await p.screenshot({ path: `${n}-2-taller.png` }); await revisa('taller'); await j(p, 'j.taller = false');
 	await p.locator('.jugar').click(); await p.waitForTimeout(1500); assert.equal(await j(p, 'return j.pantalla'), 'jugando'); await p.screenshot({ path: `${n}-3-prepara.png` }); assert.equal(await j(p, 'return j.guiando'), true); if (dedos) await revisa('jugando');
 	const antes = await j(p, 'return [j.yo.x, j.yo.z]');
