@@ -637,6 +637,7 @@ export const INGLES: Record<string, string> = {
 	'30 % más de clavos': '30% more nails',
 	'Alambre de púas': 'Barbed Wire',
 	'Tus barricadas cortan a quien les pega': 'Barricades hurt attackers',
+	'Contamos cuánta gente juega, sin saber quién eres': 'We count how many people play, without knowing who you are',
 	'Aceite fino': 'Fine Oil',
 	'Tus torretas disparan 35 % más rápido': 'Your turrets shoot 35% faster',
 	'Golpe de campana': 'Bell Strike',

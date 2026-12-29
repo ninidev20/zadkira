@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import type { Juego } from '../juego/juego.svelte';
+	import { cual } from '../idioma/idioma';
+	import { cuantaGente } from '../juego/latido';
 	import { NOMBRE } from '../nombre';
 	import { LISTA_OFICIOS, OFICIOS, type Oficio } from '../nucleo/datos';
 	import type { Con } from '../juego/ajustes';
@@ -16,6 +19,7 @@
 	import { IR, PODERES } from './iconos';
 	let { j }: { j: Juego } = $props();
 	let hoja = $state<'' | 'ajustes' | 'como' | 'noche' | 'hoy' | 'cuaderno'>(''), codigo = $state('');
+	let gente = $state(''); onMount(async () => { gente = await cuantaGente(cual(j.ajustes.idioma)); });
 	const o = $derived(OFICIOS[j.ajustes.oficio]);
 	const donde = $derived(MAPAS[j.ajustes.mapa]().nombre), junta = $derived(j.ajustes.companeros ? (j.ajustes.companeros === 1 ? 'con un compañero' : 'con tres compañeros') : 'sin compañeros');
 	const con = $derived(j.ajustes.con), limpio = $derived(codigo.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6));
@@ -60,7 +64,7 @@
 			<button onclick={() => (hoja = 'cuaderno')}>Cuaderno</button>
 			<button onclick={() => (hoja = 'ajustes')}>Ajustes</button>
 		</nav>
-		{#if j.marca}<p class="mejor">{j.marca.gano ? `Aquí has visto amanecer ${j.marca.gano === 1 ? 'una vez' : `${j.marca.gano} veces`}` : `Lo más lejos aquí: campanada ${j.marca.llego}`}</p>{/if}
+		{#if j.marca}<p class="mejor">{j.marca.gano ? `Aquí has visto amanecer ${j.marca.gano === 1 ? 'una vez' : `${j.marca.gano} veces`}` : `Lo más lejos aquí: campanada ${j.marca.llego}`}{gente && ` · ${gente}`}</p>{:else if gente}<p class="mejor">{gente}</p>{/if}
 	</section>
 </main>
 
@@ -108,7 +112,7 @@
 	.cual { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; } .hoy b { white-space: nowrap; } .hoy small { color: var(--flor); white-space: nowrap; } .van { color: var(--flor); font-weight: 700; }
 	.ficha b { color: var(--flor); }
 	nav { display: flex; justify-content: space-between; } nav button { min-height: 44px; padding: 4px 6px; font-weight: 600; text-shadow: 0 1px 4px #000; } nav button:hover { color: var(--flor); }
-	.mejor { text-align: center; color: var(--humo); font-size: 14px; }
+	.mejor { text-align: center; color: var(--hueso); font-size: 14px; text-shadow: 0 1px 4px #000; }
 	.con { display: grid; grid-template-columns: 2fr 3fr 3fr; gap: 4px; } .con button { min-height: 46px; padding: 4px 2px; font-weight: 700; font-size: 17px; background: #1b1130d9; color: var(--humo); } .con .va { background: var(--flor); color: #1d0b38; }
 	.datos { display: flex; gap: 8px; } .datos label { flex: 1 1 0; min-width: 0; font-size: 14px; color: var(--humo); gap: 2px; } .explica, .apagado { font-size: 15px; background: #1b1130d9; padding: 7px 12px; } .jugar:disabled { opacity: .5; }
 	label { display: grid; gap: 4px; } .datos input { background: #1b1130e6; color: var(--hueso); } input { font: inherit; color: inherit; background: #ffffff14; border: 0; padding: 10px; min-height: 46px; width: 100%; }

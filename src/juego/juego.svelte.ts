@@ -1,4 +1,5 @@
 // Junta todo: lee los controles, avanza la partida, mueve la cámara, dibuja, suena y le cuenta a la interfaz.
+import { empezoPartida } from './latido';
 import { huesosNuevos, enArma, enHueso, posarMuerto, posarPersona } from '../motor/animar';
 import { altar, ancla, escudo, farolito, frasco, H, herradura, malla, matojo, MOLDES, muerto, obra as moldeObra, ola, pala, plato, paletaMuerto, persona, piedra, vecino } from '../motor/figuras';
 import { escala, giroXYZ, hacia, mezclar, topar } from '../motor/mates';
@@ -301,6 +302,7 @@ export class Juego {
 		const i = toca(h, this.guia); if (i === this.guia) return; this.guia = i; sonar('campanita', 0.45); if (i >= PASOS.length) this.saltarGuia(); this.contar();
 	}
 	private entrarAPlaza() {
+		empezoPartida();
 		this.esLaGuardada = this.expuesta = false; this.muestra = ''; this.guia = -1;
 		this.controles.giro = 0; this.controles.alza = -0.1; this.anduvo = this.puso = this.pego = 0; this.alba = 0; this.fin = null;
 		this.pantalla = 'jugando'; this.controles.activo = true; this.controles.soltarTodo(); this.controles.atrapar();
