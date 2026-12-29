@@ -40,7 +40,7 @@ export function acomodar(w: number, h: number, tactil: boolean, o: Orilla = ORIL
 	for (const i of OBRAS6) r[`obra${i}`] = { x: mx + ((i - 1) % n) * (ow + 6), y: tactil && i < 4 ? piso - oh - 6 : piso, w: ow, h: oh };
 	r.voltear = c(ax - d(142), ay - d(40), d(48));
 	// Las tres mejoras: una sobre otra con el teléfono parado, en fila si está acostado o con teclado.
-	if (!tactil) { const cw = Math.min(720, w - 24), ch = 118; r.cartas = { x: Math.round((w - cw) / 2), y: B - ch, w: cw, h: ch }; }
+	if (!tactil) { const cw = Math.min(720, w - 24), ch = 128; r.cartas = { x: Math.round((w - cw) / 2), y: B - ch, w: cw, h: ch }; }
 	else if (parado) { const y = r.aviso.y, alto = Math.min(200, ay - d(124) - d(26) - 8 - y); r.cartas = { x: o.izq, y, w: w - o.izq - o.der, h: alto }; }
 	else { const x = r.clavos.x + r.clavos.w + 8, y = bajo + 4, cw = w - 2 * x; r.cartas = { x, y, w: cw, h: Math.min(104, ay - d(124) - d(26) - 6 - y) }; }
 	// Para zurdos la mano de pelear va a la izquierda: se voltea lo de las manos y lo de arriba queda igual.
