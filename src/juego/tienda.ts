@@ -14,14 +14,15 @@ export const DEMO = { mapas: ['plaza'] as ClaveMapa[], oficios: ['herrera', 'ele
 /** Lo que se dice mientras el sitio no lo venda: sin precio y sin botón. */
 const PRONTO: Tienda = { precio: '', pronto: true };
 const JUEGO = 'zadkira', API = '/cuenta/api/', YA = LLAVE + ':tienda';
-export const CUENTA = '/cuenta', COMPRAR = `/cuenta?comprar=${JUEGO}`;
+/** `volver` hace que el sitio regrese aquí al terminar de entrar. */
+export const ENTRAR = `/cuenta?volver=${JUEGO}`, CUENTA = '/cuenta', COMPRAR = `/cuenta?comprar=${JUEGO}`;
 /** Solo el sitio tiene cuenta: la página suelta y la de prueba van completas. */
 export const enSitio = () => typeof location === 'object' && /^\/zadkira(\/|$)/.test(location.pathname);
 
 export interface Noticia { tienda: Tienda | null; cuenta: Cuenta | null; hay: boolean }
 const NADA: Noticia = { tienda: null, cuenta: null, hay: false };
 /** Lo último que se supo: así nadie ve candados que no le tocan, ni al revés, mientras contesta el sitio. */
-export function recordar(): Noticia { if (!enSitio()) return NADA; const nuevo = { ...NADA, tienda: PRONTO }; try { const d = JSON.parse(localStorage.getItem(YA) ?? 'null') as Noticia | null; return d && typeof d === 'object' ? { ...nuevo, ...d } : nuevo; } catch { return nuevo; } }
+export function recordar(): Noticia { if (!enSitio()) return NADA; const nuevo = { ...NADA, tienda: PRONTO, hay: true }; try { const d = JSON.parse(localStorage.getItem(YA) ?? 'null') as Noticia | null; return d && typeof d === 'object' ? { ...nuevo, ...d } : nuevo; } catch { return nuevo; } }
 /** Pregunta en el sitio. Nulo si no contestó: se sigue con lo último que se supo. */
 export async function preguntar(): Promise<Noticia | null> {
 	if (!enSitio()) return null;

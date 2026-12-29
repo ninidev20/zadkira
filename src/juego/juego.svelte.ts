@@ -31,7 +31,7 @@ import { Linea } from '../red/linea';
 import { type Ajustes, guardarAjustes, guardarProgreso, leerAjustes, leerCopia, leerProgreso, sacarCopia } from './ajustes';
 import { Anota } from './anota';
 import { t } from '../idioma/idioma';
-import { DEMO, enSitio, type Noticia, preguntar, recordar, sincronizar, subir } from './tienda';
+import { CUENTA, DEMO, ENTRAR, enSitio, type Noticia, preguntar, recordar, sincronizar, subir } from './tienda';
 import { apretarEnfoque, colores, moverEnfoque, otraPestana, unaMano, volver } from './comodo';
 import { nuevoCadaver, pasoCadaver, type Cadaver } from './cadaveres';
 import { Controles, type Aparato, type Pedido } from './controles';
@@ -75,6 +75,8 @@ export class Juego {
 	get cuenta() { return this.noticia.cuenta; }
 	/** Si el sitio tiene cuentas, aunque aquí nadie haya entrado. */
 	get hayCuenta() { return this.noticia.hay; }
+	/** Cómo se va a la cuenta: desde el menú en la misma pestaña, y a media noche en otra, para no perderla. */
+	get puerta() { return this.pantalla === 'menu' ? { href: ENTRAR } : { href: CUENTA, target: '_blank', rel: 'noopener' }; }
 	get demo() { return !!this.noticia.tienda && !this.noticia.cuenta?.comprado; }
 	/** Si algo se puede escoger. En la sala de alguien que lo compró se juega con todo lo de esa sala. */
 	abierto(q: { mapa?: ClaveMapa; oficio?: Oficio; modo?: ClaveModo; dureza?: Dureza }) { return !this.demo || ((!q.mapa || DEMO.mapas.includes(q.mapa)) && (!q.oficio || DEMO.oficios.includes(q.oficio)) && (!q.modo || DEMO.modos.includes(q.modo)) && (!q.dureza || DEMO.durezas.includes(q.dureza))); }

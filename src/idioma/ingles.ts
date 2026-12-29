@@ -315,6 +315,8 @@ export const INGLES: Record<string, string> = {
 	'Lo que ya ganaste sigue contigo.': 'What you\'ve earned stays with you.',
 	'Muy pronto. Todavía no se puede comprar.': 'Coming soon. It isn\'t on sale yet.',
 	'{0}, un solo pago. Las ventas son finales, salvo lo que exija la ley de tu país.': '{0}, one payment. All sales are final, except where your local law says otherwise.',
+	'Iniciar sesión': 'Sign in',
+	'Tu cuenta: {0}': 'Your account: {0}',
 	'Ya lo compré': 'I already bought it',
 	'Seguir con la demo': 'Keep playing the demo',
 	'Hay tres mapas, cuatro clases y dos modos más.': 'There are three more maps, four more classes and two more modes.',

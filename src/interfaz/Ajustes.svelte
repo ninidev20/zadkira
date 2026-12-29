@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
-	import { CUENTA } from '../juego/tienda';
 	import Teclas from './Teclas.svelte';
 	let { j }: { j: Juego } = $props();
 	const a = $derived(j.ajustes);
@@ -30,7 +29,7 @@
 	{#if j.aparato !== 'tactil'}<button class="flaco" aria-expanded={abre === 'teclas'} onclick={() => abrir('teclas')}>Teclas</button>{/if}
 	<button class="flaco" aria-expanded={abre === 'copia'} onclick={() => abrir('copia')}>Copia de lo tuyo</button>
 </div>
-{#if j.cuenta}<p>Entraste como {j.cuenta.nombre}: lo que ganas también se guarda en tu cuenta.</p>{:else if j.hayCuenta}<p><a href={CUENTA} target="_blank" rel="noopener">Entra a tu cuenta</a> y lo que ganas te sigue a otros aparatos.</p>{/if}
+{#if j.cuenta}<p>Entraste como {j.cuenta.nombre}: lo que ganas también se guarda en tu cuenta.</p>{:else if j.hayCuenta}<p><a {...j.puerta}>Entra a tu cuenta</a> y lo que ganas te sigue a otros aparatos.</p>{/if}
 <p><a href="https://ninidev20.dev/privacidad" target="_blank">Contamos cuánta gente juega, sin saber quién eres</a></p>
 {#if abre === 'teclas'}<Teclas {j} />
 {:else if abre === 'copia'}
