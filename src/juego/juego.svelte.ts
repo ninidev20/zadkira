@@ -27,6 +27,7 @@ import { codigoNuevo, esCodigo, SENAS_RAPIDAS, type DeAlla } from '../red/cable'
 import { Linea } from '../red/linea';
 import { type Ajustes, guardarAjustes, guardarProgreso, leerAjustes, leerCopia, leerProgreso, sacarCopia } from './ajustes';
 import { Anota } from './anota';
+import { apretarEnfoque, colores, moverEnfoque, otraPestana, unaMano, volver } from './comodo';
 import { nuevoCadaver, pasoCadaver, type Cadaver } from './cadaveres';
 import { Controles, type Aparato, type Pedido } from './controles';
 import { COLOR, Efectos, marcar, plano, sprite, uv } from './efectos';
@@ -52,7 +53,7 @@ export interface Hud {
 }
 export interface Final { gana: boolean; oleada: number; bajas: number; tiempo: number; porque: 'farol' | 'gente' | 'sueno' | ''; de: number; donde: string; como: Reglas; mejor: boolean; /** Lo que te llevas de esta noche. */ hierro: number; xp: number; nivel: number; subio: boolean; logros: ClaveLogro[]; /** El que falta más poco. */ cerca: { k: ClaveLogro; va: number; pide: number } | null; /** Acaba de completar los cuatro mapas. */ final: boolean; /** Era la noche del día. */ dia: boolean; gente: { nombre: string; oficio: Oficio; bajas: number; yo: boolean }[] }
 interface Actor { x: number; z: number; giro: number; mira: number; fase: number; corre: number; dx: number; dz: number; b: Float32Array; arma: Float32Array; duele: number; golpe: number; tras: number; tiro: number; visto: number; tumba: number; atacando: number; paso: number }
-export const FINURAS: Record<'baja' | 'media' | 'alta', Finura & { dpr: number; chispas: number }> = { baja: { luces: 4, sombras: 0, dpr: 0.85, chispas: 0.5 }, media: { luces: 8, sombras: 1024, dpr: 1.3, chispas: 0.8 }, alta: { luces: 8, sombras: 2048, dpr: 2, chispas: 1 } };
+export const FINURAS: Record<'minima' | 'baja' | 'media' | 'alta', Finura & { dpr: number; chispas: number }> = { minima: { luces: 4, sombras: 0, dpr: 0.55, chispas: 0.3 }, baja: { luces: 4, sombras: 0, dpr: 0.85, chispas: 0.5 }, media: { luces: 8, sombras: 1024, dpr: 1.3, chispas: 0.8 }, alta: { luces: 8, sombras: 2048, dpr: 2, chispas: 1 } };
 const VACIO: Hud = { arma: 'mazo', tiro: false, vida: 1, vidaMax: 1, tumbado: 0, ayuda: 0, velas: 1, farol: 1, oleada: 1, de: 8, fase: 'prepara', reloj: 0, quedan: 0, puertas: [], clavos: 0, balas: 0, cargador: 1, recarga: 0, e2: 0, e3: 0, cargas: 2, tope: 2, ofrece: [], mias: [], obra: 0, obras: [], noObra: '', jefe: null, peligros: [], mira: false, listo: false, consejo: '', paso: -1, pasos: PASOS.length, sinPrisa: false, soplan: false, gente: [], llaman: [], marcha: null, juego: null };
 
 export class Juego {
@@ -101,7 +102,7 @@ export class Juego {
 	private elige = -1; private quiereListo = false;
 	private alba = 0; private llama = 1; private sonado = new Map<string, number>(); private aviso = 0; private sopla = 0;
 	private anduvo = 0; private puso = 0; private pego = 0;
-	private medida = { n: 0, suma: 0, nivel: 'alta' as 'baja' | 'media' | 'alta' };
+	private medida = { n: 0, suma: 0, nivel: 'alta' as 'minima' | 'baja' | 'media' | 'alta' };
 	/** Para medir y contar: milisegundos hasta poder jugar. */
 	arranque = 0;
 
@@ -115,7 +116,7 @@ export class Juego {
 		if (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) this.controles.usa('tactil');
 		const oculto = () => { if (document.hidden) { this.pausar(); if (this.p.fase === 'prepara') this.dejarGuardada(); } };
 		document.addEventListener('visibilitychange', oculto);
-		ponerVolumen(this.ajustes.sonido, this.ajustes.musica, this.ajustes.ambiente);
+		ponerVolumen(this.ajustes.sonido, this.ajustes.musica, this.ajustes.ambiente); colores(this.ajustes.claros);
 		// Mientras no haya servidor, esto va vacío y el menú lo dice. En la máquina de uno se puede apuntar al local.
 		const lugar = document.querySelector('meta[name="zadkira:servidor"]')?.getAttribute('content') ?? '', local = location.hash.match(/^#local-(\d{2,5})(?:-sala-(\w+))?$/);
 		this.servidor = local && /^(localhost|127\.0\.0\.1|juego\.prueba)$/.test(location.hostname) ? `http://localhost:${local[1]}` : lugar && new URL(lugar, location.href).href;
@@ -202,8 +203,8 @@ export class Juego {
 	mapa(id: ClaveMapa) { this.elegir({ mapa: id }); }
 	/** Dónde y cómo se juega: en una sala, lo escoge quien la hizo y se le cuenta a los demás. */
 	elegir(q: { mapa?: ClaveMapa; llenar?: boolean } & Partial<Reglas>) { const era = this.ajustes.mapa; Object.assign(this.ajustes, q); this.guardar(); if (this.linea) this.linea.di({ q: 'reglas', mapa: this.ajustes.mapa, reglas: this.reglas, llenar: this.ajustes.llenar }); else if (this.quieta && era !== this.ajustes.mapa) this.vitrina(); }
-	private afinar() { const f = FINURAS[this.medida.nivel]; this.pintor.afinar(f); this.efectos.cuanto = f.chispas; }
-	guardar() { guardarAjustes($state.snapshot(this.ajustes)); ponerVolumen(this.ajustes.sonido, this.ajustes.musica, this.ajustes.ambiente); const q = this.ajustes.calidad; if (q !== 'auto' && q !== this.medida.nivel) { this.medida.nivel = q; this.afinar(); } }
+	private afinar() { const f = FINURAS[this.medida.nivel]; this.lienzo.style.imageRendering = this.medida.nivel === 'minima' ? 'pixelated' : ''; this.pintor.afinar(f); this.efectos.cuanto = f.chispas; }
+	guardar() { colores(this.ajustes.claros); guardarAjustes($state.snapshot(this.ajustes)); ponerVolumen(this.ajustes.sonido, this.ajustes.musica, this.ajustes.ambiente); const q = this.ajustes.calidad; if (q !== 'auto' && q !== this.medida.nivel) { this.medida.nivel = q; this.afinar(); } }
 
 	// ── Partida ───────────────────────────────────────────────────────────────────────────────────
 	private vitrina() {
@@ -318,8 +319,10 @@ export class Juego {
 	// ── Cada cuadro ───────────────────────────────────────────────────────────────────────────────
 	private vuelta(ms: number) {
 		if (this.perdido) return;
+		// En los menús del teléfono, o si se pidió ahorrar, basta con dibujar un cuadro de cada dos.
+		if (this.reloj && ms - this.reloj < 30 && ms > this.reloj && (this.ajustes.ahorra || (this.quieta && this.aparato === 'tactil'))) return;
 		const crudo = this.reloj ? (ms - this.reloj) / 1000 : 0.016, dt = Math.min(0.1, Math.max(0.001, crudo)); this.reloj = ms; this.cuadro++;
-		this.medir(crudo); this.tamano();
+		this.medir(crudo); this.tamano(); if (this.pantalla !== 'jugando' && !this.cierra) this.controles.navegar(dt, this.enMenus);
 		if (this.pantalla === 'pausa' && !this.linea) return;
 		this.t += dt;
 		if (this.cierra > 0 && (this.cierra -= dt) <= 0) { this.pantalla = 'fin'; this.controles.activo = false; this.controles.soltarTodo(); this.controles.soltar(); }
@@ -336,6 +339,7 @@ export class Juego {
 		this.oirse(dt);
 		if (this.dolor > 0) this.dolor = Math.max(0, this.dolor - dt * 1.6);
 	}
+	private enMenus = { mueve: moverEnfoque, aprieta: apretarEnfoque, pestana: otraPestana, vuelve: () => { if (this.pantalla === 'pausa') this.seguir(); else volver(); }, sigue: () => { if (this.pantalla === 'pausa') this.seguir(); } };
 	private vocea = 0; private arde = 0; private late = 0; private dijo = new Map<number, number>();
 	/** Música, fondo, las voces de los que andan cerca y cómo está el farol. */
 	private oirse(dt: number) {
@@ -358,7 +362,7 @@ export class Juego {
 		const m = this.medida; m.n++; m.suma += s;
 		if (m.n < 100) return;
 		// Si le cuesta, baja un escalón. Nunca sube solo: subir y bajar marea más que verse sencillo.
-		if (m.suma / m.n > 1 / 42 && m.nivel !== 'baja') { m.nivel = m.nivel === 'alta' ? 'media' : 'baja'; this.afinar(); }
+		const va = m.suma / m.n, corto = this.ajustes.ahorra ? 1 / 25 : 1 / 42; if (va > corto && m.nivel !== 'minima' && (m.nivel !== 'baja' || va > 1 / 34)) { m.nivel = m.nivel === 'alta' ? 'media' : m.nivel === 'media' ? 'baja' : 'minima'; this.afinar(); }
 		m.n = 0; m.suma = 0;
 	}
 	private tamano() {
@@ -374,6 +378,7 @@ export class Juego {
 		if (e.construir) this.obrar(this.construye || 1); if (e.voltear) this.voltear(); if (e.cargar && !this.construye) this.cargar(); if (e.listo) this.quiereListo = true;
 		if (this.construye && (e.cancelar || (e.segundo && this.aparato === 'teclado'))) { this.construye = 0; e.segundo = false; this.repite = 12; }
 		if (this.construye && h.obras[this.construye - 1]?.no && this.repite <= 0 && this.puso > 0 && this.yo.clavos < h.obras[this.construye - 1].precio) this.construye = 0;
+		if (this.ajustes.unaMano && !this.construye && !carga(this.p, this.yo) && dePie(this.yo)) { const q = unaMano(this.p, this.yo, this.controles.giro, e.mx, dt); this.controles.giro = q.giro; e.atacar ||= q.ataca; this.controles.alza = hacia(this.controles.alza, -0.14, 1.5, dt); }
 		this.pedido = e; this.apuntar();
 	}
 	/** Convierte el centro de la pantalla en hacia dónde salen los clavos y los golpes. */
@@ -383,7 +388,7 @@ export class Juego {
 		const s = Math.max(0, (j.x - c.x) * dx + (j.z - c.z) * dz) + 0.4, x = c.x + dx * s, y = c.y + dy * s, z = c.z + dz * s;
 		const d = y > 0 ? this.mundo.rayo(x, y, z, dx, dy, dz, 40).d : 20, q = tocados(this.p, x, y, z, dx, dy, dz, d, this.aparato === 'teclado' ? 0.08 : 0.2)[0], l = q ? q.d + 0.25 : d;
 		let px = x + dx * l, py = Math.max(0.05, y + dy * l), pz = z + dz * l; this.apuntado = q?.z ?? null;
-		const ayuda = this.aparato !== 'teclado', cerca = armaDe(j).tipo === 'golpe';
+		const ayuda = this.aparato !== 'teclado' || this.ajustes.unaMano, cerca = armaDe(j).tipo === 'golpe';
 		if (ayuda && !this.construye) {
 			// Con dedos o control la puntería se va hacia quien esté más cerca de la cruz.
 			if (cerca) { const m = enAbanico(this.p, j, g, 3.6, 2) ?? null; if (m) { px = m.x; pz = m.z; py = 1; } }
@@ -537,7 +542,7 @@ export class Juego {
 		const c = this.cam;
 		if (this.quieta && this.muestra) { this.retratar(dt); return; }
 		if (this.quieta) {
-			const parado = this.pintor.alto > this.pintor.ancho, s = VITRINA[this.ajustes.oficio], d = parado ? 5.4 : 3.9, r = Math.sin(this.t * 0.22) * 0.05;
+			const parado = this.pintor.alto > this.pintor.ancho, s = VITRINA[this.ajustes.oficio], d = parado ? 5.4 : 3.9, r = this.ajustes.temblor ? Math.sin(this.t * 0.22) * 0.05 : 0;
 			c.x = hacia(c.x, (parado ? topar(s * 0.72, s - 0.45, s + 0.45) : topar(s * 0.6 - 1.05, s - 1.7, s - 0.5)) + r * 6, 3, dt); c.y = hacia(c.y, parado ? 1.5 : 1.42, 3, dt); c.z = hacia(c.z, 5.4 + d, 3, dt); c.giro = hacia(c.giro, r, 3, dt); c.alza = hacia(c.alza, parado ? -0.13 : -0.03, 3, dt); c.fov = parado ? 1.15 : 0.92; c.ladeo = 0; return;
 		}
 		const j = this.yo, a = this.antes.get(j.id), e = this.linea?.desvio, x = (a ? mezclar(a.x, j.x, k) : j.x) + (e?.x ?? 0), z = (a ? mezclar(a.z, j.z, k) : j.z) + (e?.z ?? 0), g = this.controles.giro, al = this.controles.alza, parado = this.pintor.alto > this.pintor.ancho;
@@ -551,7 +556,7 @@ export class Juego {
 		this.susto = Math.max(0, this.susto - dt * 2.1); this.patada = hacia(this.patada, 0, 14, dt);
 		const s = this.ajustes.temblor ? this.susto ** 2 : 0, n = (v: number) => Math.sin(this.t * 47 + v * 9) * 0.6 + Math.sin(this.t * 83 + v * 5) * 0.4;
 		c.giro = g + n(1) * s * 0.05; c.alza = al + n(2) * s * 0.05 + this.patada * 0.006; c.ladeo = n(3) * s * 0.06; c.x += n(4) * s * 0.16; c.y += n(5) * s * 0.14;
-		c.fov = (parado ? 1.24 : 1.08) + this.patada * 0.012 + (j.esquive > 0 ? 0.03 : 0); oir(x, 1.5, z, g);
+		c.fov = (parado ? 1.24 : 1.08) + (this.ajustes.temblor ? this.patada * 0.012 : 0) + (j.esquive > 0 ? 0.03 : 0); oir(x, 1.5, z, g);
 	}
 
 	// ── Dibujo ────────────────────────────────────────────────────────────────────────────────────

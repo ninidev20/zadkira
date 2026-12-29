@@ -15,9 +15,13 @@
 	<label><span>Ambiente</span><input type="range" min="0" max="1" step="0.05" bind:value={a.ambiente} /></label>
 	{#if j.aparato === 'tactil'}<label><span>Rapidez del dedo</span><input type="range" min="0.4" max="2.2" step="0.05" bind:value={a.dedo} /></label>
 	{:else}<label><span>Rapidez del ratón</span><input type="range" min="0.2" max="3" step="0.05" bind:value={a.raton} /></label>{/if}
-	<label><span>Gráficos</span><select bind:value={a.calidad}><option value="auto">Automáticos</option><option value="alta">Altos</option><option value="media">Medios</option><option value="baja">Sencillos</option></select></label>
+	<label><span>Gráficos</span><select bind:value={a.calidad}><option value="auto">Automáticos</option><option value="alta">Altos</option><option value="media">Medios</option><option value="baja">Sencillos</option><option value="minima">Mínimos</option></select></label>
+	<label><span>Gastar menos batería</span><input type="checkbox" bind:checked={a.ahorra} /></label>
+	<label><span>Letra grande</span><input type="checkbox" bind:checked={a.letra} /></label>
+	<label><span>Amarillo y azul en vez de rojo y verde</span><input type="checkbox" bind:checked={a.claros} /></label>
+	<label><span>Jugar con una mano<small>Tú caminas; mirar y pegar van solos</small></span><input type="checkbox" bind:checked={a.unaMano} /></label>
 	<label><span>Mirar al revés</span><input type="checkbox" bind:checked={a.invertir} /></label>
-	<label><span>La pantalla tiembla</span><input type="checkbox" bind:checked={a.temblor} /></label>
+	<label><span>La pantalla se mueve y tiembla</span><input type="checkbox" bind:checked={a.temblor} /></label>
 	{#if j.aparato === 'tactil'}<label><span>Soy de mano izquierda</span><input type="checkbox" bind:checked={a.zurdo} /></label>{/if}
 </div>
 <div class="mas">
@@ -38,5 +42,6 @@
 	input[type='range'] { width: 100%; accent-color: var(--flor); height: 32px; }
 	input[type='checkbox'] { width: 24px; height: 24px; accent-color: var(--flor); justify-self: end; }
 	.mas { display: flex; gap: 8px; } .mas button { flex: 1 1 0; } p { font-size: 15px; } textarea { font: 14px/1.3 ui-monospace, monospace; color: inherit; background: #ffffff14; border: 0; padding: 10px; width: 100%; resize: vertical; user-select: text; }
+	small { display: block; font-size: 14px; color: var(--humo); } label:has([type='checkbox']) { grid-template-columns: minmax(0, 1fr) auto; }
 	select { font: inherit; color: inherit; background: #ffffff14; border: 0; padding: 10px; min-height: 44px; } option { background: var(--noche2); }
 </style>
