@@ -13,7 +13,7 @@ Se paga una vez y te llevas esto:
 | Armas, cada una pelea distinto | 6 | 18 ° | 9 |
 | Modificaciones que cambian el arma | 8 | 16 ° | 12 |
 | Mejoras del árbol de clase | 18 | 54 ° | 27 |
-| Mapas | La Plaza | 4 °: Plaza, Puerto, Cafetal y Feria | 2 |
+| Mapas | La Plaza | 4 °: Plaza, Puerto, Cafetal y Feria | 3 |
 | Jefes | Don Pala | 4 ° | 2 |
 | Muertos distintos, sin contar jefes | 4 | 8 ° | 4 |
 | Modos | Noche | 3 °: Noche, Desvelo y Procesión | 3 |
@@ -62,8 +62,9 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 - **Entra:** la cuarta clase. Amarra y junta: Arpón, Remo y Atarraya; Red y Ola; nueve mejoras en tres ramas; cuatro modificaciones nuevas, solo para él.
 - **Lista cuando:** un equipo con él juega distinto que uno sin él: a los amarrados les duele más con cualquier arma, y a los mojados la corriente les duele 60 % más.
 
-### 0.8 · El Cafetal
-- **Entra:** el tercer mapa, en ladera, con neblina y matas que tapan la vista; su jefe; dos muertos nuevos, uno que se esconde y uno que protege a los demás; el reflector como obra.
+### ✓ 0.8 · El Cafetal
+- **Entra:** el tercer mapa, en ladera, con neblina y matas que tapan la vista pero dejan pasar los tiros; La Tulivieja, la de la leyenda ° (su llanto pega en un aro y pegado a ella no hace nada); el Matojo, que se hace mata mientras lo miran, y el Toldero, que cubre a los demás; el Reflector como obra, desde ya en todos los mapas °.
+- **Quedó así:** la ladera se ve (terrazas al norte, valle al sur), pero se pelea en plano: el combate, los compañeros y la red no conocen alturas y no hace falta °.
 - **Lista cuando:** se gana en los tres modos y nadie lo confunde con los otros mapas.
 
 ### 0.9 · La Bombera y el Cocinero

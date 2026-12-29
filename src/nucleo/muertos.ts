@@ -1,5 +1,5 @@
 // Los que salen del cementerio: a quién buscan, por dónde caminan y cómo pegan.
-import { ABROJOS, DT, esJefe, LAPIDA, MUERTOS, SOPLO, vidaDe, type ClaseMuerto } from './datos';
+import { ABROJOS, DT, ESCONDE, esJefe, REFLECTOR, LAPIDA, MUERTOS, SOPLO, vidaDe, type ClaseMuerto } from './datos';
 import { moverJefe } from './jefe';
 import { celda, centro, sacar } from './mundo';
 import { DUREZAS, jefeDe } from './modos';
@@ -19,7 +19,7 @@ export interface Muerto {
 	brinca: number; atasco: number; ax: number; az: number;
 	ultimo: number; dolio: number;
 	/** Tics que le quedan ardiendo, envenenado, sangrando y dormido; de quién vienen, y clavos cargados que lleva encima. */
-	quema: number; veneno: number; sangra: number; dormido: number; mal: number; clavos: number; /** Tics amarrado en una red, y mojado: la corriente le duele más. */ red: number; moja: number;
+	quema: number; veneno: number; sangra: number; dormido: number; mal: number; clavos: number; /** Tics amarrado en una red, y mojado: la corriente le duele más. */ red: number; moja: number; /** Tics que le queda la luz de un Reflector encima. */ alumbra: number; /** Del Matojo: si ahora mismo es una mata, y cuánto lleva así. */ oculto: boolean; quieto: number;
 	/** De Don Pala: qué está haciendo, cuánto lleva, cuánto aguanta antes de rendirse y si está furioso. */
 	plan: 0 | 1 | 2 | 3 | 4; pt: number; aguante: number; rendido: number; furia: boolean; descansa: number; vueltas: number;
 }
@@ -28,7 +28,7 @@ export function sacarMuerto(p: Partida, clase: ClaseMuerto, puerta: number, x?: 
 	const g = p.mundo.datos.puertas[puerta], a = p.azar, lado = a.entre(-2, 2), q = DUREZAS[p.reglas.dureza], corren = oleadaDe(p).sena === 'carrera', v = Math.round(vidaDe(clase, p.oleada, p.jugadores.length) * q.vida * (corren ? 0.75 : 1) * (esJefe(clase) && p.reglas.modo === 'desvelo' ? jefeDe(p.oleada) : 1));
 	const m: Muerto = {
 		id: p.sigue++, clase, x: x ?? g.x + (g.dz ? lado : a.entre(-1, 1)), z: z ?? g.z + (g.dx ? lado : a.entre(-1, 1)), vx: 0, vz: 0, ix: 0, iz: 0, giro: x === undefined ? Math.atan2(-g.dx, -g.dz) : a.entre(0, 6), vida: v, vidaMax: v, lapida: clase === 'lapidao' ? LAPIDA.vida : 0,
-		sale: esJefe(clase) ? 110 : 42, ataca: 0, contra: 0, obra: 0, enfria: 20, aturde: 0, lento: 0, congela: 0, aire: a.entre(0.86, 1.16) * (1 + 0.022 * Math.min(14, p.oleada - 1)) * q.paso * (corren ? 1.25 : 1), brinca: a.entero(60), atasco: 0, ax: 0, az: 0, ultimo: 0, dolio: -99, quema: 0, veneno: 0, sangra: 0, dormido: 0, mal: 0, clavos: 0, red: 0, moja: 0, plan: 0, pt: 0, aguante: 520, rendido: 0, furia: false, descansa: 90, vueltas: 0
+		sale: esJefe(clase) ? 110 : 42, ataca: 0, contra: 0, obra: 0, enfria: 20, aturde: 0, lento: 0, congela: 0, aire: a.entre(0.86, 1.16) * (1 + 0.022 * Math.min(14, p.oleada - 1)) * q.paso * (corren ? 1.25 : 1), brinca: a.entero(60), atasco: 0, ax: 0, az: 0, ultimo: 0, dolio: -99, quema: 0, veneno: 0, sangra: 0, dormido: 0, mal: 0, clavos: 0, red: 0, moja: 0, alumbra: 0, oculto: false, quieto: 0, plan: 0, pt: 0, aguante: 520, rendido: 0, furia: false, descansa: 90, vueltas: 0
 	};
 	p.muertos.push(m);
 	avisar(p, 'sale', m.id, 0, m.x, 0, m.z);
@@ -47,6 +47,7 @@ export function cuerpo(p: Partida, z: Muerto): boolean {
 	const m = MUERTOS[z.clase];
 	if (z.sale > 0) { z.sale--; return true; }
 	if (z.congela > 0) { z.congela--; return true; }
+	if (z.alumbra > 0) z.alumbra--;
 	if (z.enfria > 0) z.enfria--; if (z.lento > 0) z.lento--;
 	const k = Math.exp(-6.5 * DT);
 	z.x += z.ix * DT; z.z += z.iz * DT; z.ix *= k; z.iz *= k;
@@ -57,16 +58,23 @@ export function chocarObras(p: Partida, z: Muerto, r: number): Obra | null {
 	let t: Obra | null = null;
 	for (const o of p.obras) {
 		if (o.clase === 'abrojos' || Math.abs(o.x - z.x) > 2.5 || Math.abs(o.z - z.z) > 2.5) continue;
-		const w = o.clase === 'torreta' || o.clase === 'barril' ? 0.45 : o.g ? 0.35 : 1, d = o.clase === 'torreta' || o.clase === 'barril' ? 0.45 : o.g ? 1 : 0.35;
+		const chica = o.clase === 'torreta' || o.clase === 'barril' || o.clase === 'reflector', w = chica ? 0.45 : o.g ? 0.35 : 1, d = chica ? 0.45 : o.g ? 1 : 0.35;
 		if (sacar(z, r, { x0: o.x - w, x1: o.x + w, z0: o.z - d, z1: o.z + d })) t = o;
 	}
 	return t;
 }
 
+/** Si alguien lo tiene de frente y a la vista. */
+const loMiran = (p: Partida, z: Muerto) => p.jugadores.some((j) => { if (!dePie(j)) return false; const dx = z.x - j.x, dz = z.z - j.z, d = Math.hypot(dx, dz); return d > ESCONDE.cerca && d < ESCONDE.lejos && (dx * -Math.sin(j.giro) + dz * -Math.cos(j.giro)) / d > ESCONDE.arco && p.mundo.ve(j.x, j.z, z.x, z.z, 1.6); });
 export function moverMuerto(p: Partida, z: Muerto) {
 	const m = MUERTOS[z.clase];
 	if (esJefe(z.clase)) { moverJefe(p, z); return; }
-	if (cuerpo(p, z)) return;
+	if (cuerpo(p, z)) { z.oculto = false; return; }
+	if (z.clase === 'matojo') {
+		// Se cansa de hacerse la mata: si lo miran mucho rato, se viene igual. Un golpe o un Reflector lo delatan.
+		z.oculto = z.quieto < ESCONDE.aguanta && z.ataca <= 0 && z.alumbra <= 0 && p.t - z.dolio > 80 && loMiran(p, z);
+		if (z.oculto) { z.quieto++; z.vx = z.vz = 0; return; } if (z.quieto > 0 && p.t % 3 === 0 && z.quieto < ESCONDE.aguanta) z.quieto--;
+	}
 	// Mientras alza los brazos se sigue viniendo encima: hay que quitarse, no basta con caminar para atrás.
 	if (z.ataca > 0) { const k = z.contra === 0 && z.ataca > 4 ? m.paso * z.aire * 0.95 : 0; z.vx += (-Math.sin(z.giro) * k - z.vx) * 0.16; z.vz += (-Math.cos(z.giro) * k - z.vz) * 0.16; if (k) { const [q, l] = presa(p, z.x, z.z); if (q && l > 0.9) girar(z, Math.atan2(-(q.x - z.x), -(q.z - z.z)), 0.05); else { z.vx *= 0.6; z.vz *= 0.6; } } z.x += z.vx * DT; z.z += z.vz * DT; p.mundo.empujar(z, m.radio, false); if (--z.ataca === 0) pegar(p, z); return; }
 
@@ -89,8 +97,8 @@ export function moverMuerto(p: Partida, z: Muerto) {
 		if (n >= 0) { const [a, b] = centro(n), q = Math.hypot(a - z.x, b - z.z) || 1; wx = (a - z.x) / q; wz = (b - z.z) / q; } else { wx = dx / l; wz = dz / l; }
 	}
 	// El Apurao brinca encima cuando te tiene a tiro.
-	if (z.clase === 'apurao' && recto && d > 2.2 && d < 5.2 && --z.brinca <= 0) { z.brinca = 150 + p.azar.entero(90); z.ix += (dx / l) * 9.5; z.iz += (dz / l) * 9.5; avisar(p, 'zarpa', z.id, 1, z.x, 1, z.z); }
-	const v = m.paso * z.aire * (z.lento > 0 ? ABROJOS.lento : 1) * (z.lapida > 0 ? 0.9 : 1);
+	if ((z.clase === 'apurao' || z.clase === 'matojo') && recto && d > 2.2 && d < 5.2 && --z.brinca <= 0) { z.brinca = 150 + p.azar.entero(90); z.ix += (dx / l) * 9.5; z.iz += (dz / l) * 9.5; avisar(p, 'zarpa', z.id, 1, z.x, 1, z.z); }
+	const v = m.paso * z.aire * (z.lento > 0 ? ABROJOS.lento : 1) * (z.lapida > 0 ? 0.9 : 1) * (z.alumbra > 0 ? REFLECTOR.paso : 1);
 	z.vx += (wx * v - z.vx) * 0.14; z.vz += (wz * v - z.vz) * 0.14;
 	z.x += z.vx * DT; z.z += z.vz * DT;
 	p.mundo.empujar(z, m.radio, false);

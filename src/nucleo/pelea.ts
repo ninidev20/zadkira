@@ -1,7 +1,7 @@
 // Cómo se pelea: golpes en fila, tiros y frascos, la segunda y la habilidad de cada clase, y lo que dejan
 // en el piso. En sombra (el adelanto del navegador en línea) solo se mueve el cuerpo.
 import { arma, MAS_POR_NIVEL, type Arma, type ClaveMod, type ClaveRama, type Golpe3, type Tiro, LISTA_ARMAS } from './armas';
-import { AMARRADO, CADENA, CLAVADORA, CORRIENTAZO, CORRO, CORTO, CUERPO, DT, HERRADURA, HUMO, esJefe, LAPIDA, MOJADO, MUERTOS, OFICIOS, OLA, RED, YUNQUE } from './datos';
+import { AMARRADO, CADENA, CLAVADORA, CORRIENTAZO, CORRO, CORTO, CUERPO, DT, HERRADURA, HUMO, esJefe, LAPIDA, MOJADO, MUERTOS, OFICIOS, OLA, RED, REFLECTOR, TOLDO, YUNQUE } from './datos';
 import type { Muerto } from './muertos';
 import { avisar, danarObra, dePie, tiene, type Accion, type Entrada, type Jugador, type Partida } from './partida';
 import { morir } from './partida';
@@ -369,6 +369,8 @@ export function males(p: Partida) {
 	}
 }
 
+/** Si algún Toldero de pie lo está cubriendo. Aturdido o amarrado no cubre a nadie, y a sí mismo tampoco. */
+export const bajoToldo = (p: Partida, z: Muerto) => z.clase !== 'toldero' && !esJefe(z.clase) && p.muertos.some((q) => q.clase === 'toldero' && q.sale <= 0 && q.aturde <= 0 && Math.hypot(q.x - z.x, q.z - z.z) < TOLDO.radio);
 /** `tipo`: 1 golpe, 2 onda, 3 clavo, 4 clavo en la cabeza, 5 corriente, 6 herradura, 7 torreta, 8 abrojo o púa, 9 fuego, 10 veneno, 11 frasco, 12 sangre, 13 red u ola. */
 export interface Golpe { ix: number; iz: number; aturde: number; congela: number; tipo: number; y?: number; dx?: number; dz?: number }
 export function herir(p: Partida, z: Muerto, dano: number, j: Jugador | null, g: Golpe) {
@@ -384,6 +386,8 @@ export function herir(p: Partida, z: Muerto, dano: number, j: Jugador | null, g:
 	if (z.dormido > 0 && p.jugadores.some((q) => conRama(q, 'c5'))) dano *= 1.4;
 	if (z.red > 0) dano *= (p.jugadores.some((q) => conRama(q, 'p2')) ? AMARRADO + 0.25 : AMARRADO) * (j ? 1 + 0.18 * tiene(j, 'nudo') : 1);
 	if (z.moja > 0 && g.tipo === 5) dano *= MOJADO;
+	if (z.alumbra > 0) dano *= REFLECTOR.duele;
+	if (bajoToldo(p, z)) dano *= TOLDO.deja;
 	if (j && conRama(j, 'p9') && p.muertos.filter((q) => q.red > 0).length >= 3) dano *= 1.35;
 	z.vida -= dano; z.ultimo = j?.id ?? 0; z.dolio = p.t;
 	if (j) j.hecho += dano;

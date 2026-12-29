@@ -2,6 +2,8 @@
 import type { ClaveArma } from '../nucleo/armas';
 import type { ClaseMuerto, ClaseObra, Oficio } from '../nucleo/datos';
 import { Forma, P, type Color } from './forma';
+import { Azar } from '../nucleo/azar';
+import { mata } from './cafetal';
 import { lapida } from './plaza';
 
 /** Cada pieza se moldea con su unión en el origen y cuelga hacia -Y; torso y cabeza suben. */
@@ -28,7 +30,7 @@ export function paletaMuerto(c: ClaseMuerto, id: number): Float32Array {
 	let p = cachePal.get(k);
 	if (!p) {
 		const [a, b, d] = TRAPOS[t];
-		p = c === 'soplon' ? paleta(0x3f7f9c, 0x35436a, 0xe8d9b0, 0x8fc0cf, 0x4a4056, 0x27485c, 0xc8d0dc) : c === 'lapidao' ? paleta(0x6d5f52, 0x443a48, 0x8d3f3f, PIELES[q], 0x57443c, 0x38303c, 0x8e88a6) : c === 'pala' ? paleta(0x3d3a58, 0x2c2a40, 0xb0413e, 0x9cae9e, 0x5a4238, 0x231f30, 0xa9b0c0) : c === 'capitan' ? paleta(0x2a4668, 0x23304c, 0xd8c27a, 0x8fb7ae, 0x3f4a52, 0x1f2c40, 0xd8b45a) : c === 'apurao' ? paleta(d, b, a, PIELES[q], 0x57443c, 0x3a2f3c, 0xc0c4d0) : paleta(a, b, d, PIELES[q], 0x57443c, 0x3a2f3c, 0xc0c4d0);
+		p = c === 'soplon' ? paleta(0x3f7f9c, 0x35436a, 0xe8d9b0, 0x8fc0cf, 0x4a4056, 0x27485c, 0xc8d0dc) : c === 'lapidao' ? paleta(0x6d5f52, 0x443a48, 0x8d3f3f, PIELES[q], 0x57443c, 0x38303c, 0x8e88a6) : c === 'pala' ? paleta(0x3d3a58, 0x2c2a40, 0xb0413e, 0x9cae9e, 0x5a4238, 0x231f30, 0xa9b0c0) : c === 'capitan' ? paleta(0x2a4668, 0x23304c, 0xd8c27a, 0x8fb7ae, 0x3f4a52, 0x1f2c40, 0xd8b45a) : c === 'tuli' ? paleta(0xd8cdc0, 0xa89a98, 0x8f3a44, 0xb7a9b8, 0x4a3428, 0x1c1620, 0xe8dcc0) : c === 'matojo' ? paleta(0x4f8a4e, 0x5c4438, 0x7fb865, 0x7a8f5c, 0x4a3428, 0x3f7d4a, 0xe0413f) : c === 'apurao' ? paleta(d, b, a, PIELES[q], 0x57443c, 0x3a2f3c, 0xc0c4d0) : paleta(a, b, d, PIELES[q], 0x57443c, 0x3a2f3c, 0xc0c4d0);
 		cachePal.set(k, p);
 	}
 	return p;
@@ -202,7 +204,7 @@ export function persona(o: Oficio): Forma {
 
 export function muerto(c: ClaseMuerto): Forma {
 	const f = new Forma(), y = 0.19;
-	const luz = c === 'soplon' ? 0x9ff4ff : c === 'pala' ? 0xff5a3c : c === 'capitan' ? 0x6ff5ff : c === 'lapidao' ? 0xffb03a : 0xe6ff6a;
+	const luz = c === 'soplon' ? 0x9ff4ff : c === 'pala' ? 0xff5a3c : c === 'capitan' ? 0x6ff5ff : c === 'lapidao' ? 0xffb03a : c === 'tuli' ? 0xff5a9c : c === 'matojo' ? 0xff8a3c : 0xe6ff6a;
 	if (c === 'pala') {
 		cuerpo(f, { ancho: 1.24, brazo: 1.3, pierna: 1.12, manga: 1, panza: 1.25, bota: CUE, roto: true, mano: 'puno', manoC: PIEL });
 		f.con(H.torso, () => {
@@ -239,12 +241,33 @@ export function muerto(c: ClaseMuerto): Forma {
 		});
 		return f;
 	}
-	const flaco = c === 'apurao', gordo = c === 'lapidao', sop = c === 'soplon';
+	if (c === 'tuli') {
+		cuerpo(f, { ancho: 1.02, brazo: 0.92, pierna: 0.8, manga: 1, bota: 0xd08a3c, roto: true, mano: 'garra', manoC: 0xd8b04a });
+		f.con(H.torso, () => {
+			// Vestido de encaje roto, rebozo rojo y el pelo que le llega a la cintura.
+			f.caja(0, 0.36, -0.12, 0.36, 0.12, 0.08, ACE, 0.03); for (const s of [-1, 1]) f.en(s * 0.16, 0.24, -0.13, 0, 0, s * -0.35, () => f.caja(0, 0, 0, 0.13, 0.42, 0.05, ACE, 0.02));
+			for (let i = 0; i < 7; i++) f.caja(-0.21 + i * 0.07, 0.2 - (i % 2) * 0.06, 0.16, 0.085, 0.72 + (i % 3) * 0.09, 0.06, P(6, 0.9 + (i % 2) * 0.5), 0.02, [0.8, 1]);
+		});
+		f.con(H.cadera, () => { for (let i = 0; i < 12; i++) { const q = (i / 12) * 6.283, l = 0.5 + (i % 3) * 0.09; f.en(Math.sin(q) * 0.17, -0.02, Math.cos(q) * 0.13, 0, q, 0, () => f.en(0, 0, 0, -0.2, 0, 0, () => f.caja(0, -l / 2, 0.02, 0.15, l, 0.03, P(1, 0.82 + (i % 2) * 0.24), 0.01))); } });
+		f.con(H.cabeza, () => {
+			// La cara agujereada como coladera, llorando luz, y el sombrero de paja grandote.
+			f.torno([[0.05, -0.05], [0.055, 0.05]], PIEL, 8); f.caja(0, y + 0.01, 0, 0.27, 0.31, 0.26, PIEL, 0.09, [0.94, 0.94]); f.luce(1, () => { for (const [a, b] of [[-0.065, 0.03], [0.065, 0.03], [0, -0.03], [-0.045, -0.085], [0.045, -0.085], [-0.09, -0.04], [0.09, -0.04]]) f.caja(a, y + b, -0.131, b > 0 ? 0.052 : 0.026, b > 0 ? 0.052 : 0.026, 0.014, luz, 0.01); for (const s of [-1, 1]) f.tabla(s * 0.066, y - 0.06, -0.137, 0.014, 0.14, 0.008, 0x9fe0ff); });
+			for (const s of [-1, 1]) for (let i = 0; i < 4; i++) f.caja(s * (0.15 + (i % 2) * 0.012), y - 0.16 - (i % 3) * 0.05, -0.1 + i * 0.075, 0.075, 0.62 + (i % 2) * 0.1, 0.07, P(6, 0.9 + (i % 2) * 0.5), 0.02, [0.9, 1]); f.caja(0, y + 0.03, 0.1, 0.3, 0.34, 0.12, PELO, 0.05);
+			f.en(0, y + 0.14, 0, 0.08, 0, 0.04, () => { f.torno([[0, 0], [0.4, -0.02], [0.52, 0.03], [0.4, 0.045], [0.19, 0.06], [0.16, 0.2], [0.07, 0.26], [0, 0.27]], [0x9a7848, 0x9a7848, 0xd8b878, 0xc8a464, 0xd8b878, 0xc8a464, 0xe8cc90], 14); f.torno([[0.195, 0.055], [0.2, 0.065], [0.185, 0.11], [0.175, 0.115]], ACE, 14); for (let i = 0; i < 9; i++) f.en(Math.cos(i * 0.7) * 0.5, 0.02, Math.sin(i * 0.7) * 0.5, 0, -i * 0.7, -0.4, () => f.tabla(0.05, 0, 0, 0.14, 0.012, 0.03, 0xd8b878)); });
+		});
+		return f;
+	}
+	const flaco = c === 'apurao' || c === 'matojo', gordo = c === 'lapidao', sop = c === 'soplon';
 	cuerpo(f, { ancho: flaco ? 0.8 : gordo ? 1.18 : sop ? 1.06 : 0.95, brazo: flaco ? 0.72 : gordo ? 1.2 : 0.86, pierna: flaco ? 0.78 : gordo ? 1.1 : 0.86, manga: flaco ? 0 : sop ? 1 : gordo ? 0.5 : 1, panza: sop ? 1.2 : undefined, bota: flaco ? PIEL : CUE, roto: true, mano: gordo ? 'puno' : 'garra', manoC: PIEL });
 	f.con(H.torso, () => {
 		if (!sop && !gordo) { // Costillas que se asoman por un roto.
 			f.caja(0.09, 0.2, -0.118, 0.14, 0.2, 0.03, OSC, 0.012); for (let i = 0; i < 3; i++) f.caja(0.09, 0.14 + i * 0.06, -0.132, 0.13, 0.026, 0.02, 0xe6dcc2, 0.008); }
 		if (c === 'tieso') { f.caja(-0.1, 0.3, -0.142, 0.09, 0.2, 0.02, P(1, 1.14), 0.01); f.en(0, 0.43, -0.14, 0, 0, 0.12, () => { f.caja(-0.045, 0, 0, 0.07, 0.05, 0.03, ACE, 0.012); f.caja(0.045, 0, 0, 0.07, 0.05, 0.03, ACE, 0.012); }); }
+		if (c === 'matojo') { // Le crece la mata en la espalda.
+			for (let i = 0; i < 16; i++) f.en(-0.2 + ((i * 0.618) % 1) * 0.4, 0.06 + ((i * 0.37) % 1) * 0.44, 0.13 + (i % 3) * 0.05, 0.5 - (i % 4) * 0.3, i, (i % 5) * 0.3 - 0.6, () => f.tabla(0, 0.06, 0, 0.2, 0.03, 0.12, P(i % 2 ? 1 : 3, 0.85 + (i % 3) * 0.15))); for (let i = 0; i < 7; i++) f.caja(-0.18 + i * 0.06, 0.14 + (i % 3) * 0.13, 0.22, 0.05, 0.05, 0.05, MET, 0.016); }
+		if (c === 'toldero') { // Un toldo de yute con hojas de guineo, amarrado a la espalda.
+			for (const s of [-1, 1]) f.en(s * 0.16, 0.7, 0.08, 0, 0, -s * 0.1, () => f.tabla(0, 0, 0, 0.05, 1.3, 0.05, 0x6b4636)); f.caja(0, 0.16, 0.16, 0.42, 0.07, 0.07, CUE, 0.02);
+			f.en(0, 1.36, 0.02, 0, 0, 0, () => { f.torno([[1.42, -0.2], [1.36, -0.1], [0.75, 0.06], [0, 0.2]], [0x8f6a48, 0xc89a62, 0xd8b078], 8); f.torno([[0, 0.12], [1.36, -0.16]], 0x6b4c38, 8); for (let i = 0; i < 8; i++) f.en(0, 0.02, 0, 0, i * 0.785, 0, () => { f.en(0.76, 0.06, 0, 0, 0, -0.2, () => f.tabla(0, 0.02, 0, 1.2, 0.03, 0.4, i % 2 ? 0x4f9455 : 0x67a85c)); f.tabla(1.32, -0.3, 0, 0.04, 0.24, 0.46, i % 2 ? 0xb0413e : 0xe0b04a); }); }); }
 		if (gordo) { for (const s of [-1, 1]) f.en(s * 0.12, 0.24, 0.0, 0, 0, s * 0.2, () => f.caja(0, 0, 0, 0.05, 0.5, 0.3, 0x8b8272, 0.012)); }
 		if (sop) { f.caja(0, 0.42, -0.08, 0.36, 0.1, 0.2, ACE, 0.04); f.en(0.06, 0.28, -0.17, 0.1, 0, -0.15, () => f.caja(0, 0, 0, 0.08, 0.26, 0.03, ACE, 0.012)); }
 	});
@@ -357,13 +380,20 @@ export function ancla(): Forma {
 	f.caja(0, 0, -1.32, 0.15, 0.13, 0.18, 0x7c86a0, 0.03); for (const [x, z] of [[0.03, -0.5], [-0.04, -0.85], [0.2, -1.1]]) f.caja(x, 0.045, z, 0.06, 0.03, 0.1, O, 0.01); for (let i = 0; i < 4; i++) f.en(0.02, -0.04 - i * 0.075, 0.5 + i * 0.05, i % 2 ? 1.2 : 0, 0, 0.3, () => f.caja(0, 0, 0, 0.055, 0.1, 0.03, 0x8f97ac, 0.012)); f.tabla(0.05, -0.12, -0.7, 0.02, 0.3, 0.05, 0x3f7f5c);
 	return f;
 }
+/** La mata en que se convierte el Matojo: igual a las otras, menos por los ojos. */
+export function matojo(): Forma { const f = new Forma(); mata(f, 0, 0, new Azar(5), 1.55, 1.2); f.luce(1, () => { for (const s of [-1, 1]) f.tabla(s * 0.1, 0.74, -0.585, 0.06, 0.035, 0.03, 0xff8a3c); }); return f; }
 export function escudo(): Forma { const f = new Forma(); f.con(H.extra, () => f.en(0, -0.62, 0, 0, 0, 0, () => { f.caja(0, 0.62, 0, 0.8, 0.95, 0.15, 0x8e88a6, 0.04); f.en(0, 1.08, 0, Math.PI / 2, 0, 0, () => f.torno([[0, -0.075], [0.4, -0.075], [0.4, 0.075], [0, 0.075]], 0x8e88a6, 14)); f.caja(0, 0.9, -0.08, 0.13, 0.44, 0.03, 0x5c5674, 0.01); f.caja(0, 0.98, -0.08, 0.36, 0.12, 0.03, 0x5c5674, 0.01); f.tabla(0, 0.5, -0.08, 0.46, 0.04, 0.02, 0x5c5674); f.tabla(0, 0.41, -0.08, 0.34, 0.04, 0.02, 0x5c5674); for (const [a, b] of [[-0.3, 0.3], [0.28, 0.26], [0.33, 1.0]]) f.caja(a, b, -0.07, 0.12, 0.09, 0.04, 0x6f9a70, 0.02); })); return f; }
 export function herradura(): Forma { const f = new Forma(); for (let i = 0; i < 11; i++) { const a = 0.5 + (i / 10) * 5.28; f.en(Math.sin(a) * 0.15, 0, -Math.cos(a) * 0.18, 0, -a, 0, () => f.caja(0, 0, 0, 0.1, 0.05, 0.06, 0xc3cad8, 0.012)); } f.luce(0.5, () => f.caja(0, 0, 0.17, 0.05, 0.05, 0.05, 0xffb347, 0.01)); return f; }
 export function piedra(): Forma { const f = new Forma(); lapida(f, 0, 0, 0, 0); return f; }
 
 export function obra(c: ClaseObra): Forma {
 	const f = new Forma();
-	if (c === 'barricada') {
+	if (c === 'reflector') {
+		for (let i = 0; i < 3; i++) f.en(0, 0.9, 0, 0, (i / 3) * 6.283, 0, () => f.en(0, 0, 0, 0.42, 0, 0, () => f.tabla(0, -0.48, 0, 0.06, 1.02, 0.06, 0x4d465f))); f.torno([[0.12, 0.84], [0.14, 0.9], [0.05, 0.98], [0.05, 1.3]], 0x6a6382, 8);
+		// Caja de batería al pie, con su cable, y la lámpara en su horquilla.
+		f.caja(0.02, 0.17, 0.3, 0.34, 0.26, 0.24, 0xf0a32c, 0.03); f.luce(0.8, () => f.tabla(0.02, 0.2, 0.176, 0.14, 0.05, 0.01, 0x9ff4ff)); f.en(0.03, 0.62, 0.17, -0.28, 0, 0, () => f.tabla(0, 0, 0, 0.025, 0.72, 0.025, 0x261f33));
+		f.con(1, () => { for (const s of [-1, 1]) f.tabla(s * 0.27, 1.42, 0, 0.05, 0.36, 0.09, 0x4d465f); f.tabla(0, 1.27, 0, 0.58, 0.05, 0.1, 0x4d465f); f.en(0, 1.48, 0, -0.1, 0, 0, () => { f.tubo(0, 0, -0.2, 0.16, 0.25, 0x59617a, 12, 0.14); f.tubo(0, 0, -0.27, -0.19, 0.28, 0xf0a32c, 12, 0.26); f.luce(1, () => f.tubo(0, 0, -0.285, -0.26, 0.22, 0xfff0c0, 12)); f.tubo(0, 0, 0.14, 0.26, 0.09, 0x343044, 8); }); });
+	} else if (c === 'barricada') {
 		for (const s of [-0.72, 0.72]) { f.en(s, 0, 0, 0.5, 0, 0, () => f.caja(0, 0.62, 0, 0.13, 1.32, 0.12, 0x7a5140, 0.02)); f.en(s, 0, 0, -0.5, 0, 0, () => f.caja(0, 0.62, 0, 0.12, 1.32, 0.13, 0x8d6048, 0.02)); }
 		([[0.95, 0.05, 0xb5805a], [0.62, -0.07, 0xa06f50], [0.3, 0.04, 0xc08f64]] as const).forEach(([y, r, k], i) => f.en(0, y, i === 1 ? -0.17 : -0.1 - i * 0.1, 0, 0, r, () => { f.caja(0, 0, 0, 2.02, 0.23, 0.07, k, 0.012); for (const x of [-0.72, 0.72]) f.caja(x, 0, -0.045, 0.05, 0.05, 0.03, 0xd8d4e6, 0.008); }));
 		f.en(0.15, 0.72, 0.12, 0, 0, 0.62, () => f.caja(0, 0, 0, 1.5, 0.16, 0.06, 0x8f6148, 0.012)); f.caja(-0.4, 0.62, -0.225, 0.42, 0.3, 0.025, 0x5aa59c, 0.01); f.tabla(-0.4, 0.62, -0.24, 0.26, 0.05, 0.01, 0xf3e6d0);

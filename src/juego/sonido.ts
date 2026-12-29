@@ -98,6 +98,10 @@ const RECETAS: Record<string, [number, () => Onda]> = {
 	susurro: [1.5, () => { const a = ruido((t) => 1500 + 500 * Math.sin(t * 5), () => 1); return (t, z) => { const e = Math.sin(Math.min(1, t / 1.5) * 3.14); return (a(t, z) * 0.8 + Math.sin(T * (820 * t + 26 * Math.sin(t * 4.4))) * (0.4 + a(t, z)) * 0.4) * e; }; }],
 	arrastra: [1.3, () => { let g = 0; const a = ruido((t) => 700 + 500 * Math.sin(t * 9), () => 1); return (t, z) => { if (z.n() < 0.002) g = 0.4 + z.n() * 0.9; g *= 0.9993; return (a(t, z) * g * 1.7 + garganta(66 + 10 * Math.sin(t * 5), 17, 2)(t, z) * 0.28) * Math.min(1, t * 8) * Math.min(1, (1.3 - t) * 4); }; }],
 	rasca: [1.1, () => junta(ruido((t) => 900 + 2400 * t, (t) => Math.min(1, t * 12) * ex(t, 2.2) * 1.1), tras(0.7, bronce(420, 7, 0.6)), (t) => garganta(62, 15, 2.4)(t, null as never) * Math.min(1, t * 5) * ex(t, 2) * 0.4)],
+	// La Tulivieja llora: dos voces que se quiebran y bajan.
+	solloza: [1.5, () => junta(...[0, 0.34, 0.62].map((d, i) => tras(d, (t: number) => { const f = (520 - i * 60) * t - 190 * t * t; return (Math.sin(T * f + 0.9 * Math.sin(T * 6.5 * t)) + 0.4 * Math.sin(T * 2 * f)) * Math.min(1, t * 22) * ex(t, 4.5) * 0.42; })), ruido((t) => 1800 - 700 * t, (t) => Math.min(1, t * 6) * ex(t, 3) * 0.3))],
+	llanto: [1.7, () => junta(...[1, 1.26, 1.5, 2.02].map((r, i) => (t: number) => Math.sin(T * r * (640 * t - 90 * t * t) + 1.6 * Math.sin(T * (6 + i) * t)) * Math.min(1, t * 26) * ex(t, 1.9) * 0.24), ruido((t) => 5200 * ex(t, 1.6) + 500, (t) => Math.min(1, t * 30) * ex(t, 2.6) * 0.8), (t) => baja(t, 150, 48, 9) * ex(t, 5) * 0.7)],
+	crujen: [0.7, () => junta(...[0, 0.09, 0.15, 0.27, 0.36, 0.48].map((d, i) => tras(d, ruido((t) => 2600 + i * 500, (t) => ex(t, 26) * (0.7 + (i % 2) * 0.4)))))],
 	burbuja: [1.3, () => junta(...[0, 0.13, 0.22, 0.4, 0.52, 0.66, 0.9].map((d, i) => tras(d, (t: number) => Math.sin(T * (150 + i * 23) * t * (1 + t * 5)) * Math.min(1, t * 60) * ex(t, 17) * 0.8)), (t) => garganta(58 + 8 * Math.sin(t * 6), 13, 2.2)(t, null as never) * Math.min(1, t * 5) * ex(t, 1.8) * 0.4)],
 	// El farol: arde bajito, y cuando le queda poco se le oye el corazón.
 	arde: [0.9, () => { let g = 0; const a = ruido(() => 2600, () => 1); return (t, z) => { if (z.n() < 0.0012) g = 0.5 + z.n(); g *= 0.994; return (a(t, z) * (0.12 + g) + Math.sin(T * 523 * t) * 0.05) * Math.sin(Math.min(1, t / 0.9) * 3.14); }; }],
@@ -106,6 +110,9 @@ const RECETAS: Record<string, [number, () => Onda]> = {
 	grillos: [4, () => (t) => { let s = 0; for (const [f, r, c, d] of [[4180, 31, 1, 0], [4610, 27, 0.75, 0.31], [3890, 34, 0.5, 0.62], [5030, 29, 1.25, 0.15]]) { const u = (t * c + d) % 1; if (u < 0.42) s += Math.sin(T * f * t) * Math.max(0, Math.sin(T * r * u)) * Math.sin((u / 0.42) * 3.14); } return s * 0.3; }],
 	viento: [7, () => ruido((t) => 260 + 190 * Math.sin((t / 7) * T) + 90 * Math.sin((t / 7) * T * 3), (t) => 0.62 + 0.38 * Math.sin((t / 7) * T + 1))],
 	mar: [8, () => { const a = ruido((t) => 380 + 900 * Math.max(0, Math.sin((t / 8) * T * 2)) ** 2, () => 1), b = ruido(() => 4200, () => 1); return (t, z) => { const o = Math.max(0, Math.sin((t / 8) * T * 2)) ** 2; return a(t, z) * (0.45 + 0.75 * o) + b(t, z) * o * 0.16; }; }],
+	quebrada: [4, () => { const r = ruido((t) => 1500 + 500 * Math.sin(T * t * 0.5), () => 0.62), h = ruido(() => 420, () => 0.8); return (t, z) => { let s = r(t, z) + h(t, z); for (const [f, c, d] of [[610, 0.5, 0.1], [820, 0.8, 0.33], [980, 1, 0.71], [720, 0.667, 0.5]]) { const u = (t * (c === 0.667 ? 0.75 : c) + d) % 1; s += Math.sin(T * f * u * (1 + u * 1.5)) * ex(u, 22) * Math.min(1, u * 90) * 0.16; } return s; }; }],
+	rana: [1, () => junta(...[0, 0.24, 0.5].map((d) => tras(d, (t: number) => Math.sin(T * (1150 * t + 900 * t * t)) * Math.sin(Math.min(1, t / 0.14) * 3.14) * 0.4)))],
+	lamento: [2.4, () => (t) => (Math.sin(T * (430 * t - 38 * t * t) + 1.1 * Math.sin(T * 5.2 * t)) + 0.3 * Math.sin(T * 2 * (430 * t - 38 * t * t))) * Math.sin(Math.min(1, t / 2.3) * 3.14) * 0.34],
 	buho: [1.6, () => junta(...[[0, 0.22], [0.42, 0.7]].map(([d, l]) => tras(d, (t: number) => Math.sin(T * (392 * t - 14 * t * t)) * Math.sin(Math.min(1, t / l) * 3.14) * 0.7)))],
 	perro: [0.9, () => junta(...[0, 0.34].map((d) => tras(d, (t: number) => garganta(310 - 420 * t, 40, 1.2)(t, null as never) * Math.min(1, t * 60) * ex(t, 15) * 0.7)))],
 	viga: [1.4, () => (t) => Math.sin(T * (190 + 60 * Math.sin(t * 5) + 30 * Math.sin(t * 13)) * t * 0.6) * Math.max(0, Math.sin(T * 23 * t)) ** 3 * Math.sin(Math.min(1, t / 1.4) * 3.14) * 0.6],
@@ -113,7 +120,7 @@ const RECETAS: Record<string, [number, () => Onda]> = {
 	sirena: [2.8, () => (t) => Math.tanh((Math.sin(T * 98 * t) + Math.sin(T * 147 * t) * 0.7) * 1.4) * Math.min(1, t * 3) * Math.min(1, (2.8 - t) * 1.2) * 0.7]
 };
 /** Los que se repiten: la punta se mezcla con el principio. */
-export const LAZOS = ['grillos', 'viento', 'mar'];
+export const LAZOS = ['grillos', 'viento', 'mar', 'quebrada'];
 /** Fabrica una onda de a poco: suelta cada tanto para que el juego no se trabe. */
 function* fabrica(n: string, semilla = 1): Generator<undefined, Float32Array> {
 	const [dura, f] = RECETAS[n], o = f(), z = new Azar(semilla), d = new Float32Array(Math.floor(dura * FS));
@@ -201,7 +208,7 @@ export function tocar(tema: ClaveTema, fuerza: number) {
 	if (sigue < ctx.currentTime - 0.3) { sigue = ctx.currentTime + 0.05; paso = 0; suena = tema; }
 	while (sigue < ctx.currentTime + 0.12) {
 		let t = TEMAS[suena];
-		if (tema !== suena && (paso % t.pasos === 0 || tema === 'pala' || tema === 'capitan')) { suena = tema; t = TEMAS[tema]; paso = 0; siento = Math.min(siento, 0.6); }
+		if (tema !== suena && (paso % t.pasos === 0 || tema === 'pala' || tema === 'capitan' || tema === 'tuli')) { suena = tema; t = TEMAS[tema]; paso = 0; siento = Math.min(siento, 0.6); }
 		// El peligro sube rápido y baja despacio, y solo se mide en cada tiempo: así la música no tartamudea.
 		if (paso % 4 === 0) siento += (fuerza - siento) * (fuerza > siento ? 0.45 : 0.08);
 		for (const n of notasDe(t, paso, siento)) sonar(n.ins, n.vol, undefined, n.tono, sigue, true);
@@ -210,7 +217,7 @@ export function tocar(tema: ClaveTema, fuerza: number) {
 }
 
 // ── El ambiente ───────────────────────────────────────────────────────────────────────────────────
-const LUGAR: Record<ClaveMapa, { lazos: [string, number][]; sueltos: string[] }> = { plaza: { lazos: [['grillos', 0.5], ['viento', 0.45]], sueltos: ['buho', 'perro', 'viga'] }, puerto: { lazos: [['mar', 0.8], ['viento', 0.3]], sueltos: ['boya', 'viga', 'sirena'] } };
+const LUGAR: Record<ClaveMapa, { lazos: [string, number][]; sueltos: string[] }> = { plaza: { lazos: [['grillos', 0.5], ['viento', 0.45]], sueltos: ['buho', 'perro', 'viga'] }, puerto: { lazos: [['mar', 0.8], ['viento', 0.3]], sueltos: ['boya', 'viga', 'sirena'] }, cafetal: { lazos: [['grillos', 0.4], ['quebrada', 0.5]], sueltos: ['buho', 'rana', 'lamento'] } };
 let lugar: ClaveMapa | '' = '', lazos: { s: AudioBufferSourceNode; g: GainNode }[] = [], suelto = 6;
 /** Lo que se oye de fondo en cada mapa, y de vez en cuando algo lejos. Con la pelea encima se aparta. */
 export function ambientar(mapa: ClaveMapa, dt: number, apuro: number) {

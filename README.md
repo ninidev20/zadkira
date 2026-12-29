@@ -1,6 +1,6 @@
 # Zadkira
 
-Juego de zombis en 3D con pixel art, por oleadas, de NiniDev20. Abre al instante en el navegador (unos 150 KB). Svelte 5, TypeScript y WebGL propio. Licencia AGPL-3.0.
+Juego de zombis en 3D con pixel art, por oleadas, de NiniDev20. Abre al instante en el navegador (unos 160 KB). Svelte 5, TypeScript y WebGL propio. Licencia AGPL-3.0.
 
 ```sh
 bun install

@@ -15,11 +15,11 @@ describe('con dedos', () => {
 	for (const [w, h] of TAMANOS) {
 		test(`${w}×${h} peleando`, () => expect(revisa(w, h, true, [...SIEMPRE, 'aviso'])).toEqual([]));
 		test(`${w}×${h} con el jefe`, () => expect(revisa(w, h, true, [...SIEMPRE, 'jefe'])).toEqual([]));
-		test(`${w}×${h} preparando y poniendo obras`, () => expect(revisa(w, h, true, [...SIEMPRE, 'aviso', 'listo', 'obra1', 'obra2', 'obra3', 'voltear'])).toEqual([]));
+		test(`${w}×${h} preparando y poniendo obras`, () => expect(revisa(w, h, true, [...SIEMPRE, 'aviso', 'listo', 'obra1', 'obra2', 'obra3', 'obra4', 'voltear'])).toEqual([]));
 		test(`${w}×${h} escogiendo mejora`, () => { expect(revisa(w, h, true, [...SIEMPRE, 'cartas'])).toEqual([]); expect(Math.min(acomodar(w, h, true).cartas.h)).toBeGreaterThanOrEqual(h > w ? 144 : 48); });
 		test(`${w}×${h} botones que el dedo atina`, () => { const s = acomodar(w, h, true); for (const b of ['pausa', 'atacar', 'segundo', 'habilidad', 'esquivar', 'recargar', 'obras', 'voltear'] as Pieza[]) expect(Math.min(s[b].w, s[b].h)).toBeGreaterThanOrEqual(43); });
 	}
 });
 describe('con teclado', () => {
-	for (const [w, h] of [[800, 600], [1024, 600], [1280, 720], [1366, 768], [1920, 1080], [3840, 2160]]) test(`${w}×${h}`, () => { const l: Pieza[] = ['vida', 'farol', 'oleada', 'aviso', 'listo']; expect(revisa(w, h, false, [...l, 'clavos', 'obra1', 'obra2', 'obra3'])).toEqual([]); expect(revisa(w, h, false, [...l, 'cartas'])).toEqual([]); });
+	for (const [w, h] of [[800, 600], [1024, 600], [1280, 720], [1366, 768], [1920, 1080], [3840, 2160]]) test(`${w}×${h}`, () => { const l: Pieza[] = ['vida', 'farol', 'oleada', 'aviso', 'listo']; expect(revisa(w, h, false, [...l, 'clavos', 'obra1', 'obra2', 'obra3', 'obra4'])).toEqual([]); expect(revisa(w, h, false, [...l, 'cartas'])).toEqual([]); });
 });

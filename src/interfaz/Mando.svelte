@@ -12,7 +12,7 @@
 	let palanca = $state.raw<Palanca | null>(null), orilla = $state.raw(ORILLA), sonda: HTMLElement;
 	const u = $derived(j.hud), dedos = $derived(j.aparato === 'tactil'), s = $derived(acomodar(w, h, dedos, orilla, j.ajustes.zurdo)), her = $derived(!u.tiro), of = $derived(OFICIOS[j.ajustes.oficio]);
 	const en = (q: Sitio) => `left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px`;
-	const DE_OBRA: Dibujo[] = ['barricada', 'abrojos', 'torreta'];
+	const DE_OBRA: Dibujo[] = ['barricada', 'abrojos', 'torreta', 'reflector'];
 	const iconos = $derived<[Dibujo, Dibujo, Dibujo]>([u.arma, ...PODERES[j.ajustes.oficio]]);
 	const eligiendo = $derived(u.ofrece.length > 0), sobra = $derived(u.fase === 'prepara' && !eligiendo);
 	const teclas = $derived(j.aparato === 'control' ? ['RT', 'LT', 'RB', 'A'] : ['Clic', 'Der', j.nombreTecla('habilidad'), j.nombreTecla('esquiva')]);
@@ -69,8 +69,8 @@
 <!-- Las obras: en el teclado siempre a la vista; con dedos, al tocar el martillo -->
 {#if (!dedos || u.obra) && !llevas && u.tumbado === 0 && !(eligiendo && !dedos)}
 	{#each u.obras as o, i (o.nombre)}
-		<button class={['obra', { va: u.obra === i + 1, no: o.no }]} data-b="obra{i + 1}" style={en(s[`obra${(i + 1) as 1 | 2 | 3}`])} onclick={() => j.obrar(i + 1)}>
-			<Icono n={DE_OBRA[i]} t={26} /><span><b>{o.nombre}</b><small>{o.hay >= o.tope ? 'Ya no caben' : `${o.precio} clavos`}</small></span>{#if !dedos}<kbd>{i + 1}</kbd>{/if}
+		<button class={['obra', { va: u.obra === i + 1, no: o.no, flaca: s.obra1.w < 116 }]} data-b="obra{i + 1}" style={en(s[`obra${(i + 1) as 1 | 2 | 3 | 4}`])} onclick={() => j.obrar(i + 1)}>
+			<Icono n={DE_OBRA[i]} t={s.obra1.w < 116 ? 20 : 26} /><span><b>{o.nombre}</b><small>{o.hay >= o.tope ? 'Ya no caben' : `${o.precio} clavos`}</small></span>{#if !dedos}<kbd>{i + 1}</kbd>{/if}
 		</button>
 	{/each}
 	{#if u.obra}<p class="noobra" style:top="{h * 0.5 + 40}px">{u.noObra || (dedos ? '' : `Clic la pone. ${j.nombreTecla('voltear')} la voltea. Clic derecho, soltarla`)}</p>{/if}
@@ -130,7 +130,7 @@
 	.cartas b { font-size: 19px; } .cartas span { font-size: 15px; } .cartas small { font-size: 13px; color: #6c3fb8; font-weight: 600; } .cartas kbd { position: absolute; right: 8px; top: 8px; background: #241338; color: var(--hueso); }
 	.cartas.dedos b { font-size: 15px; } .cartas.dedos span { font-size: 13px; } .cartas.dedos small { display: none; } .cartas.dedos button { padding: 5px 9px; gap: 1px; }
 	@media (max-aspect-ratio: 1/1) { .cartas { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; } }
-	.obra { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 4px 6px; background: #150c27b8; text-align: left; line-height: 1.1; } .obra b { display: block; font-size: 15px; } .obra small { font-size: 13px; color: var(--flor); white-space: nowrap; } .obra.no { opacity: .5; } .obra.va { background: #4b2f86; opacity: 1; box-shadow: inset 0 0 0 2px var(--violeta); }
+	.obra { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 4px 6px; background: #150c27b8; text-align: left; line-height: 1.1; } .obra b { display: block; font-size: 15px; } .obra small { font-size: 13px; color: var(--flor); white-space: nowrap; } .obra.flaca { flex-direction: column; gap: 0; padding: 2px; text-align: center; line-height: 1.05; } .flaca b, .flaca small { font-size: 13px; } .obra.no { opacity: .5; } .obra.va { background: #4b2f86; opacity: 1; box-shadow: inset 0 0 0 2px var(--violeta); }
 	.noobra { position: absolute; left: 0; right: 0; text-align: center; font-weight: 600; text-shadow: 0 1px 4px #000, 0 0 2px #000; }
 	.mano { border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#000a calc(var(--k, 0) * 360deg), transparent 0), #2a1a4bb8; box-shadow: inset 0 0 0 2px #ffffff3a; } .mano:active { background-color: #5b3a9c; } .atacar { background: #c4561bb0; box-shadow: inset 0 0 0 3px #ffb87a90; } .habil.ya { box-shadow: inset 0 0 0 3px var(--violeta); } .mano.no { opacity: .45; } .mano.va { background: #7a4fd0; }
 	.mano small { position: absolute; right: 2px; bottom: 0; font-weight: 700; font-size: 14px; background: var(--noche); padding: 0 5px; } .mano small.balas { position: static; font-size: 19px; background: none; }

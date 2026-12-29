@@ -139,7 +139,8 @@ export function posarMuerto(p: PoseMuerto, b: Float32Array) {
 	if (p.cae > 0) { const k = suave(p.cae); por(m, giroXYZ(0, 0.12 * k, 0, k * Math.PI * 0.5, p.rueda * k, 0), m); }
 	const c: Cuerpo = { raiz: escala(m, p.talla), b, tor: tmp2, cadera: 0 };
 	if (p.clase === 'pala' || p.clase === 'capitan') { posarPala(p, c); return; }
-	const flaco = p.clase === 'apurao', pesa = p.clase === 'lapidao', at = p.ataca, golpe = p.tras > 0 ? 1 - suave(p.tras) : 0;
+	if (p.clase === 'tuli') { posarTuli(p, c); return; }
+	const flaco = p.clase === 'apurao' || p.clase === 'matojo', pesa = p.clase === 'lapidao', at = p.ataca, golpe = p.tras > 0 ? 1 - suave(p.tras) : 0;
 	const at1 = p.aturde > 0 ? Math.min(1, p.aturde / 10) : 0, cojea = Math.sin(f) * 0.06 * p.corre;
 	let y = (flaco ? 0.66 : 0.75) + Math.abs(Math.sin(f)) * 0.035 * p.corre, incX = flaco ? -0.78 : pesa ? -0.2 : -0.2 + mal * 0.08, incZ = cojea + mal * 0.07 + Math.sin(p.t * 1.3 + n) * 0.03, torce = Math.sin(f) * 0.16 * p.corre + mal * 0.12;
 	let cab: V = [0.1 + Math.sin(p.t * 1.7 + n) * 0.08 + (flaco ? 0.55 : 0), Math.sin(p.t * 0.9 + n * 2) * 0.16, 0.24 * mal + Math.sin(p.t * 2.1 + n) * 0.05];
@@ -159,6 +160,7 @@ export function posarMuerto(p: PoseMuerto, b: Float32Array) {
 		else if (at1 > 0.3) q = pt(c.tor, s * 0.46, 0.2 + Math.sin(p.t * 15 + s) * 0.12, -0.06);
 		else if (pesa && s < 0) { q = pt(c.tor, -0.08, 0.2 + 0.2 * at, -0.42 - 0.1 * golpe); codo = [-1, -0.4, 0]; }
 		else if (at > 0 || golpe) { const u = suave(at / 0.66), v = Math.max(latigo((at - 0.66) / 0.34), golpe); q = pt(c.tor, s * mezclar(0.24, 0.08, v), mezclar(0.34 + 0.52 * u, 0.12, v), mezclar(-0.38 + 0.3 * u, -0.56, v)); }
+		else if (p.clase === 'toldero') { q = pt(c.tor, s * 0.17, 0.6 + 0.02 * Math.sin(f), 0.0); codo = [s, 0, -0.4]; }
 		else if (flaco) q = pt(c.tor, s * 0.3, 0.16 + Math.sin(f + (s > 0 ? Math.PI : 0)) * 0.1, 0.12 - Math.cos(f + (s > 0 ? Math.PI : 0)) * 0.32 * (0.3 + p.corre));
 		else if (p.sopla !== undefined) q = pt(c.tor, s * 0.2, 0.3, -0.26);
 		else { const caido = (p.id + (s > 0 ? 1 : 0)) % 5 === 0; q = caido ? pt(c.tor, s * 0.3, -0.12, -0.06 + w * 2) : pt(c.tor, s * (0.17 + 0.05 * mal), 0.36 + w + (s * mal) * 0.09, -0.52); }
@@ -180,6 +182,21 @@ function posarPala(p: PoseMuerto, c: Cuerpo) {
 	if (rin > 0) for (const s of [-1, 1]) pierna(c, s, [s * 0.2, LARGO.pie + (s > 0 ? 0 : 0.02), s > 0 ? -0.24 : 0.5], [s * 0.3, 0, -1]);
 	else if (plan) { pierna(c, -1, [-0.2, LARGO.pie, -0.2]); pierna(c, 1, [0.22, LARGO.pie, 0.2]); } else pasos(c, f, p.corre, p.dirX, p.dirZ, 0.32, 0.14, 0.15);
 	const w = asir(a, d, up, tmp); poner(c, H.arma, w); brazo(c, 1, pt(w, 0, 0, 0), [0.9, -0.5, 0.4], 0.26); brazo(c, -1, plan || rin > 0 ? pt(w, 0, 0, dos) : pt(c.tor, -0.42, 0.0, -0.06 + Math.cos(f) * 0.14 * p.corre), [-0.9, -0.5, 0.3], 0.26);
+}
+/** La Tulivieja: anda encorvada y flotando casi; zarpazo de lado, brinco con las garras arriba y el llanto con la cara al cielo. */
+function posarTuli(p: PoseMuerto, c: Cuerpo) {
+	const t = p.pt ?? 0, plan = p.plan ?? 0, f = p.fase, rin = p.rendido ?? 0, o = Math.sin(p.t * 1.6);
+	let y = 0.72 + 0.03 * o + Math.abs(Math.sin(f)) * 0.03 * p.corre, incX = -0.42, torce = Math.sin(f) * 0.16 * p.corre, incZ = Math.sin(p.t * 0.9) * 0.05, cab: V = [0.3, Math.sin(p.t * 0.8) * 0.22, 0.14 * Math.sin(p.t * 1.1)], junta = 0;
+	let m: [V, V] = [pt(uno(), -0.34, 0.86 + 0.05 * o, -0.42), pt(uno(), 0.34, 0.86 - 0.05 * o, -0.42)];
+	if (p.cae > 0) { y = 0.74; incX = 0.15; m = [[-0.55, 0.95, 0], [0.55, 0.95, 0]]; }
+	else if (rin > 0) { y = 0.42; incX = -0.6; cab = [-0.2, Math.sin(p.t * 7) * 0.15, 0]; m = [[-0.1, 0.8, -0.42], [0.1, 0.8, -0.42]]; }
+	else if (plan === 1) { const q = t < 0.86 ? suave(t / 0.8) * 0.1 : 0.1 + latigo((t - 0.86) / 0.24) * 0.9, g = mezclar(2.1, -1.9, q); torce = -g * 0.45; incX = -0.3 - 0.2 * q; m = [[-0.3, 1.0, 0.1], [Math.sin(g) * 0.62, 1.2 - 0.3 * q, -Math.cos(g) * 0.62]]; }
+	else if (plan === 2) { const w = suave(t / 0.42), v = topar((t - 0.45) / 0.55, 0, 1), k = t > 1 ? 1 - suave((t - 1) / 0.4) : 1; y -= 0.24 * w * (1 - v) + (t > 1 ? 0.2 * k : 0); incX = t > 1 ? -0.7 * k - 0.3 : mezclar(-0.75 * w, -0.15, v); m = [-1, 1].map((s) => [s * 0.4, t > 1 ? 0.5 + 0.4 * (1 - k) : mezclar(0.7, 1.75, v), mezclar(-0.1, -0.4, v)]) as [V, V]; junta = v; }
+	else if (plan === 3 || plan === 4) { const w = suave(t / 0.6), v = t > 0.95 ? 1 : 0; incX = mezclar(-0.42, 0.32, w) + (v ? Math.sin(p.t * 40) * 0.02 : 0); cab = [mezclar(0.3, 0.65, w), Math.sin(p.t * 22) * 0.06 * w, 0]; m = [-1, 1].map((s) => (plan === 3 ? [s * mezclar(0.3, 0.17, w), mezclar(0.9, 1.42, w), mezclar(-0.4, -0.2, w)] : [s * mezclar(0.3, 0.62, w), mezclar(0.9, 1.5, w), -0.12])) as [V, V]; }
+	if (p.duele > 0) incX += 0.06 * p.duele;
+	tronco(c, y, incX, torce, incZ, cab);
+	if (junta > 0 && t <= 1) for (const s of [-1, 1]) pierna(c, s, [s * 0.14, 0.32, 0.2 + s * 0.08]); else if (rin > 0) for (const s of [-1, 1]) pierna(c, s, [s * 0.16, LARGO.pie, s > 0 ? -0.2 : 0.42], [s * 0.3, 0, -1]); else if (plan) { pierna(c, -1, [-0.18, LARGO.pie, -0.16]); pierna(c, 1, [0.2, LARGO.pie, 0.16]); } else pasos(c, f, p.corre, p.dirX, p.dirZ, 0.24, 0.1, 0.11);
+	for (const s of [-1, 1]) brazo(c, s, m[s < 0 ? 0 : 1], [s * 0.9, -0.2, 0.6], 0.2, [s * 0.2, 1, 0.1]);
 }
 /** Dónde anda un punto del arma, para la estela y las chispas. */
 export const enArma = (b: Float32Array, z: number, y = 0): V => pt(b.subarray(H.arma * 16, H.arma * 16 + 16), 0, y, z);

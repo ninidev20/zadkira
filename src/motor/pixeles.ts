@@ -122,6 +122,21 @@ const PINTAR = {
 		let y = 0; while (y < 64) { const h = y > 48 ? 64 - y : 10 + z.entero(5); let x = z.entero(8); const x0 = x; while (x < x0 + 64) { const w = Math.min(x0 + 64 - x, 10 + z.entero(11)), k = z.entre(0.84, 1.12); for (let j = 1; j < h; j++) for (let i = 1; i < w; i++) l.px(x + i, y + j, [142 * k, 134 * k, 158 * k]); for (let i = 1; i < w; i++) { l.luz((x + i) & 63, y + h - 1, 1, 1, 1.2); l.luz((x + i) & 63, y + 1, 1, 1, 0.76); } x += w; } y += h; }
 		sucio(l, z, 800, 0.88, 1.1); return l;
 	},
+	/** Tierra roja del cafetal, con hojarasca, piedritas y monte bajo. */
+	surco() {
+		const l = new Lienzo(128, 128, [104, 76, 70]), z = new Azar(83); manchas(l, z, 60, 8, 0.88); manchas(l, z, 40, 6, 1.1); sucio(l, z, 2400, 0.86, 1.12);
+		for (let i = 0; i < 130; i++) { const x = z.entero(128), y = z.entero(126), c: RGB = [[74, 112, 70], [92, 132, 78], [150, 104, 66], [122, 84, 58]][z.entero(4)] as unknown as RGB; l.caja(x, y, 3, 1, c); l.px(x + 1, y + 1, c); l.luz(x, y, 3, 1, 0.82); }
+		for (let i = 0; i < 46; i++) { const x = z.entero(128), y = z.entero(120), h = 2 + z.entero(4); for (let k = 0; k < 3; k++) for (let j = 0; j < h - (k % 2); j++) l.px(x + k * 2 - 2 + (k - 1) * (j > 2 ? 1 : 0), y + j, j > h - 2 ? [122, 162, 92] : [70, 108, 70]); }
+		return l;
+	},
+	/** Patio de secado: cemento con el grano tendido en camas y rayado con el rastrillo. */
+	secado() {
+		const l = new Lienzo(128, 128, [150, 138, 142]), z = new Azar(37); manchas(l, z, 40, 7, 0.94); sucio(l, z, 1500, 0.92, 1.07); for (const q of [0, 64]) { l.luz(0, q, 128, 1, 0.6); l.luz(q, 0, 1, 128, 0.6); l.luz(0, q + 1, 128, 1, 1.12); l.luz(q + 1, 0, 1, 128, 1.12); }
+		const G: RGB[] = [[196, 158, 104], [176, 136, 86], [214, 178, 124], [158, 112, 74], [186, 84, 66]];
+		for (const [X, Y] of [[0, 0], [64, 64]]) for (let y = 6; y < 58; y++) for (let x = 6; x < 58; x++) { if (Math.min(x - 6, 57 - x, y - 6, 57 - y) < z.entero(4)) continue; const k = y % 5 === 0 ? 0.74 : y % 5 === 1 ? 1.08 : 1, c = G[z.n() < 0.06 ? 4 : z.entero(4)]; l.px(X + x, Y + y, [c[0] * k, c[1] * k, c[2] * k]); }
+		for (let i = 0; i < 60; i++) l.px(z.entero(128), z.entero(128), G[z.entero(5)]);
+		return l;
+	},
 	estuco() { const l = new Lienzo(64, 64, [214, 206, 214]), z = new Azar(6); manchas(l, z, 18, 6, 0.94); manchas(l, z, 9, 4, 1.05); sucio(l, z, 500, 0.92, 1.06); pelado(l, z, 14, 16, 7); pelado(l, z, 46, 44, 5); return l; },
 	/** Cuatro fachadas en una hoja: cada casa toma la suya. */
 	casas() {

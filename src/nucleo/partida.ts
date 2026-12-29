@@ -3,7 +3,7 @@
 import { Azar } from './azar';
 import { Campo } from './caminos';
 import { equipoBase, type Equipo } from './armas';
-import { ABROJOS, CLAVOS, CUERPO, cuantos, DT, ESQUIVE, FAROL, HERRADURA, LISTA_MUERTOS, LISTA_OBRAS, TODAS_OBRAS, BARRIL, esJefe, MUERTOS, OBRAS, OFICIOS, OLLA, PREPARA, TORRETA, TUMBADO, VIVOS, type ClaseMuerto, type ClaseObra, type Oficio } from './datos';
+import { ABROJOS, CLAVOS, CUERPO, cuantos, DT, ESQUIVE, FAROL, HERRADURA, LISTA_MUERTOS, LISTA_OBRAS, TODAS_OBRAS, BARRIL, esJefe, MUERTOS, OBRAS, OFICIOS, OLLA, PREPARA, REFLECTOR, TORRETA, TUMBADO, VIVOS, type ClaseMuerto, type ClaseObra, type Oficio } from './datos';
 import { sortear, type ClaveMejora } from './mejoras';
 import { CADA_JEFE, desvelar, DUREZAS, furiaDe, REGLAS, type OleadaDe, type Reglas } from './modos';
 import { moverMuerto, sacarMuerto, separar, type Muerto } from './muertos';
@@ -55,11 +55,11 @@ export interface Jugador {
 export interface Obra { id: number; clase: ClaseObra; x: number; z: number; g: number; vida: number; vidaMax: number; de: number; enfria: number; giro: number; carga: number; pua: number; rapida: number; tiros?: number }
 /** Lo que va por el aire: 0 herradura, 1 lápida de Don Pala, 2 frasco, 3 atarraya, 4 ola (su `y` es medio ancho). */
 export interface Vuelo { id: number; clase: 0 | 1 | 2 | 3 | 4; x: number; y: number; z: number; vx: number; vy: number; vz: number; vive: number; rebota: number; de: number; ya: number[]; dano: number; radio?: number; chico?: boolean }
-/** Marca en el piso de lo que va a pasar: 0 círculo, 1 arco, 2 línea. */
-export interface Aviso { clase: 0 | 1 | 2; x: number; z: number; giro: number; r: number; ancho: number; t: number; dura: number }
+/** Marca en el piso de lo que va a pasar: 0 círculo, 1 arco, 2 línea, 3 aro (de `ancho` a `r`; adentro no pega). */
+export interface Aviso { clase: 0 | 1 | 2 | 3; x: number; z: number; giro: number; r: number; ancho: number; t: number; dura: number }
 export interface Olla { id: number; x: number; z: number; t: number }
 
-export const QUE = ['pega', 'muere', 'clavo', 'rayo', 'yunque', 'corriente', 'duele', 'tumba', 'levanta', 'pone', 'rota', 'arregla', 'farol', 'oleada', 'campana', 'olla', 'lapida', 'ruge', 'cae', 'torreta', 'mejora', 'vacio', 'recarga', 'fin', 'zumba', 'esquiva', 'sale', 'nope', 'zarpa', 'sopla', 'suena', 'clan', 'herradura', 'aturdido', 'golpeobra', 'nube', 'frasco', 'revienta', 'cura', 'brinca', 'eco', 'aviva', 'terca', 'altar', 'toma', 'fogon', 'red', 'ola'] as const;
+export const QUE = ['pega', 'muere', 'clavo', 'rayo', 'yunque', 'corriente', 'duele', 'tumba', 'levanta', 'pone', 'rota', 'arregla', 'farol', 'oleada', 'campana', 'olla', 'lapida', 'ruge', 'cae', 'torreta', 'mejora', 'vacio', 'recarga', 'fin', 'zumba', 'esquiva', 'sale', 'nope', 'zarpa', 'sopla', 'suena', 'clan', 'herradura', 'aturdido', 'golpeobra', 'nube', 'frasco', 'revienta', 'cura', 'brinca', 'eco', 'aviva', 'terca', 'altar', 'toma', 'fogon', 'red', 'ola', 'llora'] as const;
 export type Que = (typeof QUE)[number];
 /** Algo que pasó en este tic, para verlo y oírlo. Los números cambian de sentido según `q`. */
 export interface Evento { q: Que; a: number; b: number; x: number; y: number; z: number; u: number; w: number }
@@ -89,7 +89,7 @@ export const tiene = (j: Jugador, k: ClaveMejora) => j.mejoras[k] ?? 0;
 export { armaDe, cargador, conMod, conRama, enAbanico, espera2, espera3, golpear, golpesDe, herir, recarga, tocados, type ClaseNube, type Golpe, type Nube } from './pelea';
 export const cargas = (j: Jugador) => ESQUIVE.cargas + tiene(j, 'saque');
 /** Lo que le cuesta una obra a este oficio. */
-export const precio = (j: Jugador, c: ClaseObra) => Math.round(OBRAS[c].precio * (c === 'barricada' && j.oficio === 'herrera' ? 0.5 : c === 'torreta' && j.oficio === 'electricista' ? 0.7 : 1));
+export const precio = (j: Jugador, c: ClaseObra) => Math.round(OBRAS[c].precio * (c === 'barricada' && j.oficio === 'herrera' ? 0.5 : (c === 'torreta' || c === 'reflector') && j.oficio === 'electricista' ? 0.7 : 1));
 export const topeObra = (p: Partida, c: ClaseObra) => Math.round(OBRAS[c].tope * (c === 'torreta' ? p.jugadores.length : 0.75 + 0.25 * p.jugadores.length)) + (c === 'torreta' ? p.jugadores.filter((j) => conRama(j, 'e8')).length : 0);
 /** Cuántas campanadas tiene la noche; 0 si no se acaba. */
 export const total = (p: Partida) => (p.reglas.modo === 'desvelo' ? 0 : p.mundo.datos.oleadas.length);
@@ -247,7 +247,7 @@ function empujon(p: Partida, j: Jugador) { const k = Math.exp(-8 * DT); j.x += j
 function caminar(p: Partida, j: Jugador) {
 	j.x += j.vx * DT; j.z += j.vz * DT;
 	empujon(p, j); chocarAltares(p, j, CUERPO.radio);
-	for (const o of p.obras) if (o.clase === 'torreta' || o.clase === 'barril') sacar(j, CUERPO.radio, { x0: o.x - 0.4, x1: o.x + 0.4, z0: o.z - 0.4, z1: o.z + 0.4 });
+	for (const o of p.obras) if (chica(o.clase)) sacar(j, CUERPO.radio, { x0: o.x - 0.4, x1: o.x + 0.4, z0: o.z - 0.4, z1: o.z + 0.4 });
 }
 export function morir(p: Partida, z: Muerto, j: Jugador | null, tipo: number) {
 	const i = p.muertos.indexOf(z);
@@ -261,7 +261,7 @@ export function morir(p: Partida, z: Muerto, j: Jugador | null, tipo: number) {
 	// Cuando cae Don Pala, los demás vuelven a su sitio.
 	if (esJefe(z.clase)) { p.cola = []; p.avisos = []; for (const q of [...p.muertos]) { q.vida = 0; morir(p, q, null, 2); } }
 }
-const LISTA_CLASE: Record<ClaseMuerto, number> = { tieso: 0, apurao: 1, soplon: 2, lapidao: 3, pala: 4, capitan: 5 };
+const LISTA_CLASE: Record<ClaseMuerto, number> = { tieso: 0, apurao: 1, soplon: 2, lapidao: 3, pala: 4, capitan: 5, matojo: 6, toldero: 7, tuli: 8 };
 
 export function lastimar(p: Partida, j: Jugador, dano: number, x: number, z: number, empuja = 0) {
 	if (!dePie(j) || j.limpio > 0 || j.dolor > 0) return;
@@ -294,13 +294,15 @@ function tumbados(p: Partida) {
 }
 
 // ── Lo que se construye ───────────────────────────────────────────────────────────────────────────
+/** Las que ocupan un solo cuadro. */
+const chica = (c: ClaseObra) => c === 'torreta' || c === 'barril' || c === 'reflector';
 /** La acomoda en la cuadrícula. */
 export function cuadrar(c: ClaseObra, x: number, z: number, g: number): [number, number] {
 	const medio = (v: number) => Math.floor(v) + 0.5, entero = (v: number) => Math.round(v);
-	return c === 'torreta' || c === 'barril' ? [medio(x), medio(z)] : c === 'abrojos' ? [entero(x), entero(z)] : g ? [medio(x), entero(z)] : [entero(x), medio(z)];
+	return chica(c) ? [medio(x), medio(z)] : c === 'abrojos' ? [entero(x), entero(z)] : g ? [medio(x), entero(z)] : [entero(x), medio(z)];
 }
 export function celdasDe(c: ClaseObra, x: number, z: number, g: number): number[] {
-	return c === 'torreta' || c === 'barril' ? [celda(x, z)] : c === 'abrojos' ? [celda(x - 0.5, z - 0.5), celda(x + 0.5, z - 0.5), celda(x - 0.5, z + 0.5), celda(x + 0.5, z + 0.5)] : g ? [celda(x, z - 0.5), celda(x, z + 0.5)] : [celda(x - 0.5, z), celda(x + 0.5, z)];
+	return chica(c) ? [celda(x, z)] : c === 'abrojos' ? [celda(x - 0.5, z - 0.5), celda(x + 0.5, z - 0.5), celda(x - 0.5, z + 0.5), celda(x + 0.5, z + 0.5)] : g ? [celda(x, z - 0.5), celda(x, z + 0.5)] : [celda(x - 0.5, z), celda(x + 0.5, z)];
 }
 /** Por qué no se puede poner, o vacío si sí. */
 export function noPone(p: Partida, j: Jugador, c: ClaseObra, x: number, z: number, g: number): string {
@@ -347,6 +349,9 @@ function obras(p: Partida) {
 			let n = 0;
 			for (const z of [...p.muertos]) if (Math.abs(z.x - o.x) < 1.15 && Math.abs(z.z - o.z) < 1.15) { n++; z.lento = 30; herir(p, z, ABROJOS.dano * (j ? fuerza(j) : 1), j, { ix: 0, iz: 0, aturde: 0, congela: 0, tipo: 8, y: 0.3 }); }
 			if (n) { o.enfria = ABROJOS.cada; o.vida -= n; if (o.vida <= 0) { p.obras = p.obras.filter((q) => q !== o); avisar(p, 'rota', o.id, 1, o.x, 0, o.z); } }
+		} else if (o.clase === 'reflector') {
+			if ((p.t + o.id) % 6) continue; const fx = -Math.sin(o.giro), fz = -Math.cos(o.giro);
+			for (const z of p.muertos) { const dx = z.x - o.x, dz = z.z - o.z, d = Math.hypot(dx, dz) || 1; if (d < REFLECTOR.largo && (d < 1.4 || (dx * fx + dz * fz) / d > Math.cos(REFLECTOR.arco)) && p.mundo.rayo(o.x, 1.5, o.z, dx / d, 0, dz / d, d).caja === null) z.alumbra = 12; }
 		} else if (o.clase === 'torreta') {
 			const j = p.jugadores.find((q) => q.id === o.de) ?? null;
 			let m: Muerto | null = null, d: number = TORRETA.alcance * (j && conRama(j, 'e7') ? 1.3 : 1);

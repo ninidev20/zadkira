@@ -18,10 +18,10 @@
 - **Equipo:** arma, nivel, modificaciones y árbol con que alguien sale a la noche.
 - **Nube:** lo que se queda un rato en el piso: humo, corro, fuego, miel o corriente.
 - **Barril:** viene con el mapa y explota.
-- **Obra:** lo que se construye: barricada, abrojos o torreta.
+- **Obra:** lo que se construye: barricada, abrojos, torreta o reflector.
 - **Clavos:** lo que se gana y se gasta en obras.
 - **Mejora:** una de tres al acabar cada campanada; dura la noche.
-- **Muerto:** el enemigo. Clases: Tieso, Apurao, Soplón, Lapidao y los jefes Don Pala y El Capitán.
+- **Muerto:** el enemigo. Clases: Tieso, Apurao, Soplón, Lapidao, Matojo, Toldero y los jefes Don Pala, El Capitán y La Tulivieja.
 - **Vela:** lo que te levanta una vez si juegas solo. En Desvelo, cada jefe la devuelve.
 - **Olla:** sancocho que deja un muerto y cura.
 - **Tic:** un sesentavo de segundo.
