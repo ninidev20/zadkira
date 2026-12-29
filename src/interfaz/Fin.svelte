@@ -5,6 +5,7 @@
 	import { logro } from '../nucleo/logros';
 	import Icono from './Icono.svelte';
 	import { ventana } from './ventana';
+	import { CASA } from '../juego/tienda';
 	let { j }: { j: Juego } = $props();
 	const f = $derived(j.fin);
 	const POR = { '': ['Amaneció', 'El farol sigue prendido y el pueblo ya descansa.'], farol: ['Se apagó el farol', 'Sin su llama, los muertos se quedan con el pueblo.'], gente: ['Cayeron todos', 'No quedó nadie de pie para cuidar la llama.'], sueno: ['Hasta aquí por hoy', 'El farol queda prendido. Te llevas lo ganado.'] };
@@ -44,7 +45,7 @@
 			{#if f.cerca && f.cerca.va}<p class="cerca">Ya casi: <b>{logro(f.cerca.k).nombre}</b>, {f.cerca.va} de {f.cerca.pide}. {logro(f.cerca.k).que}.</p>{/if}
 			{#if f.gente.length > 1}<ul>{#each f.gente as g (g.nombre)}<li class={{ yo: g.yo }}><span>{g.nombre}, {g.clase.toLowerCase()}</span><b>{g.bajas}</b></li>{/each}</ul>{/if}
 			{#if j.demo && !j.enLinea}<p class="cerca">Hay tres mapas, cuatro clases y dos modos más. <button class="enlace" onclick={() => (j.ofrece = true)}>Ver el juego completo</button></p>{/if}
-			<div class="botones"><button class="gordo" onclick={() => j.otra()}>{j.enLinea ? 'Volver a la sala' : f.dia ? 'La misma otra vez' : 'Otra noche'}</button><button class="flaco" onclick={() => (j.taller = true)}>Taller</button><button class="flaco" onclick={() => j.salir()}>Menú</button></div>
+			<div class="botones"><button class="gordo" onclick={() => j.otra()}>{j.enLinea ? 'Volver a la sala' : f.dia ? 'La misma otra vez' : 'Otra noche'}</button><button class="flaco" onclick={() => (j.taller = true)}>Taller</button><button class="flaco" onclick={() => j.salir()}>Menú</button>{#if j.sitio}<a class="casa" href={CASA}>Más juegos</a>{/if}</div>
 		</div>
 	</div>
 {/if}
@@ -52,7 +53,7 @@
 <style>
 	.fin { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: safe center; padding: 16px; overflow: auto; background: linear-gradient(#0d071940, #0d0719d8 60%); animation: ya .5s; } .gana { background: linear-gradient(#ff9d3c10, #2b1238c0 70%); } @keyframes ya { from { opacity: 0; } }
 	.fin > div { width: min(420px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; text-align: center; } h2 { font-size: clamp(52px, 15vmin, 88px); text-shadow: 0 3px 14px #000; }
-	p { text-wrap: balance; } dl { display: grid; gap: 2px; } dl div { display: flex; justify-content: space-between; background: #150c27c8; padding: 9px 14px; } dt { color: var(--humo); } dd { font-weight: 700; font-variant-numeric: tabular-nums; } 	.paga { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 8px; color: var(--flor); font-size: 19px; } .paga span { color: var(--hueso); font-size: 16px; } .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; } .botones .gordo { grid-column: 1 / 3; }
+	p { text-wrap: balance; } dl { display: grid; gap: 2px; } dl div { display: flex; justify-content: space-between; background: #150c27c8; padding: 9px 14px; } dt { color: var(--humo); } dd { font-weight: 700; font-variant-numeric: tabular-nums; } 	.paga { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 8px; color: var(--flor); font-size: 19px; } .paga span { color: var(--hueso); font-size: 16px; } .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; } .botones .gordo, .casa { grid-column: 1 / 3; } .casa { justify-self: center; display: grid; place-items: center; min-height: 44px; padding: 4px 18px; margin-top: -4px; color: var(--humo); font-weight: 600; } .casa:hover { color: var(--flor); }
 	.logros { display: grid; gap: 4px; } .logros p { background: #4b2f86; padding: 8px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; text-align: left; line-height: 1.25; animation: salta .5s backwards; } .logros p:nth-child(2) { animation-delay: .15s; } .logros p:nth-child(n + 3) { animation-delay: .3s; } .logros span { grid-column: 1 / 3; font-size: 15px; color: #dccfee; } .logros small { font-size: 14px; font-weight: 600; color: var(--flor); } @keyframes salta { from { opacity: 0; translate: 0 14px; } }
 	.cerca { font-size: 15px; background: #150c27c8; padding: 7px 14px; }
 	.cuento .gordo { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); }
@@ -61,5 +62,5 @@
 	.nuevo { color: var(--flor); font-weight: 700; }
 	ul { list-style: none; padding: 0; } li { display: flex; justify-content: space-between; padding: 4px 14px; } .yo { color: var(--flor); }
 	@media (min-aspect-ratio: 1/1) and (max-height: 470px) { .cierre { flex-direction: row; background: linear-gradient(90deg, #0000 40%, #3a1a4de0 58%); } .cuento { margin: 0; flex: 1 1 0; align-content: center; gap: 7px; padding-top: 8px; } .cuento h2 { font-size: 34px; } .cuento p { font-size: 15px; line-height: 1.25; } .cuento .gordo { min-height: 46px; padding: 6px; } }
-	@media (max-height: 470px) { .botones { grid-template-columns: 2fr 1fr 1fr; } .botones .gordo { grid-column: auto; padding: 6px; min-height: 46px; } .fin > div { gap: 6px; } h2 { font-size: 40px; } dl { grid-template-columns: repeat(4, minmax(0, 1fr)); } dl div { display: grid; padding: 4px; } }
+	@media (max-height: 470px) { .botones { grid-template-columns: 2fr 1fr 1fr; } .botones:has(.casa) { grid-template-columns: 2fr 1fr 1fr 1fr; } .casa { grid-column: auto; justify-self: stretch; padding: 4px; margin: 0; } .botones .gordo { grid-column: auto; padding: 6px; min-height: 46px; } .fin > div { gap: 6px; } h2 { font-size: 40px; } dl { grid-template-columns: repeat(4, minmax(0, 1fr)); } dl div { display: grid; padding: 4px; } }
 </style>

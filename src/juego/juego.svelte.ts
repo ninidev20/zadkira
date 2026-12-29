@@ -31,7 +31,7 @@ import { Linea } from '../red/linea';
 import { type Ajustes, guardarAjustes, guardarProgreso, leerAjustes, leerCopia, leerProgreso, sacarCopia } from './ajustes';
 import { Anota } from './anota';
 import { t } from '../idioma/idioma';
-import { CUENTA, DEMO, ENTRAR, enSitio, type Noticia, preguntar, recordar, sincronizar, subir } from './tienda';
+import { CASA, CUENTA, DEMO, ENTRAR, enSitio, type Noticia, preguntar, recordar, sincronizar, subir } from './tienda';
 import { apretarEnfoque, colores, moverEnfoque, otraPestana, unaMano, volver } from './comodo';
 import { nuevoCadaver, pasoCadaver, type Cadaver } from './cadaveres';
 import { Controles, type Aparato, type Pedido } from './controles';
@@ -75,6 +75,8 @@ export class Juego {
 	get cuenta() { return this.noticia.cuenta; }
 	/** Si el sitio tiene cuentas, aunque aquí nadie haya entrado. */
 	get hayCuenta() { return this.noticia.hay; }
+	/** Si se abrió en ninidev20.dev, de donde se puede salir a los demás juegos. */
+	readonly sitio = enSitio();
 	/** Cómo se va a la cuenta: desde el menú en la misma pestaña, y a media noche en otra, para no perderla. */
 	get puerta() { return this.pantalla === 'menu' ? { href: ENTRAR } : { href: CUENTA, target: '_blank', rel: 'noopener' }; }
 	get demo() { return !!this.noticia.tienda && !this.noticia.cuenta?.comprado; }
@@ -87,7 +89,9 @@ export class Juego {
 	private junto = false; private sube = 0;
 	private recibir(p: Progreso | null) { if (p) { this.progreso = p; this.vestir(); } }
 	/** Lo ganado sube a la cuenta un rato después del último cambio, para no mandar uno por toque. */
-	private guardarLejos() { if (!this.cuenta || !this.junto) return; clearTimeout(this.sube); this.sube = window.setTimeout(async () => this.recibir(await subir($state.snapshot(this.progreso) as Progreso)), 4000); }
+	private guardarLejos() { if (!this.cuenta || !this.junto) return; clearTimeout(this.sube); this.sube = window.setTimeout(() => void this.subeYa(), 4000); }
+	/** Lo que esté por subir se manda de una vez: quien se va no espera los cuatro segundos. */
+	private async subeYa() { if (!this.sube) return; clearTimeout(this.sube); this.sube = 0; this.recibir(await subir($state.snapshot(this.progreso) as Progreso)); }
 	/** Lo escogido antes que no va en la demo vuelve a lo que sí. */
 	private acomodarDemo() { if (!this.demo || this.linea) return; const a = this.ajustes; if (!this.abierto({ oficio: a.oficio })) a.oficio = DEMO.oficios[0]; this.elegir({ mapa: this.abierto({ mapa: a.mapa }) ? a.mapa : 'plaza', modo: this.abierto({ modo: a.modo }) ? a.modo : 'noche', dureza: this.abierto({ dureza: a.dureza }) ? a.dureza : 'normal' }); }
 	get mio(): Progreso { return this.ajustes.prueba ? this.lleno : this.progreso; }
@@ -141,7 +145,7 @@ export class Juego {
 		this.controles = new Controles(lienzo, () => this.ajustes, { pausa: () => this.pausar(), aparato: (a) => { this.aparato = a; } });
 		if (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) this.controles.usa('tactil');
 		void this.enterarse();
-		const oculto = () => { if (!document.hidden) { /* Quien fue a comprar o a entrar a su cuenta vuelve por aquí. */ if (this.demo || this.cuenta || this.pantalla === 'menu') void this.enterarse(); } else { this.pausar(); if (this.p.fase === 'prepara') this.dejarGuardada(); } };
+		const oculto = () => { if (!document.hidden) { /* Quien fue a comprar o a entrar a su cuenta vuelve por aquí. */ if (this.demo || this.cuenta || this.pantalla === 'menu') void this.enterarse(); } else { this.pausar(); if (this.p.fase === 'prepara') this.dejarGuardada(); void this.subeYa(); } };
 		document.addEventListener('visibilitychange', oculto);
 		ponerVolumen(this.ajustes.sonido, this.ajustes.musica, this.ajustes.ambiente); colores(this.ajustes.claros);
 		// Mientras no haya servidor, esto va vacío y el menú lo dice. En la máquina de uno se puede apuntar al local.
@@ -278,6 +282,11 @@ export class Juego {
 	}
 	/** Sale al menú y deja la noche donde empezó esta campanada. */
 	guardarYSalir() { this.dejarGuardada(); this.salir(); }
+	/** De la pausa a los demás juegos. La noche queda para seguirla; si no se puede, por lo menos se cobra lo ganado. */
+	irACasa() {
+		if (this.linea) this.salir(); else if (this.sePuedeGuardar) this.dejarGuardada(); else if (this.yo.bajas) { this.p.fase = 'pierde'; this.acabar(true); }
+		this.dejarDia(); void this.subeYa(); location.assign(CASA);
+	}
 	get sePuedeGuardar() { return !this.linea && (this.esLaGuardada || (this.p.fase === 'prepara' && this.p.oleada > 1)); }
 	/** Fecha si se está jugando la noche del día. Al salir vuelve todo a como lo tenías escogido. */
 	private dia = ''; private antesDelDia: Partial<Ajustes> | null = null;
