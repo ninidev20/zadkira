@@ -58,6 +58,28 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 	dice(`${w}×${h} abre en ${abre} ms, caminó ${camino.toFixed(1)} m, ${fps.toFixed(0)} cuadros por segundo sin tarjeta gráfica, bajas ${bajas}, sonido ${oye ? `${oye.estado}, medio ${oye.medio.toFixed(3)}, pico ${oye.pico.toFixed(2)}` : 'sin salida'}`);
 	await c.close();
 }
+// Las tres formas de jugar: el menú de cada una cabe, con las salas apagadas y prendidas.
+const salas = Bun.spawn(['bun', 'servidor/local.ts'], { env: { ...process.env, PORT: '8799' }, stdout: 'ignore', stderr: 'inherit' }), nuevas: string[] = []; await Bun.sleep(1500);
+const abre = async (w: number, h: number, en: string) => { const c = await nav.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, deviceScaleFactor: 1, ...(cual === 'firefox' ? {} : { isMobile: w < 900 }) }), p = await c.newPage(); await p.addInitScript(() => { try { const k = 'juego-zombis:ajustes'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ guiada: true, sonido: 0, musica: 0, ambiente: 0 })); } catch { /* sin guardar */ } }); await p.goto(url + en, { waitUntil: 'commit' }); await p.waitForFunction('window.zadkira?.listo || window.zadkira?.falla', undefined, { timeout: 60_000 }); return { c, p }; };
+const retrata = async (p: Page, f: string) => { await p.screenshot({ path: `${D}/${cual}-juntos-${f}.png` }); nuevas.push(f); };
+for (const [w, h] of [[320, 568], [568, 320], [844, 390], [1280, 720]] as const) for (const en of ['', '#local-8799']) {
+	const { c, p } = await abre(w, h, en); await p.waitForTimeout(600);
+	for (const t of ['Solo', 'Con amigos', 'Con gente']) { await p.getByRole('button', { name: t, exact: true }).click(); await p.waitForTimeout(250); for (const m of await cabe(p)) fallas.push(`${w}×${h} ${t} ${en ? 'prendida' : 'apagada'}: ${m}`); if (w < 600) await retrata(p, `${w}x${h}-${en ? 'si' : 'no'}-${t.replace(' ', '-').toLowerCase()}`); }
+	await c.close();
+}
+// Dos navegadores que se encuentran: uno sale solo, el otro llega a mitad de la noche; se ven caminar y se hacen señas.
+{
+	const a = await abre(360, 640, '#local-8799'), b = await abre(960, 540, '#local-8799'), busca = async (p: Page, n: string) => { await p.getByRole('button', { name: 'Con gente', exact: true }).click(); await p.locator('.datos input').fill(n); await p.getByRole('button', { name: 'Buscar gente' }).click(); }, listo = (p: Page, f: string, que: string) => p.waitForFunction(f, undefined, { timeout: 40_000 }).then(() => true, () => { fallas.push(`juntos: ${que}`); return false; });
+	await busca(a.p, 'Ana'); await listo(a.p, 'window.zadkira.sala', 'Ana no llegó a la sala'); await a.p.waitForTimeout(300); for (const m of await cabe(a.p)) fallas.push(`sala: ${m}`); await retrata(a.p, 'sala'); await a.p.getByRole('button', { name: 'Salir ya con compañeros' }).click(); await listo(a.p, 'window.zadkira.pantalla === "jugando"', 'Ana no salió');
+	await busca(b.p, 'Beto'); if (await listo(b.p, 'window.zadkira.pantalla === "jugando"', 'Beto no entró a mitad') && (await listo(a.p, 'window.zadkira.p.jugadores.some((q) => q.nombre === "Beto" && !q.bot)', 'Ana no vio llegar a Beto'))) {
+		const donde = 'return (({ x, z }) => [x, z])(j.p.jugadores.find((q) => q.nombre === "Beto"))'; await b.p.waitForTimeout(1500); const d = (await j(a.p, donde)) as number[]; await b.p.keyboard.down('KeyS'); await b.p.waitForTimeout(2500); await b.p.keyboard.up('KeyS'); await a.p.waitForTimeout(1500); const e = (await j(a.p, donde)) as number[], anduvo = Math.hypot(e[0] - d[0], e[1] - d[1]); if (anduvo < 0.8) fallas.push(`juntos: Ana no vio caminar a Beto (${anduvo.toFixed(2)} m)`);
+		await j(b.p, 'j.abrirSenas()'); await b.p.waitForTimeout(500); await retrata(b.p, 'senas'); await j(b.p, 'j.hacerSena(1)'); await listo(a.p, 'window.zadkira.hud.gente.some((g) => g.sena === "¡Ayuda!")', 'Ana no oyó a Beto'); await retrata(a.p, 'llega'); await j(a.p, 'j.abrirSenas()'); await a.p.waitForTimeout(600); for (const m of await cabe(a.p)) fallas.push(`señas: ${m}`); await retrata(a.p, 'panel');
+		dice(`dos navegadores juntos: Beto llegó a mitad, Ana lo vio caminar ${anduvo.toFixed(1)} m y oyó su seña`);
+	}
+	await a.c.close(); await b.c.close();
+}
+salas.kill();
+{ const fotos = (await Promise.all(nuevas.map(async (n) => `<img height=420 src="data:image/png;base64,${Buffer.from(await Bun.file(`${D}/${cual}-juntos-${n}.png`).arrayBuffer()).toString('base64')}">`))).join(''), p = await nav.newPage({ viewport: { width: 2600, height: 700 } }); await p.setContent(`<body style="margin:4px;background:#444;display:flex;flex-wrap:wrap;gap:4px">${fotos}`); await p.waitForTimeout(400); await p.screenshot({ path: `${D}/hoja-${cual}-juntos.jpg`, type: 'jpeg', quality: 80, fullPage: true }); }
 // Dos hojas con todas las fotos, para revisarlas de un vistazo.
 for (const [hoja, l, alto] of [['parado', ['320x568', '360x640', '390x844'], 620], ['acostado', ['844x390', '1280x720'], 330]] as const) {
 	const fotos = (await Promise.all(l.flatMap((t) => ['1-menu', '2-noche', '2-taller', '3-prepara', '4-pelea', '5-fin', '6-marcha', '7-lleva', '8-cafetal', '9-obras', '10-feria'].map(async (n) => { const f = Bun.file(`${D}/${cual}-${t}-${n}.png`); return (await f.exists()) ? `<img height=${alto} src="data:image/png;base64,${Buffer.from(await f.arrayBuffer()).toString('base64')}">` : ''; })))).join('');

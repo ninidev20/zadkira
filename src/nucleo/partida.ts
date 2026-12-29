@@ -121,6 +121,16 @@ export function meter(p: Partida, nombre: string, oficio: Oficio, bot = false, e
 	return j;
 }
 
+/** Alguien llega a mitad de la noche: toma el puesto de `sale`, o uno libre, con lo que ya tendría a estas alturas. */
+export function relevar(p: Partida, sale: number, nombre: string, oficio: Oficio, equipo: Equipo): Jugador {
+	const i = p.jugadores.findIndex((q) => q.id === sale), v = i < 0 ? null : p.jugadores.splice(i, 1)[0], j = meter(p, nombre, oficio, false, equipo), otros = p.jugadores.filter((q) => q !== j);
+	if (v) { p.jugadores.splice(p.jugadores.indexOf(j), 1); p.jugadores.splice(i, 0, j); if (p.farol.lleva === v.id) p.farol.lleva = 0; for (const o of p.obras) if (o.de === v.id) o.de = j.id; }
+	j.clavos = Math.max(CLAVOS.empieza, v ? v.clavos : Math.round(otros.reduce((a, q) => a + q.clavos, 0) / Math.max(1, otros.length)));
+	for (let n = 1; n < p.oleada; n++) { j.ofrece = sortear(p.azar, oficio, j.mejoras, armaDe(j).tipo); escoger(p, j, 0); } j.vida = j.vidaMax; j.balas = cargador(j); j.cargas = cargas(j);
+	const s = v && dePie(v) ? v : enProcesion(p) ? p.farol : null; if (s) { j.x = s.x; j.z = s.z; p.mundo.empujar(j, CUERPO.radio, true); }
+	return j;
+}
+
 // ── El tic ────────────────────────────────────────────────────────────────────────────────────────
 export function avanzar(p: Partida, m: Map<number, Entrada | Entrada[]>) {
 	p.eventos = [];

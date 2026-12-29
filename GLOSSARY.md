@@ -31,4 +31,8 @@
 - **Olla:** sancocho que deja un muerto y cura.
 - **Tic:** un sesentavo de segundo.
 - **Foto:** el estado de la partida que manda el servidor.
-- **Fila:** donde se juntan los desconocidos. **Sala:** hasta cuatro personas en la misma noche.
+- **Con quién:** Solo, Con amigos o Con gente (al azar). En los ajustes es `con`.
+- **Fila:** manda a los desconocidos a una sala que ya tenga a alguien. **Sala:** hasta cuatro personas en la misma noche; las de la fila son públicas y su código empieza por q.
+- **Compañero del juego:** el que maneja el juego. Cubre los puestos libres y el de quien se cae.
+- **Relevar:** tomar un puesto a mitad de la noche.
+- **Seña rápida:** una de las cuatro cosas que se le pueden decir a otro. No es la seña de Desvelo.

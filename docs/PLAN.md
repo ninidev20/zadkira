@@ -20,7 +20,7 @@ Se paga una vez y te llevas esto:
 | Dificultades | 2 | 3 ° | 3 |
 | Obras para defenderte | 3 | 6 ° | 6 |
 | Mejoras que salen en la noche | todas las de sus clases | 40 ° | 40 |
-| Con quién | solo o con compañeros del juego | y hasta 4 por enlace o en la fila | hecho y apagado |
+| Con quién | solo o con compañeros del juego | y hasta 4: con amigos por enlace o código, o con gente al azar | hecho y apagado |
 
 - **No se acaba en una tarde.** Cada mapa se juega en tres modos y tres dificultades, cada clase pelea distinto, y Desvelo no tiene final.
 - **Lo que ganas es tuyo.** El hierro y la experiencia salen de jugar. Nunca se venden, no hay monedas ni suscripción.
@@ -77,18 +77,20 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 - **Quedó así °:** tres juegos se prenden por 25 clavos, corren 11 segundos y descansan 27: las Sillas voladoras barren, el Tagadá marea y el Tiro al blanco dispara. El Globero pasa volando sobre las obras hasta que le revientan los globos; el Tamborero apura a los que lo oyen. El jefe es El Diablico, de la danza del diablico sucio: vejigazo, pirueta que deja candela, lluvia de candela y su murga.
 - **Lista cuando:** las cuatro noches completas se pueden terminar seguidas.
 
-### 0.11 · Ganas de volver
+### ✓ 0.11 · Juntos
+Lo pidió el dueño el 28 dic 2026: que se pueda jugar solo, con amigos o con gente al azar, y que lo escoja quien juega. Por eso pasó adelante; estaba después de «En cualquier aparato».
+- **Entra:** el menú pregunta con quién juegas (**Solo, Con amigos, Con gente**) y cada una lleva a lo suyo: tu noche, una sala con enlace y código, o la fila. Señas rápidas en vez de chat °.
+- **Quedó así °:** en la fila puedes salir de una vez con compañeros del juego, y si alguien llega después toma el puesto de uno de ellos, a mitad de la noche y con las mejoras que le tocarían. También entra tarde un amigo con el enlace. Quien hace la sala decide si los puestos libres los cubre el juego. Las señas son cuatro: Aquí, Ayuda, Al farol y Gracias. Los nombres groseros se cambian solos.
+- **Lista cuando:** dos navegadores de verdad se encuentran, uno llegando a mitad, contra el servidor de aquí, y dos juegos juegan juntos sobre el motor de Cloudflare en una máquina local.
+- **Falta, y espera el sí del dueño:** desplegar en ninidev20.dev/zadkira y encender las salas. Después, cuatro personas en casas distintas tienen que terminar una noche.
+
+### 0.12 · Ganas de volver
 - **Entra:** 30 logros que saltan al conseguirlos y dan ropa para tu clase; la noche del día, igual para todos; el cuaderno, con todo lo que has visto y tumbado; un final para quien complete los cuatro mapas.
 - **Lista cuando:** siempre hay algo cerca de conseguir al terminar una noche.
 
-### 0.12 · En cualquier aparato
+### 0.13 · En cualquier aparato
 - **Entra:** repaso a fondo en teléfono barato, Firefox, Safari y control; gráficos que se ajustan solos; gasto de batería; letra grande, colores que se distingan y reducir movimiento, y jugar con una mano donde se pueda.
 - **Lista cuando:** se juega parejo en un teléfono de verdad y en la computadora más lenta que tengamos a mano.
-
-### 0.13 · Juntos
-- **Entra:** encender las salas: amigos por enlace, desconocidos en la fila, reconectar, señas rápidas en vez de chat °, y freno a los tramposos.
-- **Lista cuando:** cuatro personas en casas distintas terminan una noche.
-- **Espera el sí del dueño:** desplegar en ninidev20.dev/zadkira y encender las salas.
 
 ### 0.14 · Inglés, demo y compra
 - **Entra:** el juego en español e inglés; la demo separada del juego completo; la compra con la cuenta NiniDev20, probada sin cobrarle a nadie; lo guardado en la demo pasa a la versión completa; quitar «Abrir todo para probar».
@@ -126,7 +128,7 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 
 ## Jugar juntos
 - La partida corre en el servidor, un Durable Object por sala; el navegador adelanta tu propio cuerpo para que responda al instante.
-- Con amigos: quien hace la sala manda el enlace, escoge dónde y cómo, y decide cuándo empezar. Con desconocidos: la fila los junta de a cuatro y arranca a los 20 segundos.
+- Con amigos: quien hace la sala manda el enlace, escoge dónde y cómo, y decide cuándo empezar. Con gente al azar: la fila manda a cada quien a una sala que ya tenga a alguien, esperando o jugando, y arranca a los 20 segundos o cuando todos quieran.
 - Si falta gente, la completan compañeros del juego °. Si alguien se cae, el juego cuida su puesto hasta que vuelva.
 - El servidor revisa que el equipo de cada quien sea posible. Que te lo hayas ganado se revisa cuando haya cuentas.
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	// El taller: donde el hierro se vuelve armas, mejoras y modificaciones, y los puntos abren el árbol de tu clase.
+	import { PRIVADA } from '../juego/ajustes';
 	import type { Juego } from '../juego/juego.svelte';
 	import { sonar } from '../juego/sonido';
 	import { ARMAS, armasDe, costoNivel, costoRama, MODS, modsDe, NIVEL_ARMA, NOMBRE_RAMA, puestos, RAMAS, ramasDe, type ClaveArma, type ClaveMod, type ClaveRama } from '../nucleo/armas';
@@ -68,7 +69,7 @@
 			</div>
 			{#if p.ramas[o].length}<button class="flaco" onclick={() => { reiniciarRamas(p, o); hace('', 'Puntos devueltos'); }}>Devolver los puntos</button>{/if}
 		{/if}
-		<label class="prueba"><input type="checkbox" checked={j.ajustes.prueba} onchange={prueba} />Abrir todo para probar</label>
+		{#if PRIVADA}<label class="prueba"><input type="checkbox" checked={j.ajustes.prueba} onchange={prueba} />Abrir todo para probar</label>{/if}
 	</div>
 	<p class="dice" role="status">{dice}</p>
 </div>

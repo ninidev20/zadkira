@@ -1,10 +1,12 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { cloudflare } from '@cloudflare/vite-plugin';
 import { defineConfig, type Plugin } from 'vite';
+import { prendidas, RUTA } from './publicar';
 
 /** Mete el estilo y el código dentro de la página: un solo viaje a la red y ya se puede jugar. */
 function enUnaPagina(): Plugin {
 	return {
-		name: 'zadkira:en-una-pagina', apply: 'build', enforce: 'post',
+		name: 'zadkira:en-una-pagina', apply: 'build', enforce: 'post', applyToEnvironment: (e) => e.name === 'client',
 		generateBundle(_o, b) {
 			const pagina = b['index.html']; if (pagina?.type !== 'asset') return;
 			let h = String(pagina.source);
@@ -19,4 +21,16 @@ function enUnaPagina(): Plugin {
 		}
 	};
 }
-export default defineConfig({ base: './', plugins: [svelte(), enUnaPagina()], build: { target: 'es2022', modulePreload: false, assetsInlineLimit: 100000, chunkSizeWarningLimit: 900 } });
+/** Lo que cambia en la página cuando va al sitio: dónde están las salas y sus cabeceras. */
+function paraElSitio(): Plugin {
+	return {
+		name: 'zadkira:sitio', apply: 'build', applyToEnvironment: (e) => e.name === 'client',
+		transformIndexHtml: (h) => h.replace('<meta name="zadkira:servidor" content="">', `<meta name="zadkira:servidor" content="${prendidas() ? RUTA : ''}">`),
+		generateBundle() { this.emitFile({ type: 'asset', fileName: '_headers', source: `${RUTA}/*\n\tX-Content-Type-Options: nosniff\n\tReferrer-Policy: strict-origin-when-cross-origin\n\tX-Frame-Options: SAMEORIGIN\n\tPermissions-Policy: camera=(), microphone=(), geolocation=()\n` }); }
+	};
+}
+/** `vite build` hace la página suelta. Con `--mode nube` sale lo que va a Cloudflare: la página en su ruta y el servidor. */
+export default defineConfig(({ mode }) => {
+	const nube = mode === 'nube';
+	return { base: nube ? `${RUTA}/` : './', define: { __PRIVADA__: JSON.stringify(!nube) }, plugins: [svelte(), enUnaPagina(), ...(nube ? [paraElSitio(), cloudflare()] : [])], build: { target: 'es2022', modulePreload: false, assetsInlineLimit: 100000, chunkSizeWarningLimit: 900 } };
+});

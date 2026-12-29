@@ -10,7 +10,7 @@ import type { Farol } from '../nucleo/procesion';
 import { QUE, type Aviso, type Entrada, type Evento, type Jugador, type Nube, type Obra, type Olla, type Partida, type Vuelo } from '../nucleo/partida';
 
 /** Sube cada vez que cambia lo que viaja: una página vieja se entera y pide recargar. */
-export const VERSION = 8;
+export const VERSION = 9;
 /** Cada cuántos tics sale una foto de la partida, y cada cuántas fotos van las obras. */
 export const CADA = 3, OBRAS_CADA = 4, GENTE = 4;
 export const TIPO = { entradas: 1, foto: 2, eco: 3 } as const;
@@ -124,11 +124,17 @@ export function leerEntradas(r: Lee): Orden[] {
 }
 
 // ── De vez en cuando, en JSON ─────────────────────────────────────────────────────────────────────
-export interface Quien { id: number; nombre: string; oficio: Oficio; equipo: Equipo; bot: boolean; esta: boolean }
-export type DeAqui = { q: 'hola'; v: number; nombre: string; oficio: Oficio; equipo: Equipo; llave: string } | { q: 'oficio'; oficio: Oficio; equipo: Equipo } | { q: 'reglas'; mapa: ClaveMapa; reglas: Reglas } | { q: 'empezar' } | { q: 'otra' };
-export type DeAlla = { q: 'sala'; codigo: string; publica: boolean; mapa: ClaveMapa; reglas: Reglas; estado: 'espera' | 'jugando' | 'fin'; yo: number; manda: number; gente: Quien[]; /** Segundos para que arranque sola; -1 si espera a quien la hizo. */ falta: number } | { q: 'empieza'; mapa: ClaveMapa; reglas: Reglas; semilla: number; gente: Quien[]; yo: number } | { q: 'no'; porque: 'llena' | 'vieja' | 'empezada' };
+export interface Quien { id: number; nombre: string; oficio: Oficio; equipo: Equipo; bot: boolean; esta: boolean; /** En la espera de una sala con gente: ya quiere arrancar. */ listo: boolean }
+export type DeAqui = { q: 'hola'; v: number; nombre: string; oficio: Oficio; equipo: Equipo; llave: string } | { q: 'oficio'; oficio: Oficio; equipo: Equipo; nombre?: string } | { q: 'reglas'; mapa: ClaveMapa; reglas: Reglas; llenar: boolean } | { q: 'empezar' } | { q: 'otra' } | { q: 'sena'; n: number };
+export type DeAlla = { q: 'sala'; codigo: string; publica: boolean; mapa: ClaveMapa; reglas: Reglas; /** Los puestos libres los cubren compañeros del juego. */ llenar: boolean; estado: 'espera' | 'jugando' | 'fin'; yo: number; manda: number; gente: Quien[]; /** Segundos para que arranque sola; -1 si espera a quien la hizo. */ falta: number } | { q: 'empieza'; mapa: ClaveMapa; reglas: Reglas; semilla: number; gente: Quien[]; yo: number; /** Campanada por la que va, si ya había empezado. */ va: number } | { q: 'cambia'; gente: Quien[]; llega: number } | { q: 'sena'; de: number; n: number } | { q: 'no'; porque: 'llena' | 'vieja' | 'empezada' };
 /** Los nombres son lo único que un desconocido ve de otro: cortos y sin nada raro. */
-export function limpiarNombre(s: unknown): string { return (typeof s === 'string' ? s : '').normalize('NFC').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Vecino'; }
+export function limpiarNombre(s: unknown): string { const n = (typeof s === 'string' ? s : '').normalize('NFC').replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14); return n && !FEAS.test(pelado(n)) ? n : 'Vecino'; }
+const pelado = (n: string) => n.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/0/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/[^a-z]/g, '');
+/** Lo más grosero, para que nadie se lo encuentre en letras grandes. No pretende atajarlo todo. */
+const FEAS = /put[ao](s|$)|verga(s|$)|mierda|pendej|maric(a|on)(s|$)|culo(s|$)|chinga|cabron|violador|nazi(s|$)|hitler|nigg|faggot|fuck|cunt|bitch|rapist/;
+/** Las señas rápidas: lo único que un desconocido te puede decir. Van por número. */
+export const SENAS_RAPIDAS = ['¡Vengan aquí!', '¡Ayuda!', '¡Al farol!', '¡Gracias!'] as const;
+export const NOMBRES_SENAS = ['Aquí', 'Ayuda', 'Al farol', 'Gracias'] as const;
 export const LETRAS = 'abcdefghjkmnpqrstuvwxyz23456789';
 /** Las salas públicas empiezan por q: así cualquiera sabe qué es una sala con solo ver su código. */
 export const esPublica = (c: string) => c[0] === 'q';

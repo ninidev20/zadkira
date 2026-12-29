@@ -20,7 +20,7 @@ import { armaDe, avanzar, cargador, cargas, crearPartida, cuadrar, dePie, enAban
 import { aRitmo, type Muerto } from '../nucleo/muertos';
 import { JUEGOS, LISTA_JUEGOS } from '../nucleo/juegos';
 import { SALTO } from '../nucleo/jefe';
-import { codigoNuevo, esCodigo, type DeAlla } from '../red/cable';
+import { codigoNuevo, esCodigo, SENAS_RAPIDAS, type DeAlla } from '../red/cable';
 import { Linea } from '../red/linea';
 import { guardarAjustes, guardarProgreso, leerAjustes, leerCopia, leerProgreso, sacarCopia } from './ajustes';
 import { nuevoCadaver, pasoCadaver, type Cadaver } from './cadaveres';
@@ -44,12 +44,12 @@ export interface Hud {
 	ofrece: { k: ClaveMejora; nombre: string; que: string; tiene: number; max: number }[]; mias: { nombre: string; n: number }[];
 	obra: number; obras: { nombre: string; precio: number; hay: number; tope: number; no: boolean }[]; noObra: string;
 	jefe: { nombre: string; vida: number; rendido: boolean } | null; peligros: number[]; mira: boolean; listo: boolean; consejo: string; /** Por cuál paso de la guía va, o -1. */ paso: number; pasos: number; sinPrisa: boolean; soplan: boolean;
-	gente: { nombre: string; oficio: Oficio; vida: number; caido: boolean }[]; /** Solo en Procesión. */ marcha: HudMarcha | null; /** Solo en la Feria, con uno al lado. */ juego: HudJuego | null;
+	gente: { nombre: string; oficio: Oficio; vida: number; caido: boolean; bot: boolean; /** Lo que acaba de decir. */ sena: string }[]; /** Hacia dónde está quien llama. */ llaman: number[]; /** Solo en Procesión. */ marcha: HudMarcha | null; /** Solo en la Feria, con uno al lado. */ juego: HudJuego | null;
 }
 export interface Final { gana: boolean; oleada: number; bajas: number; tiempo: number; porque: 'farol' | 'gente' | 'sueno' | ''; de: number; donde: string; como: Reglas; mejor: boolean; /** Lo que te llevas de esta noche. */ hierro: number; xp: number; nivel: number; subio: boolean; gente: { nombre: string; oficio: Oficio; bajas: number; yo: boolean }[] }
 interface Actor { x: number; z: number; giro: number; mira: number; fase: number; corre: number; dx: number; dz: number; b: Float32Array; arma: Float32Array; duele: number; golpe: number; tras: number; tiro: number; visto: number; tumba: number; atacando: number; paso: number }
 export const FINURAS: Record<'baja' | 'media' | 'alta', Finura & { dpr: number; chispas: number }> = { baja: { luces: 4, sombras: 0, dpr: 0.85, chispas: 0.5 }, media: { luces: 8, sombras: 1024, dpr: 1.3, chispas: 0.8 }, alta: { luces: 8, sombras: 2048, dpr: 2, chispas: 1 } };
-const VACIO: Hud = { arma: 'mazo', tiro: false, vida: 1, vidaMax: 1, tumbado: 0, ayuda: 0, velas: 1, farol: 1, oleada: 1, de: 8, fase: 'prepara', reloj: 0, quedan: 0, puertas: [], clavos: 0, balas: 0, cargador: 1, recarga: 0, e2: 0, e3: 0, cargas: 2, tope: 2, ofrece: [], mias: [], obra: 0, obras: [], noObra: '', jefe: null, peligros: [], mira: false, listo: false, consejo: '', paso: -1, pasos: PASOS.length, sinPrisa: false, soplan: false, gente: [], marcha: null, juego: null };
+const VACIO: Hud = { arma: 'mazo', tiro: false, vida: 1, vidaMax: 1, tumbado: 0, ayuda: 0, velas: 1, farol: 1, oleada: 1, de: 8, fase: 'prepara', reloj: 0, quedan: 0, puertas: [], clavos: 0, balas: 0, cargador: 1, recarga: 0, e2: 0, e3: 0, cargas: 2, tope: 2, ofrece: [], mias: [], obra: 0, obras: [], noObra: '', jefe: null, peligros: [], mira: false, listo: false, consejo: '', paso: -1, pasos: PASOS.length, sinPrisa: false, soplan: false, gente: [], llaman: [], marcha: null, juego: null };
 
 export class Juego {
 	pantalla = $state<Pantalla>('menu');
@@ -114,7 +114,7 @@ export class Juego {
 		ponerVolumen(this.ajustes.sonido, this.ajustes.musica, this.ajustes.ambiente);
 		// Mientras no haya servidor, esto va vacío y el menú lo dice. En la máquina de uno se puede apuntar al local.
 		const lugar = document.querySelector('meta[name="zadkira:servidor"]')?.getAttribute('content') ?? '', local = location.hash.match(/^#local-(\d{2,5})(?:-sala-(\w+))?$/);
-		this.servidor = local && /^(localhost|127\.0\.0\.1|juego\.prueba)$/.test(location.hostname) ? `http://localhost:${local[1]}` : lugar;
+		this.servidor = local && /^(localhost|127\.0\.0\.1|juego\.prueba)$/.test(location.hostname) ? `http://localhost:${local[1]}` : lugar && new URL(lugar, location.href).href;
 		this.vitrina();
 		const invita = location.hash.match(/^#sala-(\w+)$/)?.[1] ?? local?.[2]; if (invita && this.servidor && esCodigo(invita)) void this.entrar(invita);
 		let viva = true; const gira = (t: number) => { if (!viva) return; requestAnimationFrame(gira); this.vuelta(t); };
@@ -125,7 +125,7 @@ export class Juego {
 	private perdido = false;
 	// ── Salas ─────────────────────────────────────────────────────────────────────────────────────
 	/** Entra a una sala: con código, a la de los amigos; sin código, hace una; `gente` busca la fila. */
-	async entrar(a: string) {
+	async entrar(a: string, veces = 0) {
 		despertar(); this.guardar(); this.red = 'Conectando'; this.sala = null; this.pantalla = 'sala';
 		try {
 			const codigo = a === 'gente' ? ((await (await fetch(`${this.servidor}/fila`, { method: 'POST' })).json()) as { sala: string }).sala : esCodigo(a) ? a : codigoNuevo();
@@ -134,16 +134,21 @@ export class Juego {
 			this.linea = new Linea(`${this.servidor.replace(/^http/, 'ws')}/sala/${codigo}`, { nombre: this.ajustes.nombre, oficio: this.ajustes.oficio, equipo: this.equipo(), llave }, {
 				sala: (m) => { this.red = ''; this.sala = m; if (m.estado === 'espera' && this.pantalla === 'sala' && this.mundo.datos.id !== m.mapa) { this.ajustes.mapa = m.mapa; this.vitrina(); } if (m.estado === 'espera' && this.pantalla === 'fin' && !this.fin) this.pantalla = 'sala'; },
 				empieza: (m) => this.empezarEnLinea(m),
-				no: (q) => { this.red = q === 'llena' ? 'Esa sala ya tiene cuatro' : q === 'empezada' ? 'Esa partida ya empezó' : 'Hay una versión nueva: recarga la página'; },
+				cambia: (m) => this.cambiar(m), sena: (de, n) => this.oirSena(de, n),
+				no: (q) => { if (a === 'gente' && q !== 'vieja' && veces < 3) { void this.entrar(a, veces + 1); return; } this.red = q === 'llena' ? 'Esa sala ya tiene cuatro' : q === 'empezada' ? 'Esa partida ya empezó' : 'Hay una versión nueva: recarga la página'; },
 				cae: (v) => { this.red = v ? 'Se cayó la conexión. Volviendo' : 'No se pudo volver a conectar'; }
 			});
 		} catch { this.red = 'No se pudo llegar al servidor'; }
 	}
-	cambiarOficio(o: Oficio) { this.ajustes.oficio = o; this.guardar(); this.linea?.oficio(o, this.equipo()); }
+	cambiarOficio(o: Oficio) { this.ajustes.oficio = o; this.guardar(); this.linea?.oficio(o, this.equipo(), this.ajustes.nombre); }
+	/** Cambia tu nombre estando ya en la sala. */
+	llamarse() { this.cambiarOficio(this.ajustes.oficio); }
 	/** Algo cambió en el taller: se guarda, se ve en la vitrina y se le cuenta a la sala. */
-	vestir() { if (!this.ajustes.prueba) guardarProgreso($state.snapshot(this.progreso) as Progreso); this.guardar(); if (this.quieta) for (const j of this.p.jugadores) j.equipo = this.equipo(j.oficio); this.linea?.oficio(this.ajustes.oficio, this.equipo()); }
+	vestir() { if (!this.ajustes.prueba) guardarProgreso($state.snapshot(this.progreso) as Progreso); this.guardar(); if (this.quieta) for (const j of this.p.jugadores) j.equipo = this.equipo(j.oficio); this.linea?.oficio(this.ajustes.oficio, this.equipo(), this.ajustes.nombre); }
 	/** Vuelve a empezar desde cero lo guardado. */
 	borrarProgreso() { this.progreso = progresoNuevo(); this.vestir(); }
+	/** Llegar a los demás no se pudo: se juega igual, con compañeros del juego. */
+	conCompaneros() { this.salir(); this.ajustes.con = 'solo'; this.ajustes.companeros = 3; this.jugar(); }
 	arrancarSala() { this.linea?.di({ q: 'empezar' }); }
 	enlace() { return `${location.href.split('#')[0]}#sala-${this.sala?.codigo ?? ''}`; }
 	/** Cómo se juega la próxima noche. */
@@ -154,6 +159,22 @@ export class Juego {
 		this.ponerMapa(m.mapa); const p = (this.p = crearPartida(this.mundo, m.semilla, m.reglas)); this.limpiar(); this.bots = [];
 		for (const g of m.gente) { const j = meter(p, g.nombre, g.oficio, g.bot, g.equipo); j.id = g.id; if (g.id === m.yo) this.yo = j; }
 		this.ajustes.oficio = this.yo.oficio; this.enLinea = true; this.entrarAPlaza();
+		const l = m.gente.filter((g) => !g.bot && g.id !== m.yo).map((g) => g.nombre); if (m.va) this.avisarGrande('Llegaste a tiempo', `Van por ${m.reglas.modo === 'procesion' ? 'el altar' : 'la campanada'} ${m.va}`); else if (l.length) this.avisarGrande('Que no se apague el farol', `Con ${lista(l)}`);
+	}
+	/** Alguien tomó un puesto a mitad de la noche. */
+	private cambiar(m: DeAlla & { q: 'cambia' }) {
+		const p = this.p; if (!this.enLinea) return; p.jugadores = p.jugadores.filter((j) => j === this.yo || m.gente.some((g) => g.id === j.id));
+		for (const g of m.gente) if (!p.jugadores.some((j) => j.id === g.id)) { const j = meter(p, g.nombre, g.oficio, g.bot, g.equipo); j.id = g.id; }
+		const g = m.gente.find((q) => q.id === m.llega); if (g) { this.avisarGrande(`Llegó ${g.nombre}`, OFICIOS[g.oficio].nombre); this.suena('campanita', 0.6); }
+	}
+	/** Panel de señas abierto, y lo último que dijo cada quien. */
+	senando = $state(false); private dichas = new Map<number, { n: number; hasta: number }>();
+	abrirSenas() { if (!this.enLinea) return; this.senando = !this.senando; this.senaHasta = this.t + 4; if (this.senando) this.construye = 0; }
+	private senaHasta = 0;
+	hacerSena(n: number) { this.senando = false; if (this.linea && n >= 0 && n < SENAS_RAPIDAS.length) this.linea.di({ q: 'sena', n }); }
+	private oirSena(de: number, n: number) {
+		if (!SENAS_RAPIDAS[n]) return; this.dichas.set(de, { n, hasta: this.t + 3.5 }); const j = this.p.jugadores.find((q) => q.id === de); if (!j) return;
+		if (j === this.yo) { sonar('boton', 0.5); this.efectos.onda(j.x, j.z, 1.6, COLOR.violeta, 0.5); return; } sonar(n === 1 ? 'campana' : 'campanita', n === 1 ? 0.5 : 0.7, { x: j.x, y: 1.6, z: j.z }, [1, 0.9, 1.2, 1.35][n]); this.efectos.onda(j.x, j.z, 2.2, n === 1 ? COLOR.rojo : COLOR.oro, 0.6);
 	}
 	private armar() {
 		const o = { antialias: true, alpha: false, powerPreference: 'high-performance' as const, stencil: false };
@@ -176,7 +197,7 @@ export class Juego {
 	/** El mapa que escoge quien juega, a la vista detrás del menú. */
 	mapa(id: ClaveMapa) { this.elegir({ mapa: id }); }
 	/** Dónde y cómo se juega: en una sala, lo escoge quien la hizo y se le cuenta a los demás. */
-	elegir(q: { mapa?: ClaveMapa } & Partial<Reglas>) { const era = this.ajustes.mapa; Object.assign(this.ajustes, q); this.guardar(); if (this.linea) this.linea.di({ q: 'reglas', mapa: this.ajustes.mapa, reglas: this.reglas }); else if (this.quieta && era !== this.ajustes.mapa) this.vitrina(); }
+	elegir(q: { mapa?: ClaveMapa; llenar?: boolean } & Partial<Reglas>) { const era = this.ajustes.mapa; Object.assign(this.ajustes, q); this.guardar(); if (this.linea) this.linea.di({ q: 'reglas', mapa: this.ajustes.mapa, reglas: this.reglas, llenar: this.ajustes.llenar }); else if (this.quieta && era !== this.ajustes.mapa) this.vitrina(); }
 	private afinar() { const f = FINURAS[this.medida.nivel]; this.pintor.afinar(f); this.efectos.cuanto = f.chispas; }
 	guardar() { guardarAjustes($state.snapshot(this.ajustes)); ponerVolumen(this.ajustes.sonido, this.ajustes.musica, this.ajustes.ambiente); const q = this.ajustes.calidad; if (q !== 'auto' && q !== this.medida.nivel) { this.medida.nivel = q; this.afinar(); } }
 
@@ -186,7 +207,7 @@ export class Juego {
 		for (const o of LISTA_OFICIOS) Object.assign(meter(this.p, '', o, false, this.equipo(o)), { x: VITRINA[o], z: o === 'curandera' || o === 'electricista' ? 5.1 : 5.4, giro: Math.PI - VITRINA[o] * 0.2 });
 		this.yo = this.p.jugadores[0]; this.alba = 0;
 	}
-	private limpiar() { this.actores.clear(); this.antes.clear(); this.cuerpos = []; this.efectos.limpiar(); this.marcha.limpiar(); this.debe = 0; this.construye = 0; this.elige = -1; this.quiereListo = false; this.llama = 1; this.sopla = 0; this.cierra = 0; }
+	private limpiar() { this.dichas.clear(); this.senando = false; this.actores.clear(); this.antes.clear(); this.cuerpos = []; this.efectos.limpiar(); this.marcha.limpiar(); this.debe = 0; this.construye = 0; this.elige = -1; this.quiereListo = false; this.llama = 1; this.sopla = 0; this.cierra = 0; }
 	/** Guarda la noche para seguirla otro día. Solo si nadie más depende de ella. */
 	private dejarGuardada() { if (this.linea || this.quieta || this.p.fase !== 'prepara' || (this.p.oleada < 2 && !this.p.obras.some((o) => o.de === this.yo.id))) return; const g = empacar(this.p, this.yo); guardarNoche(g); this.guardada = JSON.parse(JSON.stringify(g)) as Guardada; this.esLaGuardada = true; }
 	private esLaGuardada = false;
@@ -316,7 +337,8 @@ export class Juego {
 	private get quieta() { return this.pantalla === 'menu' || this.pantalla === 'sala'; }
 	private leer(dt: number) {
 		const e = this.controles.leer(dt), h = this.hud;
-		if (e.numero) { if (this.yo.ofrece.length) { if (e.numero < 4) this.elige = e.numero - 1; } else this.obrar(e.numero); }
+		if (e.senas) this.abrirSenas(); if (this.senando && this.t > this.senaHasta) this.senando = false;
+		if (e.numero && this.senando) this.hacerSena(e.numero - 1); else if (e.numero && !(this.aparato === 'control' && e.numero > 3)) { if (this.yo.ofrece.length) { if (e.numero < 4) this.elige = e.numero - 1; } else this.obrar(e.numero); }
 		if (e.construir) this.obrar(this.construye || 1); if (e.voltear) this.voltear(); if (e.cargar && !this.construye) this.cargar(); if (e.listo) this.quiereListo = true;
 		if (this.construye && (e.cancelar || (e.segundo && this.aparato === 'teclado'))) { this.construye = 0; e.segundo = false; this.repite = 12; }
 		if (this.construye && h.obras[this.construye - 1]?.no && this.repite <= 0 && this.puso > 0 && this.yo.clavos < h.obras[this.construye - 1].precio) this.construye = 0;
@@ -695,6 +717,7 @@ export class Juego {
 		if (p.fase === 'pelea' && p.oleada === 2 && j.e3 <= 0 && p.muertos.length > 5) return t ? `${hab}: el botón violeta, ${PARA[j.oficio]}` : `${c ? 'RB' : this.nombreTecla('habilidad')}: ${hab}, ${PARA[j.oficio]}`;
 		return '';
 	}
+	private dicha(id: number) { const s = this.dichas.get(id); return s && this.t < s.hasta ? s.n : -1; }
 	contar() {
 		const p = this.p, j = this.yo, g = this.controles?.giro ?? 0, z = p.muertos.find((q) => esJefe(q.clase));
 		const ang = (x: number, w: number) => { const a = Math.atan2(-(x - j.x), -(w - j.z)) - g; return -Math.atan2(Math.sin(a), Math.cos(a)); };
@@ -705,7 +728,7 @@ export class Juego {
 			ofrece: p.fase === 'prepara' ? j.ofrece.map((k) => ({ k, nombre: mejora(k).nombre, que: mejora(k).que, tiene: j.mejoras[k] ?? 0, max: mejora(k).max })) : [], mias: Object.entries(j.mejoras).map(([k, n]) => ({ nombre: mejora(k as ClaveMejora).nombre, n: n! })),
 			obra: this.construye, obras: LISTA_OBRAS.map((c) => { const q = precio(j, c), hay = p.obras.filter((o) => o.clase === c).length, tope = topeObra(p, c); return { nombre: OBRAS[c].nombre, precio: q, hay, tope, no: j.clavos < q || hay >= tope }; }), noObra: this.construye ? this.plano.no : '',
 			jefe: z ? { nombre: MUERTOS[z.clase].nombre, vida: z.vida / z.vidaMax, rendido: z.rendido > 0 } : null, peligros: p.fase === 'pelea' ? p.muertos.filter((q) => q.sale <= 0 && Math.hypot(q.x - j.x, q.z - j.z) < 4.2).map((q) => ang(q.x, q.z)).filter((a) => Math.abs(a) > 0.9).slice(0, 5) : [], mira: !!this.apuntado, listo: j.listo, consejo: this.consejo(), paso: this.guia, pasos: PASOS.length, sinPrisa: this.guia >= 0 && this.guia < SIN_PRISA && p.fase === 'prepara' && p.reloj > PREPARA.antes, soplan: this.sopla > 0,
-			gente: p.jugadores.filter((q) => q !== j).map((q) => ({ nombre: q.nombre, oficio: q.oficio, vida: q.vida / q.vidaMax, caido: !dePie(q) })), marcha: this.marcha.hud(p, j, ang), juego: this.ruedo.hud(p, j)
+			gente: p.jugadores.filter((q) => q !== j).map((q) => ({ nombre: q.nombre, oficio: q.oficio, vida: q.vida / q.vidaMax, caido: !dePie(q), bot: q.bot, sena: SENAS_RAPIDAS[this.dicha(q.id)] ?? '' })), llaman: p.jugadores.filter((q) => q !== j && [0, 1].includes(this.dicha(q.id))).map((q) => ang(q.x, q.z)), marcha: this.marcha.hud(p, j, ang), juego: this.ruedo.hud(p, j)
 		};
 	}
 }

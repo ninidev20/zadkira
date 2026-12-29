@@ -1,6 +1,6 @@
 {
 	"name": "zadkira",
-	"version": "0.10.0",
+	"version": "0.11.0",
 	"private": true,
 	"description": "Supervivencia zombi en 3D por oleadas, con oficios de pueblo. Carga al instante en el navegador.",
 	"license": "AGPL-3.0-or-later",
@@ -9,7 +9,9 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "vite build && bun herramientas/pesar.ts",
-		"check": "svelte-check --tsconfig ./tsconfig.json --threshold warning",
+		"build:cf": "vite build --mode nube && bun herramientas/pesar.ts .cloudflare/output",
+		"sitio": "vite preview --mode nube --port 8790 --strictPort",
+		"check": "svelte-check --tsconfig ./tsconfig.json --threshold warning && tsc -p servidor/tsconfig.json",
 		"test": "bun test pruebas",
 		"fotos": "xvfb-run -a -s \"-ac -screen 0 1280x1024x24\" node --import tsx herramientas/fotos.mts",
 		"armas": "xvfb-run -a -s \"-ac -screen 0 1280x1024x24\" node --import tsx herramientas/armas.mts",
@@ -27,8 +29,10 @@
 		"servidor": "bun servidor/local.ts"
 	},
 	"devDependencies": {
+		"@cloudflare/vite-plugin": "2.2.3",
 		"@sveltejs/vite-plugin-svelte": "^6",
 		"@types/bun": "^1.5.0",
+		"cf": "1.4.0",
 		"gl": "^8.1.6",
 		"happy-dom": "^21.0.4",
 		"playwright": "^1.66.1",

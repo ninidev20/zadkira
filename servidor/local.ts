@@ -3,7 +3,7 @@ import { codigoNuevo, esCodigo, esPublica, type DeAqui } from '../src/red/cable'
 import { Fila, Sala, type Cuerda } from './sala';
 interface Dato { sala: Sala; cuerda: Cuerda; puesto: ReturnType<Sala['entra']> }
 const salas = new Map<string, Sala>(), fila = new Fila(() => codigoNuevo(true));
-const dame = (c: string) => { let s = salas.get(c); if (!s || (s.estado === 'fin' && !s.presentes)) { const p = esPublica(c); s = new Sala(c, p, () => { const q = salas.get(c); if (p && q) fila.cuenta(c, q.presentes, q.abierta); }); salas.set(c, s); } return s; };
+const dame = (c: string) => { let s = salas.get(c); if (!s || (s.estado === 'fin' && !s.presentes)) { const p = esPublica(c); s = new Sala(c, p, () => { const q = salas.get(c); if (p && q) fila.cuenta(c, q.presentes, q.abierta, q.estado === 'jugando', Date.now()); }); salas.set(c, s); } return s; };
 const s = Bun.serve<Dato>({
 	port: +(process.env.PORT ?? 8787),
 	async fetch(r, srv) {

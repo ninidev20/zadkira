@@ -10,7 +10,7 @@ import { join } from 'node:path';
 export async function abrir(w: number, h: number, tactil = false, pagina = 'dist/index.html', url = 'https://juego.prueba/#prueba', idioma = 'es-PA') {
 	const win = new Window({ url, width: w, height: h, settings: { disableCSSFileLoading: true, disableJavaScriptFileLoading: true } } as never) as unknown as Record<string, any>;
 	const html = readFileSync(pagina, 'utf8'), gl = crear(w, h, { preserveDrawingBuffer: true, antialias: false }) as any, errores: unknown[] = [];
-	win.document.body.innerHTML = '<div id="app"></div>';
+	win.document.body.innerHTML = '<div id="app"></div>'; for (const [m] of html.matchAll(/<meta name="zadkira:[^>]*>/g)) win.document.head.insertAdjacentHTML('beforeend', m);
 	for (const [, id, d] of html.matchAll(/<script type="[a-z]+\/[a-z]+" id="((?:luz|idioma):\w+)">([^<]*)<\/script>/g)) { const q = win.document.createElement('div'); q.id = id; q.setAttribute('translate', 'no'); q.textContent = d; win.document.body.append(q); }
 	const rep = gl.texImage2D.bind(gl);
 	let cola: ((t: number) => void)[] = [], ahora = 0;
