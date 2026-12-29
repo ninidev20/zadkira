@@ -115,6 +115,7 @@
 	.dice { min-height: 22px; text-align: center; font-weight: 600; color: var(--flor); }
 	.deja > .cuerpo { flex: 1.25 1 0; }
 	@media (min-aspect-ratio: 1/1) { .deja { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto; column-gap: 16px; } .deja > * { grid-column: 2; width: 100%; } .deja > .ventana { grid-column: 1; grid-row: 1 / 6; margin: calc(-1 * max(10px, env(safe-area-inset-top))) 0 calc(-1 * max(10px, env(safe-area-inset-bottom))) calc(-1 * max(12px, env(safe-area-inset-left))); width: auto; } }
+	@media (min-aspect-ratio: 1/1) and (max-width: 1250px) { .deja > .clases { grid-template-columns: repeat(3, minmax(0, 1fr)); } .deja > .clases button { min-height: 40px; font-size: 14px; } }
 	@media (max-width: 560px) { .clases { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 	@media (max-height: 470px) { .taller { gap: 4px; } h2 { font-size: 28px; } header .flaco { min-height: 40px; padding: 6px 14px; } .dice { min-height: 18px; font-size: 14px; } }
 </style>

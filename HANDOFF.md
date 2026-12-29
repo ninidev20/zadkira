@@ -1,6 +1,6 @@
 # Cómo está Zadkira · 29 dic 2026
 
-**Versión 0.12.** Tiene treinta logros, ropa, la noche del día, el cuaderno y un final. Se juega solo, con amigos o con gente al azar, y se escoge en el menú; las salas están hechas y apagadas. Cuatro mapas, seis clases con tres armas cada una, taller, tres modos (Noche, Desvelo y Procesión), tres dificultades, guía de la primera campanada, teclas a gusto, noche a medias y copia de lo ganado. No está publicado: se juega compilándolo o en una página privada de prueba.
+**Versión 0.12.** Tiene treinta logros, ropa, la noche del día, el cuaderno y un final. Se juega solo, con amigos o con gente al azar, y se escoge en el menú; las salas están encendidas. Cuatro mapas, seis clases con tres armas cada una, taller, tres modos (Noche, Desvelo y Procesión), tres dificultades, guía de la primera campanada, teclas a gusto, noche a medias y copia de lo ganado. Se publica en ninidev20.dev/zadkira, en pruebas.
 
 ## Dónde está cada cosa
 - `src/nucleo/armas.ts` armas, modificaciones y árbol, en datos · `pelea.ts` cómo se usan · `progreso.ts` hierro, experiencia y taller · `jefe.ts` los cuatro jefes · `juegos.ts` los de la Feria · `mundo.ts` los cuatro mapas y `MAPAS` · `modos.ts` modos, dificultades y las campanadas de Desvelo · `procesion.ts` la ruta, el vecino, cargar y alzar el farol, los altares. `p.farol` dice dónde está el farol en todos los modos.
@@ -22,14 +22,25 @@
 - Un teléfono de verdad y la fluidez con tarjeta gráfica. Los toques en WebKit: ese navegador de prueba no los fabrica.
 - El sonido: nadie lo ha oído. Está medido (afinación, volumen parejo, que no sature, voces distintas), pero falta saber si gusta.
 - El servidor en la nube de Cloudflare: nunca desplegado. Entre casas distintas, con internet de verdad, nadie ha jugado.
-- Dificultad y precios del taller con gente: solo se midió con compañeros automáticos. Solos y con el arma sin mejorar: en Tranquila casi siempre, en Normal pocas veces (llegan a la campanada 6 o 7 de 8) y en Brava casi nunca; con curandera en pareja, casi todas. En Procesión, con el arma sin mejorar: Tranquila casi siempre, Normal según la clase, Brava pocas veces.
+- Dificultad y precios del taller con gente: solo se midió con compañeros automáticos. Solos y con el arma sin mejorar: en Tranquila casi siempre, en Normal 6 de cada 10 noches (antes de la 0.11.2 eran 2 de cada 10, y en otro juego de la casa al dueño le pareció que Normal castigaba mucho °) y en Brava casi nunca; con curandera en pareja, casi todas. En Procesión, con el arma sin mejorar: Tranquila casi siempre, Normal según la clase, Brava pocas veces.
 
-## Para publicar, cuando el dueño diga que sí
-1. En Workers Builds: comando de compilar `bun run build:cf`, comando de desplegar `bunx cf deploy --prebuilt`. Todo lo demás está en `cloudflare.config.ts`.
-2. Las salas tienen su propio sí. Se encienden poniendo `SALAS = true` en `publicar.ts`: la página aprende la dirección y el servidor empieza a abrirlas. Con `false`, el menú lo cuenta y el servidor contesta que están apagadas.
-3. La copia del sitio ya sale sin «Abrir todo para probar». Todavía no separa la demo del juego completo: eso es la 0.14, así que publicar antes es dar todo gratis.
+## Publicar
+El dueño dio el sí el 28 dic 2026: en ninidev20.dev/zadkira, en pruebas, completa y gratis por ahora, con las salas encendidas. El cobro sigue sin su sí.
 
-Para probarlo en tu máquina: `SALAS=si bun run build:cf`, `SALAS=si bun run sitio` y abrir http://localhost:8790/zadkira/ en dos ventanas.
+En la cuenta de Cloudflare de NiniDev20, **Workers & Pages → Create → Import a repository**, y escoger `ninidev20/zadkira`:
+
+| Campo | Valor |
+|---|---|
+| Nombre del Worker | `zadkira` |
+| Rama de producción | `main` |
+| Build command | `bun run build:cf` |
+| Deploy command | `bunx cf deploy --prebuilt` |
+
+No lleva variables ni secretos: la dirección, las salas y el freno están en `cloudflare.config.ts`. Desde ahí, cada fusión a `main` se publica sola; al publicar se cortan las salas abiertas, y quien jugaba puede volver con el mismo enlace.
+
+Las salas se apagan poniendo `SALAS = false` en `publicar.ts`. La copia del sitio sale sin «Abrir todo para probar». `trustedDependencies` va vacío para que Cloudflare no intente compilar `gl`, que solo hace falta en las pruebas de uno (`bun install` y después `cd node_modules/gl && npx prebuild-install`).
+
+Para probarlo en tu máquina: `bun run build:cf`, `bun run sitio` y abrir http://localhost:8790/zadkira/ en dos ventanas.
 
 ## Lo que sigue
 La etapa que toca en `docs/PLAN.md`.

@@ -1,5 +1,6 @@
 // Desvelo, las señas, las dificultades y las marcas.
 import { describe, expect, test } from 'bun:test';
+import { ARMAS } from '../src/nucleo/armas';
 import { Bot, MANOS } from '../src/nucleo/bot';
 import { esJefe, LISTA_MUERTOS, PREPARA, VIVOS, type ClaseMuerto } from '../src/nucleo/datos';
 import { CADA_JEFE, desvelar, DUREZAS, LISTA_DUREZAS, LISTA_MODOS, LISTA_SENAS, MODOS, reglasSanas, SENAS, type ClaveSena, type Dureza } from '../src/nucleo/modos';
@@ -31,7 +32,8 @@ describe('Desvelo', () => {
 });
 describe('dificultades', () => {
 	test('cada una duele, aguanta y paga distinto', () => { const l = (['tranquila', 'normal', 'brava'] as Dureza[]).map((d) => { const { p, j } = nueva(d); const v = sacarMuerto(p, 'tieso', 0).vidaMax; lastimar(p, j, 20, 9, 9); return { v, d: j.vidaMax - j.vida, h: paga(8, true, 100, p.reglas).hierro }; }); for (const k of ['v', 'd', 'h'] as const) { expect(l[0][k]).toBeLessThan(l[1][k]); expect(l[1][k]).toBeLessThan(l[2][k]); } });
-	test('la Noche normal sigue igual que siempre', () => { expect(DUREZAS.normal).toMatchObject({ vida: 1, dano: 1, cuantos: 1, paso: 1, paga: 1 }); const p = crearPartida(mundos.plaza, 1); expect(total(p)).toBe(8); expect(puertasDe(p)).toEqual(mundos.plaza.datos.oleadas[0].puertas); });
+	test('en Normal, solo y con el arma con que se empieza, se gana seguido pero no siempre', () => { let gana = 0; for (const k of ['mazo', 'clavadora', 'honda', 'arpon', 'hacha', 'sarten'] as const) for (const s of [100, 137]) { const p = crearPartida(mundos.plaza, s), b = new Bot(meter(p, 'A', ARMAS[k].oficio, true).id, MANOS.normal, s); while (p.fase !== 'gana' && p.fase !== 'pierde' && p.t < 60 * 60 * 20) avanzar(p, new Map([[b.id, b.decidir(p)]])); if (p.fase === 'gana') gana++; } expect(gana).toBeGreaterThanOrEqual(5); expect(gana).toBeLessThan(12); }, 30_000);
+	test('la Noche normal tiene sus ocho campanadas', () => { expect(DUREZAS.normal.paga).toBe(1); const p = crearPartida(mundos.plaza, 1); expect(total(p)).toBe(8); expect(puertasDe(p)).toEqual(mundos.plaza.datos.oleadas[0].puertas); });
 	test('un compañero llega más lejos en tranquila que en brava', () => { const hasta = (d: Dureza) => { let t = 0; for (const s of [11, 48, 85]) { const p = crearPartida(mundos.plaza, s, { modo: 'desvelo', dureza: d }), b = new Bot(meter(p, 'A', 'herrera', true).id, MANOS.normal, s); while (p.fase !== 'pierde' && p.t < 60 * 60 * 20) avanzar(p, new Map([[b.id, b.decidir(p)]])); t += p.oleada; } return t; }; expect(hasta('tranquila')).toBeGreaterThan(hasta('brava') * 1.4); }, 30_000);
 	test('reglas raras se corrigen', () => { expect(reglasSanas(null)).toEqual({ modo: 'noche', dureza: 'normal' }); expect(reglasSanas({ modo: 'x', dureza: 9 })).toEqual({ modo: 'noche', dureza: 'normal' }); expect(reglasSanas({ modo: 'desvelo', dureza: 'brava' })).toEqual({ modo: 'desvelo', dureza: 'brava' }); });
 	test('los textos caben', () => { for (const k of LISTA_SENAS) { expect(SENAS[k].nombre.length).toBeLessThanOrEqual(18); expect(SENAS[k].que.length).toBeLessThanOrEqual(46); } for (const k of LISTA_MODOS) expect(MODOS[k].nombre.length).toBeLessThanOrEqual(10); for (const k of LISTA_DUREZAS) expect(DUREZAS[k].nombre.length).toBeLessThanOrEqual(10); });

@@ -28,6 +28,7 @@
 		"parejo": "bun herramientas/parejo.ts",
 		"servidor": "bun servidor/local.ts"
 	},
+	"trustedDependencies": [],
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "2.2.3",
 		"@sveltejs/vite-plugin-svelte": "^6",
