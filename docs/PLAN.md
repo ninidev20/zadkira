@@ -58,9 +58,9 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 - **Entra:** una música por mapa que crece con el peligro, otra para la Procesión, un tema para cada jefe, voces de los muertos por clase, ambiente (grillos, mar, viento y cosas lejos) y volumen aparte para música, efectos y ambiente. Todo fabricado por código, sin descargas.
 - **Lista cuando:** cada voz es distinta al medirla, lo de atrás suena tapado, el farol se oye sufrir y nada satura. Que guste se comprueba oyéndolo: el dueño primero, y gente en la 0.15.
 
-### 0.7 · El Pescador
-- **Entra:** la cuarta clase. Amarra y junta: Arpón, Remo y Atarraya; Red y Ola; nueve mejoras en tres ramas; cuatro modificaciones nuevas.
-- **Lista cuando:** un equipo con él juega distinto que uno sin él.
+### ✓ 0.7 · El Pescador
+- **Entra:** la cuarta clase. Amarra y junta: Arpón, Remo y Atarraya; Red y Ola; nueve mejoras en tres ramas; cuatro modificaciones nuevas, solo para él.
+- **Lista cuando:** un equipo con él juega distinto que uno sin él: a los amarrados les duele más con cualquier arma, y a los mojados la corriente les duele 60 % más.
 
 ### 0.8 · El Cafetal
 - **Entra:** el tercer mapa, en ladera, con neblina y matas que tapan la vista; su jefe; dos muertos nuevos, uno que se esconde y uno que protege a los demás; el reflector como obra.
@@ -107,7 +107,7 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 | Herrera ✓ | Aguanta y arregla | Mazo, Machete, Pisón | Herradura y Yunque | Fragua, Aguante, Taller |
 | Electricista ✓ | Tumba de lejos | Clavadora, Grapadora, Bujía | Corrientazo y Cortocircuito | Corriente, Puntería, Torretas |
 | Curandera ✓ | Cura y levanta | Honda, Cerbatana, Sahumerio | Humo y Corro | Manos, Humo, Olla |
-| Pescador ° | Amarra y junta | Arpón, Remo, Atarraya | Red y Ola | se definen en 0.7 |
+| Pescador ° | Amarra y junta | Arpón, Remo, Atarraya | Red y Ola | Nudos, Marea, Faena |
 | Bombera ° | Empuja y apaga | Hacha, Manguera, Extintor | Chorro y Muro de agua | se definen en 0.9 |
 | Cocinero ° | Prepara el terreno | Cuchillos, Paila, Caldero | Aceite caliente y Sancocho | se definen en 0.9 |
 

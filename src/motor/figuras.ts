@@ -16,7 +16,8 @@ export const paleta = (...c: number[]) => { const p = new Float32Array(24).fill(
 export const PALETAS: Record<Oficio, Float32Array> = {
 	herrera: paleta(0x8c2f45, 0x3a4468, 0xf2b23c, 0xa96a48, 0x6e432f, 0x2b1c22, 0x9aa0b4),
 	electricista: paleta(0x2f7f93, 0x27506e, 0xff9d2e, 0xc98a62, 0x4a3a40, 0xffd23d, 0xaab2c6),
-	curandera: paleta(0xf0e6d6, 0x3f8f6e, 0xd8486a, 0x8a5a42, 0x5a3b34, 0xcfc8dc, 0xd3a650)
+	curandera: paleta(0xf0e6d6, 0x3f8f6e, 0xd8486a, 0x8a5a42, 0x5a3b34, 0xcfc8dc, 0xd3a650),
+	pescador: paleta(0xe6ddca, 0x2f5a80, 0xe8643a, 0x6f4632, 0x54402f, 0x2a2229, 0xb8c2cc)
 };
 /** Ropa de muerto: guayaberas, delantales y sacos que fueron de domingo. */
 const TRAPOS = [[0xc9bda6, 0x4d4668, 0x9b4a52], [0x5f8f8b, 0x55406a, 0xd9c08a], [0xa85f63, 0x39465f, 0xd8cdb8], [0xb99a5c, 0x4a3f52, 0x5f7f8f], [0x7d6aa0, 0x3f4a50, 0xc98a5a], [0x8c9a68, 0x5c4552, 0xd6d0c0]];
@@ -159,6 +160,28 @@ export function persona(o: Oficio): Forma {
 		});
 		return f;
 	}
+	if (o === 'pescador') {
+		cuerpo(f, { ancho: 1.06, brazo: 1.1, pierna: 1, manga: 0.5, bota: PIEL, mano: 'puno', manoC: PIEL });
+		f.con(H.torso, () => {
+			// Camiseta de rayas y, cruzada en la espalda, la red enrollada con sus corchos.
+			for (let i = 0; i < 5; i++) f.caja(0, 0.03 + i * 0.085, 0, 0.375 + (i > 1 ? 0.03 : 0), 0.03, 0.262 + (i > 1 ? 0.018 : 0), PAN, 0.012);
+			f.en(0, 0.27, 0.0, 0, 0, 0.72, () => { f.caja(0, 0, 0, 0.09, 0.62, 0.33, 0x8a7a5c, 0.035); for (let i = 0; i < 6; i++) f.caja(0, -0.26 + i * 0.104, 0, 0.1, 0.018, 0.345, 0x5f5240, 0.006); });
+			for (let i = 0; i < 4; i++) { const a = -0.21 + i * 0.14; f.bola(-a * 0.75, 0.27 + a * 0.85, 0.185, 0.048, i % 2 ? ACE : 0xf3e6c8, 0.9, 1, 8); }
+		});
+		f.con(H.cadera, () => {
+			// Soga por faja, dos boyas y un cuchillo corto.
+			f.torno([[0.2, 0.05], [0.214, 0.075], [0.2, 0.1]], 0xc9b17c, 12); f.en(0.23, -0.06, 0.02, 0, 0, 0.12, () => { f.torno([[0, -0.11], [0.06, -0.08], [0.066, 0], [0.05, 0.06], [0.02, 0.09], [0, 0.09]], ACE, 10); f.torno([[0.068, -0.03], [0.07, 0], [0.066, 0.02]], 0xf3e6c8, 10); });
+			f.en(0.2, -0.09, 0.13, 0.2, 0, 0.1, () => f.torno([[0, -0.08], [0.045, -0.06], [0.048, 0.02], [0.015, 0.06], [0, 0.06]], 0xf2c14a, 10)); f.caja(-0.21, -0.03, 0, 0.04, 0.2, 0.06, CUE, 0.012);
+		});
+		for (const h of [H.pieI, H.pieD]) f.con(h, () => f.torno([[0.104, -0.17], [0.112, -0.19], [0.108, -0.225], [0.098, -0.23]], P(2, 1.25), 10));
+		f.con(H.cabeza, () => {
+			f.caja(0, y, 0, 0.295, 0.31, 0.29, PIEL, 0.09, [0.98, 0.98]); f.caja(0, y - 0.015, -0.158, 0.06, 0.062, 0.045, P(4, 0.92), 0.018); ojos(f, y + 0.028, -0.143); for (const s of [-1, 1]) { f.caja(s * 0.064, y + 0.08, -0.149, 0.08, 0.026, 0.02, PELO, 0.008); f.caja(s * 0.155, y - 0.02, 0, 0.03, 0.08, 0.06, P(4, 0.95), 0.014); }
+			// Barba cerrada y gorro de lana con la vuelta doblada.
+			f.caja(0, y - 0.115, -0.045, 0.27, 0.13, 0.23, PELO, 0.05, [1, 0.9]); f.caja(0, y - 0.068, -0.15, 0.13, 0.03, 0.03, PELO, 0.012); f.caja(0, y - 0.095, -0.166, 0.07, 0.016, 0.012, 0x8f4a44, 0.005); for (const s of [-1, 1]) f.caja(s * 0.135, y - 0.05, -0.03, 0.035, 0.14, 0.16, PELO, 0.014);
+			f.torno([[0.19, y + 0.09], [0.2, y + 0.13], [0.186, y + 0.2], [0.12, y + 0.27], [0, y + 0.295]], ACE, 12, true); f.torno([[0.19, y + 0.075], [0.222, y + 0.085], [0.224, y + 0.14], [0.2, y + 0.15]], P(3, 0.8), 12); f.bola(0, y + 0.31, 0, 0.05, 0xf3e6c8, 1, 1, 8);
+		});
+		return f;
+	}
 	cuerpo(f, { ancho: 0.98, brazo: 0.98, pierna: 0.98, manga: 1, bota: CUE, mano: 'puno', manoC: ACE });
 	f.con(H.torso, () => {
 		for (const s of [-1, 1]) { f.caja(s * 0.1, 0.3, -0.006, 0.042, 0.34, 0.288, ACE, 0.012, [0.95, 0.9]); f.luce(0.25, () => f.caja(s * 0.1, 0.3, -0.147, 0.016, 0.26, 0.01, 0xfff0c0, 0.003)); }
@@ -290,8 +313,36 @@ const sahumerio = con((f) => {
 	f.tubo(0, 0, -0.32, 0.26, 0.028, 0x5a3b34, 9); f.tubo(0, 0, -0.36, -0.3, 0.038, 0xd3a650, 9); f.tubo(0, 0, 0.24, 0.29, 0.038, 0xd3a650, 9); for (let i = 0; i < 4; i++) f.caja(0, (i % 2) * 0.012, -0.4 - i * 0.055, 0.028, 0.02, 0.045, 0xd3a650, 0.008);
 	f.en(0, 0, -0.76, -Math.PI / 2, 0, 0, () => { f.torno([[0, -0.15], [0.08, -0.14], [0.15, -0.05], [0.16, 0.02], [0.13, 0.08], [0.07, 0.14], [0.03, 0.17], [0, 0.17]], [0xb98a3e, 0xd3a650, 0xd3a650, 0xb98a3e, 0xd3a650, 0xd3a650, 0xe8c46a, 0xe8c46a], 12); f.luce(1, () => { for (let i = 0; i < 6; i++) f.en(0, 0.02, 0, 0, i * 1.047, 0, () => f.caja(0, 0, 0.152, 0.05, 0.05, 0.03, 0x8bf0a8, 0.008)); }); });
 });
+const arpon = con((f) => {
+	f.caja(0, 0.035, -0.16, 0.07, 0.085, 0.62, 0x8a5a38, 0.022); f.caja(0, -0.05, 0.03, 0.05, 0.14, 0.065, 0x2f2a3a, 0.018); f.caja(0, 0.03, 0.2, 0.065, 0.12, 0.16, 0x6b4636, 0.026, [1, 0.8]); f.tubo(0, 0.09, -0.98, 0.1, 0.014, 0xb8c2cc, 8);
+	f.en(0, 0.09, -1.02, -Math.PI / 2, 0, 0, () => f.torno([[0.03, -0.05], [0.026, -0.02], [0.012, 0.05], [0, 0.11]], 0xe6edf6, 6)); for (const s of [-1, 1]) f.en(0, 0.09, -0.98, 0, s * 0.5, 0, () => f.caja(0, 0, 0.05, 0.014, 0.02, 0.12, 0xe6edf6, 0.004));
+	// El carrete con el cabo.
+	f.en(0, -0.045, -0.3, 0, 0, Math.PI / 2, () => { f.torno([[0.07, -0.045], [0.075, -0.035], [0.05, -0.03], [0.055, 0], [0.05, 0.03], [0.075, 0.035], [0.07, 0.045]], [0x2f2a3a, 0x2f2a3a, 0xe9dcb4, 0xe9dcb4, 0xe9dcb4, 0x2f2a3a, 0x2f2a3a], 10); }); for (const z of [-0.44, -0.12]) f.caja(0, 0.04, z, 0.082, 0.1, 0.03, 0xe8643a, 0.01); f.luce(0.6, () => f.bola(0, 0.09, -0.9, 0.022, 0x7fe9ff, 1, 1, 6));
+});
+const remo = con((f) => {
+	f.tubo(0, 0, -0.78, 0.55, 0.03, 0xa9744a, 9, 0.027); f.tubo(0, 0, 0.5, 0.58, 0.042, 0xe8643a, 9); f.tubo(0, 0, -0.12, 0.16, 0.037, 0x5f5240, 9);
+	f.caja(0, 0, -0.98, 0.05, 0.25, 0.5, 0xc48a58, 0.022, [1, 1]); f.caja(0, 0, -1.2, 0.056, 0.255, 0.1, 0xe8643a, 0.02); f.caja(0, 0, -0.98, 0.066, 0.03, 0.44, 0x8a5a38, 0.01); f.luce(0.5, () => { for (const s of [-1, 1]) f.caja(0, s * 0.07, -0.98, 0.058, 0.02, 0.2, 0x7fe9ff, 0.004); });
+});
+const atarraya = con((f) => {
+	f.tubo(0, 0, -0.34, 0.08, 0.018, 0xe9dcb4, 7); f.bola(0, 0, 0.06, 0.04, 0xe8643a, 1, 1, 8);
+	f.en(0, 0, -0.34, Math.PI / 2, 0, 0, () => { f.torno([[0.02, 0.02], [0.07, -0.06], [0.12, -0.2], [0.17, -0.36]], [0xe9dcb4, 0xd8caa0, 0xc9b98c, 0xb8a878], 9); for (let i = 0; i < 9; i++) { const a = i * 0.698; f.bola(Math.cos(a) * 0.17, -0.37, Math.sin(a) * 0.17, 0.03, i % 3 ? 0x8f97ac : 0xe8643a, 1, 1, 6); f.en(0, 0, 0, 0, a, 0, () => f.en(0.1, -0.18, 0, 0, 0, 0.42, () => f.caja(0, 0, 0, 0.012, 0.36, 0.012, 0x7b6d4e, 0.003))); } });
+});
+/** Una red abierta de un metro de radio: sirve para la que vuela y, chica, para la que amarra. */
+export function malla(): Forma {
+	const f = new Forma(), C = 0xe9dcb4, pt = (i: number, k: number) => { const a = (i / 10) * 6.2832, r = Math.sin((k / 4) * 1.5) , h = Math.cos((k / 4) * 1.5); return [Math.cos(a) * r, h, Math.sin(a) * r]; };
+	const hilo = (a: number[], b: number[]) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), h = Math.hypot(d[0], d[2]); f.en((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.atan2(h, d[1]), Math.atan2(d[0], d[2]), 0, () => f.tabla(0, 0, 0, 0.028, l, 0.028, C)); };
+	for (let i = 0; i < 10; i++) for (let k = 1; k <= 4; k++) { const q = pt(i, k); hilo(q, pt(i + 1, k)); hilo(q, pt(i + (k % 2 ? 0 : 1), k - 1)); }
+	for (let i = 0; i < 10; i++) { const q = pt(i + 0.5, 4); f.bola(q[0], q[1] - 0.02, q[2], 0.06, i % 3 ? 0x8f97ac : 0xe8643a, 1, 1, 6); }
+	return f;
+}
+/** La Ola: cresta que se dobla hacia -Z. Mide un metro a cada lado, y se estira. */
+export function ola(): Forma {
+	const f = new Forma(), perfil: [number, number, number, number][] = [[0.75, 0.1, 0.5, 0.2], [0.42, 0.32, 0.55, 0.5], [0.12, 0.66, 0.42, 0.75], [-0.14, 1.02, 0.36, 0.55], [-0.4, 1.2, 0.36, 0.26]];
+	for (let i = -3; i <= 3; i++) { const x = i * 0.29, k = 1 - Math.abs(i) * 0.1 + (i % 2) * 0.04; f.luce(0.25, () => { for (const [n, [z, h, w, a]] of perfil.entries()) f.caja(x, h * k, z + Math.abs(i) * 0.05, 0.31, a, w, [0x1f5f9e, 0x2b7cc0, 0x3b9bd8, 0x5cc0ec, 0x9fe6ff][n], 0.06); }); f.luce(0.55, () => { f.bola(x, 1.27 * k, -0.55 + Math.abs(i) * 0.05, 0.13, 0xf2fdff, 0.9, 1, 7); f.bola(x + 0.13, 1.12 * k, -0.66 + Math.abs(i) * 0.05, 0.09, 0xf2fdff, 0.9, 1, 6); f.bola(x + 0.08, 0.08, -0.42, 0.12, 0xd8f6ff, 0.7, 1, 6); }); }
+	return f;
+}
 /** El molde de cada arma. */
-export const MOLDES: Record<ClaveArma, () => Forma> = { mazo, machete, pison, clavadora, grapadora, bujia, honda, cerbatana, sahumerio };
+export const MOLDES: Record<ClaveArma, () => Forma> = { mazo, machete, pison, clavadora, grapadora, bujia, honda, cerbatana, sahumerio, arpon, remo, atarraya };
 export function frasco(): Forma { const f = new Forma(); f.luce(0.8, () => f.torno([[0, -0.1], [0.09, -0.09], [0.1, 0.01], [0.04, 0.08], [0.04, 0.13], [0, 0.13]], 0x8bf0a8, 9)); f.caja(0, 0.15, 0, 0.07, 0.05, 0.07, 0x7a5140, 0.014); return f; }
 export function pala(): Forma {
 	const f = new Forma(); f.hueso = H.arma;

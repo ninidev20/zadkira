@@ -1,6 +1,6 @@
 {
 	"name": "zadkira",
-	"version": "0.6.0",
+	"version": "0.7.0",
 	"private": true,
 	"description": "Supervivencia zombi en 3D por oleadas, con oficios de pueblo. Carga al instante en el navegador.",
 	"license": "AGPL-3.0-or-later",
@@ -13,6 +13,7 @@
 		"test": "bun test pruebas",
 		"fotos": "xvfb-run -a -s \"-ac -screen 0 1280x1024x24\" node --import tsx herramientas/fotos.mts",
 		"armas": "xvfb-run -a -s \"-ac -screen 0 1280x1024x24\" node --import tsx herramientas/armas.mts",
+		"pescador": "xvfb-run -a -s \"-ac -screen 0 1280x1024x24\" node --import tsx herramientas/pescador.mts",
 		"marcha": "xvfb-run -a -s \"-ac -screen 0 1280x1024x24\" node --import tsx herramientas/procesion.mts",
 		"vista": "xvfb-run -a -s \"-ac -screen 0 1280x1024x24\" node --import tsx herramientas/vista.mts",
 		"humo": "xvfb-run -a -s \"-ac -screen 0 1280x1024x24\" node --import tsx pruebas/compilado.humo.mts",

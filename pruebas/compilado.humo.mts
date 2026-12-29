@@ -98,6 +98,14 @@ await m.pasar(0.3, solo); m.tecla('KeyC'); await m.pasar(0.1, sano); m.tecla('Ke
 for (let i = 0; i < 40 && p.oleada === 1; i++) await m.pasar(1.5, solo, 30); assert.equal(p.oleada, 2); assert.match(m.texto(), /Altar 1 prendido/); assert.equal(yo.ofrece.length, 3); paso('se prende el primer altar y toca escoger mejora');
 yo.ofrece = []; p.oleada = 8; p.arma = undefined; p.reloj = 2; f.x = 0; f.z = 3; await m.pasar(0.2, sano); assert.match(m.texto(), /De vuelta/); await m.pasar(16, solo, 30); await m.pasar(1); assert.equal(p.fase, 'gana'); await m.pasar(4); assert.equal(j.pantalla, 'fin'); assert.match(m.texto(), /El farol volvió/); assert.match(m.texto(), /Los 7/); m.boton('Menú'); await m.pasar(0.2); paso('el farol vuelve a su sitio y se gana');
 }
+// El Pescador: el arpón trae, la Red amarra, la Ola se los lleva.
+if (parte === '7' || !parte) {
+if (parte !== '7') j.salir(); Object.assign(j.ajustes, { companeros: 0, guiada: true, prueba: false }); j.elegir({ mapa: 'plaza', modo: 'noche', dureza: 'tranquila' }); await m.pasar(0.1); m.boton('Pescador'); await m.pasar(0.2); assert.match(m.texto(), /Arpón/); m.boton('A la plaza'); await m.pasar(0.4); yo = j.yo; assert.equal(yo.oficio, 'pescador');
+const p = j.p; p.reloj = 2; await m.pasar(1.6, sano); p.cola = [p.cola[0]]; p.sale = 1e9; yo.x = 3; yo.z = 14; j.controles.giro = 0; j.controles.alza = -0.1; const q = p.muertos[0]; Object.assign(q, { x: 3, z: 7, sale: 0, vida: 900, vidaMax: 900 }); for (let i = 1; i < 4; i++) p.muertos.push({ ...q, id: p.sigue++, x: 3 + (i - 2) * 1.2, z: 6 });
+await m.pasar(0.1, sano); m.clic(0); await m.pasar(0.1, sano); m.clic(0, false); await m.pasar(0.4, sano); assert.ok(yo.z - q.z < 5 && q.vida < 900); paso('el arpón lo trae');
+m.clic(2); await m.pasar(0.15, sano); m.clic(2, false); await m.pasar(0.3, sano); assert.ok(p.muertos.filter((z: any) => z.red > 0).length >= 2); paso('la Red los amarra');
+const z = q.z; m.tecla('KeyQ'); await m.pasar(0.1, sano); m.tecla('KeyQ', false); await m.pasar(1, sano); assert.ok(q.moja > 0 && q.z < z - 1); paso('la Ola se los lleva y los moja');
+}
 assert.deepEqual(m.errores, []); assert.equal(m.gl.getError(), 0);
 paso('sin errores de WebGL ni promesas rotas');
 process.exit(0);

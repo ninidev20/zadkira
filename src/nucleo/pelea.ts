@@ -231,6 +231,8 @@ export function volarFrasco(p: Partida, v: Partida['vuelos'][number]): boolean {
 	if (!z && v.y > 0.12 && v.vive > 0 && !p.mundo.rayo(v.x, v.y, v.z, v.vx / l, 0, v.vz / l, 0.4).caja) return false;
 	const r = v.radio ?? 2, a = j ? armaDe(j).lanza : undefined;
 	if (v.clase === 3 && j) {
+		// Cae en medio de los que tenga debajo, no donde rozó al primero.
+		const l = p.muertos.filter((q) => q.sale <= 20 && Math.hypot(q.x - v.x, q.z - v.z) < r); if (l.length) { v.x = l.reduce((s, q) => s + q.x, 0) / l.length; v.z = l.reduce((s, q) => s + q.z, 0) / l.length; }
 		const plomo = conMod(j, 'plomos'); caerRed(p, j, v.x, v.z, r, v.dano * (plomo ? 1.3 : 1), (a?.red ?? 60) * (v.chico ? 0.6 : 1));
 		if (plomo) { avisar(p, 'yunque', j.id, 0, v.x, 0, v.z, r); golpear(p, j, v.x, v.z, r, 16 * fuerza(j), 0, 80, 2); }
 		if (conMod(j, 'anzuelos')) for (const q of p.muertos) if (q.red > 0 && Math.hypot(q.x - v.x, q.z - v.z) < r + 0.4) { q.sangra = Math.max(q.sangra, 180); q.mal = j.id; }

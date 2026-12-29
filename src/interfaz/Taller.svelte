@@ -48,7 +48,7 @@
 			</section>
 			{#if n}
 				<h3>Modificaciones <small>{caben ? `${pone.length} de ${caben} puestas` : 'Desde el nivel 2'}</small></h3>
-				<div class="mods">{#each modsDe(a.tipo) as k (k)}
+				<div class="mods">{#each modsDe(mira) as k (k)}
 					<button class={{ va: pone.includes(k), no: !caben }} aria-pressed={pone.includes(k)} onclick={() => mod(k)}><b>{MODS[k].nombre}</b><span>{MODS[k].que}</span><small>{pone.includes(k) ? 'Puesta' : p.mods.includes(k) ? 'Ponerla' : `${MODS[k].precio} hierro`}</small></button>{/each}</div>
 			{/if}
 		{:else}
@@ -61,7 +61,7 @@
 				{:else}<p>Toca una para ver qué hace.</p>{/if}
 			</section>
 			<div class="arbol">{#each NOMBRE_RAMA[o] as nombre, i (nombre)}
-				<div><h3><Icono n={i === 0 ? PODERES[o][o === 'curandera' ? 1 : 0] : i === 1 ? (o === 'herrera' ? 'corazon' : o === 'curandera' ? 'humo' : p.lleva[o]) : o === 'herrera' ? 'barricada' : o === 'curandera' ? 'llama' : 'torreta'} t={18} />{nombre}</h3>
+				<div><h3><Icono n={i === 0 ? PODERES[o][o === 'curandera' ? 1 : 0] : i === 1 ? (o === 'herrera' ? 'corazon' : o === 'curandera' ? 'humo' : o === 'pescador' ? 'ola' : p.lleva[o]) : o === 'herrera' ? 'barricada' : o === 'curandera' ? 'llama' : o === 'pescador' ? 'clavo' : 'torreta'} t={18} />{nombre}</h3>
 					{#each ramasDe(o).filter((k) => RAMAS[k].rama === i) as k (k)}<button class={{ va: abierta(k), sigue: sigue(k), elegida: rama === k }} aria-pressed={abierta(k)} onclick={() => { if (rama === k && !abierta(k)) hace(abrirRama(p, k), `${RAMAS[k].nombre}: abierta`); else { rama = k; dice = ''; } }}>{RAMAS[k].nombre}{#if !abierta(k)}<small>{costoRama(k)} {costoRama(k) === 1 ? 'punto' : 'puntos'}</small>{/if}</button>{/each}</div>{/each}
 			</div>
 			{#if p.ramas[o].length}<button class="flaco" onclick={() => { reiniciarRamas(p, o); hace('', 'Puntos devueltos'); }}>Devolver los puntos</button>{/if}
@@ -75,7 +75,7 @@
 	.taller { position: absolute; inset: 0; z-index: 5; background: var(--noche); display: flex; flex-direction: column; gap: 8px; padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
 	.taller > * { width: min(720px, 100%); margin: 0 auto; flex: none; }
 	header { display: flex; align-items: center; gap: 12px; } h2 { flex: 1; } .hierro { display: flex; align-items: center; gap: 6px; color: var(--flor); } .hierro b { font-size: 22px; font-variant-numeric: tabular-nums; }
-	.clases, .hojas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; } .clases button { min-height: 44px; font-weight: 700; background: #ffffff10; color: var(--humo); padding: 4px 2px; } .clases .va { background: var(--violeta); color: #1d0b38; }
+	.hojas, .clases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .clases button { min-height: 44px; font-weight: 700; font-size: clamp(13px, 4.2vw, 17px); background: #ffffff10; color: var(--humo); padding: 4px 2px; } .clases .va { background: var(--violeta); color: #1d0b38; }
 	.hojas { grid-template-columns: 1fr 1fr; gap: 0; border-bottom: 2px solid #ffffff20; } .hojas button { min-height: 44px; font-weight: 700; font-size: 18px; color: var(--humo); margin-bottom: -2px; border-bottom: 3px solid transparent; } .hojas [aria-selected='true'] { color: var(--hueso); border-color: var(--flor); } .hojas i { font-style: normal; font-size: 14px; background: var(--flor); color: #2a1006; padding: 1px 6px; margin-left: 6px; }
 	.taller > .cuerpo { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
 	.armas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .armas button { display: grid; justify-items: center; gap: 2px; padding: 9px 2px; background: #ffffff10; min-width: 0; } .armas .no { color: var(--humo); } .armas .va { box-shadow: inset 0 0 0 3px var(--flor); background: #ffffff1c; } small { font-size: 14px; color: var(--flor); font-weight: 600; }
