@@ -1,5 +1,6 @@
 // Juega el juego compilado (dist/) de punta a punta, sin navegador. Se corre con `bun run humo`.
 import assert from 'node:assert/strict';
+import { paga } from '../src/nucleo/progreso';
 import { abrir } from '../herramientas/mesa';
 const parte = process.argv[2] ?? '';
 const m = await abrir(parte === '2' ? 240 : 480, parte === '2' ? 135 : 270), paso = (n: string) => console.log('✓', n), j = m.j;
@@ -58,7 +59,7 @@ const hojear = async (...t: string[]) => { m.win.document.querySelector('button.
 await hojear('El Puerto'); assert.equal(j.mundo.datos.id, 'puerto'); m.boton('Al puerto'); await m.pasar(0.4); yo = j.yo; assert.equal(yo.oficio, 'curandera'); assert.equal(j.p.obras.length, 8); const h = j.progreso.hierro;
 m.clic(0); await m.pasar(1.2, sano); m.clic(0, false); m.clic(2); await m.pasar(0.1); m.clic(2, false); await m.pasar(0.4); assert.ok(j.p.nubes.length > 0, 'suelta humo'); m.tecla('KeyQ'); await m.pasar(0.2); m.tecla('KeyQ', false); assert.ok(j.p.nubes.some((n: any) => n.clase === 5), 'hace el corro'); paso('en el Puerto la Curandera tira frascos, humo y corro');
 j.p.oleada = 8; j.p.reloj = 2; let cap = false; await m.pasar(9, () => { sano(); cap ||= j.p.muertos.some((q: any) => q.clase === 'capitan'); }); assert.ok(cap, 'sale El Capitán'); assert.match(m.texto(), /El Capitán/);
-await m.pasar(60, () => { sano(); for (const q of j.p.muertos) if (q.sale <= 0) { q.vida = Math.min(q.vida, q.clase === 'capitan' ? 40 : 1); if (q.clase === 'capitan') { q.quema = 90; q.mal = yo.id; } } }, 20); assert.equal(j.p.fase, 'gana'); await m.pasar(1); assert.equal(j.pantalla, 'fin'); assert.match(m.texto(), /de hierro/); assert.ok(j.progreso.hierro > h + 100, 'paga la noche'); paso(`cae El Capitán, amanece y la noche paga ${j.progreso.hierro - h} de hierro`);
+await m.pasar(60, () => { sano(); for (const q of j.p.muertos) if (q.sale <= 0) { q.vida = Math.min(q.vida, q.clase === 'capitan' ? 40 : 1); if (q.clase === 'capitan') { q.quema = 90; q.mal = yo.id; } } }, 20); assert.equal(j.p.fase, 'gana'); await m.pasar(1); assert.equal(j.pantalla, 'fin'); assert.match(m.texto(), /de hierro/); assert.equal(j.progreso.hierro - h, paga(8, true, yo.bajas, j.p.reglas).hierro, 'paga la noche según la dificultad'); paso(`cae El Capitán, amanece y la noche paga ${j.progreso.hierro - h} de hierro`);
 }
 // Desvelo: escoger, las señas, el jefe de la quinta, seguir de largo y terminar por hoy.
 if (parte === '4' || !parte) {
