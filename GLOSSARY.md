@@ -45,3 +45,5 @@
 - **Una mano:** ajuste para solo caminar; mirar y pegar van solos.
 - **Enfoque:** el botón marcado cuando los menús se recorren con el control.
 - **Colores claros:** peligro en amarillo y seguro en azul, en vez de rojo y verde.
+- **Demo:** una noche en La Plaza con la Herrera o el Electricista, en Tranquila o Normal. Solo existe si el juego se vende.
+- **Noticia:** lo que contestó el sitio sobre la venta y la cuenta de quien juega.

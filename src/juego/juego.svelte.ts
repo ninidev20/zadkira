@@ -17,7 +17,7 @@ import { Bot, completar, MANOS, nombreBot } from '../nucleo/bot';
 import { CUERPO, ESQUIVE, GLOBOS, PREPARA, PUCHERO, REFLECTOR, TOLDO, LISTA_MUERTOS, LISTA_OBRAS, LISTA_OFICIOS, OFICIOS, MUERTOS, OBRAS, TODAS_OBRAS, esJefe, TICS, TUMBADO, type ClaseMuerto, type Oficio } from '../nucleo/datos';
 import { mejora, type ClaveMejora } from '../nucleo/mejoras';
 import { MAPAS, Mundo, type ClaveMapa, type DatosMapa } from '../nucleo/mundo';
-import { SENAS, type Reglas } from '../nucleo/modos';
+import { SENAS, type ClaveModo, type Dureza, type Reglas } from '../nucleo/modos';
 import { carga, enProcesion } from '../nucleo/procesion';
 import { cerca, fechaDe, nocheDelDia, type ClaveLogro } from '../nucleo/logros';
 import { llevaDe, tocaFinal, anotar, cerrarNoche, equipoDe, marcaDe, nivelClase, paga, progresoLleno, progresoNuevo, type Marca, type Progreso } from '../nucleo/progreso';
@@ -29,6 +29,8 @@ import { codigoNuevo, esCodigo, SENAS_RAPIDAS, type DeAlla } from '../red/cable'
 import { Linea } from '../red/linea';
 import { type Ajustes, guardarAjustes, guardarProgreso, leerAjustes, leerCopia, leerProgreso, sacarCopia } from './ajustes';
 import { Anota } from './anota';
+import { t } from '../idioma/idioma';
+import { DEMO, enSitio, type Noticia, preguntar, recordar, sincronizar, subir } from './tienda';
 import { apretarEnfoque, colores, moverEnfoque, otraPestana, unaMano, volver } from './comodo';
 import { nuevoCadaver, pasoCadaver, type Cadaver } from './cadaveres';
 import { Controles, type Aparato, type Pedido } from './controles';
@@ -66,6 +68,25 @@ export class Juego {
 	aparato = $state<Aparato>('teclado');
 	/** Lo que se queda contigo entre noches, y uno aparte con todo abierto para probar. */
 	progreso = $state<Progreso>(leerProgreso()); private lleno = $state<Progreso>(progresoLleno()); taller = $state(false);
+	/** Lo que dice la cuenta: si el juego se vende y si esta persona ya lo tiene. */
+	private noticia = $state<Noticia>(recordar()); /** Se está mostrando lo que trae el juego completo. */ ofrece = $state(false);
+	get tienda() { return this.noticia.tienda; }
+	get cuenta() { return this.noticia.cuenta; }
+	/** Si el sitio tiene cuentas, aunque aquí nadie haya entrado. */
+	get hayCuenta() { return this.noticia.hay; }
+	get demo() { return !!this.noticia.tienda && !this.noticia.cuenta?.comprado; }
+	/** Si algo se puede escoger. En la sala de alguien que lo compró se juega con todo lo de esa sala. */
+	abierto(q: { mapa?: ClaveMapa; oficio?: Oficio; modo?: ClaveModo; dureza?: Dureza }) { return !this.demo || ((!q.mapa || DEMO.mapas.includes(q.mapa)) && (!q.oficio || DEMO.oficios.includes(q.oficio)) && (!q.modo || DEMO.modos.includes(q.modo)) && (!q.dureza || DEMO.durezas.includes(q.dureza))); }
+	private async enterarse() {
+		const n = await preguntar(); if (!n) return; const era = this.demo, entra = n.cuenta && !this.noticia.cuenta; this.noticia = n; if (era && !this.demo) this.ofrece = false; if (this.quieta) this.acomodarDemo();
+		if (n.cuenta && (entra || !this.junto)) { this.junto = true; this.recibir(await sincronizar($state.snapshot(this.progreso) as Progreso)); }
+	}
+	private junto = false; private sube = 0;
+	private recibir(p: Progreso | null) { if (p) { this.progreso = p; this.vestir(); } }
+	/** Lo ganado sube a la cuenta un rato después del último cambio, para no mandar uno por toque. */
+	private guardarLejos() { if (!this.cuenta || !this.junto) return; clearTimeout(this.sube); this.sube = window.setTimeout(async () => this.recibir(await subir($state.snapshot(this.progreso) as Progreso)), 4000); }
+	/** Lo escogido antes que no va en la demo vuelve a lo que sí. */
+	private acomodarDemo() { if (!this.demo || this.linea) return; const a = this.ajustes; if (!this.abierto({ oficio: a.oficio })) a.oficio = DEMO.oficios[0]; this.elegir({ mapa: this.abierto({ mapa: a.mapa }) ? a.mapa : 'plaza', modo: this.abierto({ modo: a.modo }) ? a.modo : 'noche', dureza: this.abierto({ dureza: a.dureza }) ? a.dureza : 'normal' }); }
 	get mio(): Progreso { return this.ajustes.prueba ? this.lleno : this.progreso; }
 	equipo(o: Oficio = this.ajustes.oficio): Equipo { return equipoDe($state.snapshot(this.mio) as Progreso, o); }
 	/** La noche que quedó a medias, si hay. */
@@ -116,13 +137,14 @@ export class Juego {
 		lienzo.addEventListener('webglcontextrestored', () => { this.perdido = false; try { this.armar(); } catch (e) { console.error(e); } });
 		this.controles = new Controles(lienzo, () => this.ajustes, { pausa: () => this.pausar(), aparato: (a) => { this.aparato = a; } });
 		if (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) this.controles.usa('tactil');
-		const oculto = () => { if (document.hidden) { this.pausar(); if (this.p.fase === 'prepara') this.dejarGuardada(); } };
+		void this.enterarse();
+		const oculto = () => { if (!document.hidden) { /* Quien fue a comprar o a entrar a su cuenta vuelve por aquí. */ if (this.demo || this.cuenta || this.pantalla === 'menu') void this.enterarse(); } else { this.pausar(); if (this.p.fase === 'prepara') this.dejarGuardada(); } };
 		document.addEventListener('visibilitychange', oculto);
 		ponerVolumen(this.ajustes.sonido, this.ajustes.musica, this.ajustes.ambiente); colores(this.ajustes.claros);
 		// Mientras no haya servidor, esto va vacío y el menú lo dice. En la máquina de uno se puede apuntar al local.
 		const lugar = document.querySelector('meta[name="zadkira:servidor"]')?.getAttribute('content') ?? '', local = location.hash.match(/^#local-(\d{2,5})(?:-sala-(\w+))?$/);
 		this.servidor = local && /^(localhost|127\.0\.0\.1|juego\.prueba)$/.test(location.hostname) ? `http://localhost:${local[1]}` : lugar && new URL(lugar, location.href).href;
-		this.vitrina();
+		this.vitrina(); this.acomodarDemo();
 		const invita = location.hash.match(/^#sala-(\w+)$/)?.[1] ?? local?.[2]; if (invita && this.servidor && esCodigo(invita)) void this.entrar(invita); else if (conAmigos() && this.servidor) { this.ajustes.con = 'amigos'; void this.entrar(''); }
 		let viva = true; const gira = (t: number) => { if (!viva) return; requestAnimationFrame(gira); this.vuelta(t); };
 		requestAnimationFrame(gira);
@@ -133,6 +155,8 @@ export class Juego {
 	// ── Salas ─────────────────────────────────────────────────────────────────────────────────────
 	/** Entra a una sala: con código, a la de los amigos; sin código, hace una; `gente` busca la fila. */
 	async entrar(a: string, veces = 0) {
+		// En la demo también se juega con amigos y con gente, con lo que trae la demo. En la sala de quien tiene el juego completo se juega lo que esa persona escoja.
+		this.acomodarDemo(); if (!this.abierto({ oficio: this.ajustes.oficio })) this.ajustes.oficio = DEMO.oficios[0];
 		despertar(); this.guardar(); this.red = 'Conectando'; this.sala = null; this.pantalla = 'sala';
 		try {
 			const codigo = a === 'gente' ? ((await (await fetch(`${this.servidor}/fila`, { method: 'POST' })).json()) as { sala: string }).sala : esCodigo(a) ? a : codigoNuevo();
@@ -147,11 +171,11 @@ export class Juego {
 			});
 		} catch { this.red = 'No se pudo llegar al servidor'; }
 	}
-	cambiarOficio(o: Oficio) { this.ajustes.oficio = o; this.guardar(); this.linea?.oficio(o, this.equipo(), this.ajustes.nombre); }
+	cambiarOficio(o: Oficio) { if (!this.abierto({ oficio: o })) { this.ofrece = true; return; } this.ajustes.oficio = o; this.guardar(); this.linea?.oficio(o, this.equipo(), this.ajustes.nombre); }
 	/** Cambia tu nombre estando ya en la sala. */
 	llamarse() { this.cambiarOficio(this.ajustes.oficio); }
 	/** Algo cambió en el taller: se guarda, se ve en la vitrina y se le cuenta a la sala. */
-	vestir() { if (!this.ajustes.prueba) guardarProgreso($state.snapshot(this.progreso) as Progreso); this.guardar(); if (this.quieta) for (const j of this.p.jugadores) j.equipo = this.equipo(j.oficio); this.linea?.oficio(this.ajustes.oficio, this.equipo(), this.ajustes.nombre); }
+	vestir() { if (!this.ajustes.prueba) { guardarProgreso($state.snapshot(this.progreso) as Progreso); this.guardarLejos(); } this.guardar(); if (this.quieta) for (const j of this.p.jugadores) j.equipo = this.equipo(j.oficio); this.linea?.oficio(this.ajustes.oficio, this.equipo(), this.ajustes.nombre); }
 	/** Vuelve a empezar desde cero lo guardado. */
 	borrarProgreso() { this.progreso = progresoNuevo(); this.vestir(); }
 	/** Llegar a los demás no se pudo: se juega igual, con compañeros del juego. */
@@ -204,7 +228,7 @@ export class Juego {
 	/** El mapa que escoge quien juega, a la vista detrás del menú. */
 	mapa(id: ClaveMapa) { this.elegir({ mapa: id }); }
 	/** Dónde y cómo se juega: en una sala, lo escoge quien la hizo y se le cuenta a los demás. */
-	elegir(q: { mapa?: ClaveMapa; llenar?: boolean } & Partial<Reglas>) { const era = this.ajustes.mapa; Object.assign(this.ajustes, q); this.guardar(); if (this.linea) this.linea.di({ q: 'reglas', mapa: this.ajustes.mapa, reglas: this.reglas, llenar: this.ajustes.llenar }); else if (this.quieta && era !== this.ajustes.mapa) this.vitrina(); }
+	elegir(q: { mapa?: ClaveMapa; llenar?: boolean } & Partial<Reglas>) { if (!this.abierto(q)) { this.ofrece = true; return; } const era = this.ajustes.mapa; Object.assign(this.ajustes, q); this.guardar(); if (this.linea) this.linea.di({ q: 'reglas', mapa: this.ajustes.mapa, reglas: this.reglas, llenar: this.ajustes.llenar }); else if (this.quieta && era !== this.ajustes.mapa) this.vitrina(); }
 	private afinar() { const f = FINURAS[this.medida.nivel]; this.lienzo.style.imageRendering = this.medida.nivel === 'minima' ? 'pixelated' : ''; this.pintor.afinar(f); this.efectos.cuanto = f.chispas; }
 	guardar() { colores(this.ajustes.claros); guardarAjustes($state.snapshot(this.ajustes)); ponerVolumen(this.ajustes.sonido, this.ajustes.musica, this.ajustes.ambiente); const q = this.ajustes.calidad; if (q !== 'auto' && q !== this.medida.nivel) { this.medida.nivel = q; this.afinar(); } }
 
@@ -252,12 +276,13 @@ export class Juego {
 	private dia = ''; private antesDelDia: Partial<Ajustes> | null = null;
 	get hoy() { return fechaDe(new Date()); }
 	jugarDia() {
+		if (this.demo) { this.ofrece = true; return; }
 		const a = this.ajustes, f = this.hoy, q = nocheDelDia(f); this.antesDelDia ??= { oficio: a.oficio, mapa: a.mapa, modo: a.modo, dureza: a.dureza, companeros: a.companeros };
 		Object.assign(a, { oficio: q.oficio, mapa: q.mapa, ...q.reglas, companeros: 1 }); this.dia = f; this.jugar(q.semilla);
 	}
 	private dejarDia() { this.dia = ''; if (this.antesDelDia) { Object.assign(this.ajustes, this.antesDelDia); this.antesDelDia = null; this.guardar(); } }
 	jugar(semilla = (Math.random() * 2 ** 31) | 0) {
-		despertar(); this.guardar();
+		despertar(); this.acomodarDemo(); this.guardar();
 		this.ponerMapa(this.ajustes.mapa); const o = this.ajustes.oficio, p = (this.p = crearPartida(this.mundo, semilla, this.reglas)); this.limpiar();
 		this.yo = meter(p, this.ajustes.nombre || 'Tú', o, false, this.equipo(o)); this.bots = [];
 		completar([o], 1 + this.ajustes.companeros, semilla % 4).forEach((q, i) => this.bots.push(new Bot(meter(p, nombreBot(q, i), q, true).id, MANOS.normal, semilla + i)));
@@ -296,10 +321,12 @@ export class Juego {
 	get paso4() { return juntas((['arriba', 'izq', 'abajo', 'der'] as Accion[]).map(this.nombreTecla)); }
 	nombreTecla = (a: Accion) => nombreTecla(teclaDe(this.ajustes.teclas, a));
 	otra() { if (this.linea) { this.fin = null; this.pantalla = 'sala'; this.linea.di({ q: 'otra' }); this.vitrina(); } else if (this.dia) this.jugarDia(); else this.jugar(); }
-	salir() { this.dejarDia(); this.linea?.cerrar(); this.linea = null; this.enLinea = false; this.sala = null; this.red = ''; this.pantalla = 'menu'; this.controles.activo = false; this.controles.soltar(); this.vitrina(); despertar(); }
+	salir() { this.dejarDia(); this.linea?.cerrar(); this.linea = null; this.enLinea = false; this.sala = null; this.red = ''; this.pantalla = 'menu'; this.controles.activo = false; this.controles.soltar(); this.acomodarDemo(); this.vitrina(); despertar(); }
 	escoger(i: number) { this.elige = i; }
 	sonarCampana() { this.quiereListo = true; }
-	obrar(n: number) { this.construye = this.construye === n ? 0 : n; this.volteo = 0; sonar('boton', 0.5); }
+	/** Las obras que se pueden poner: en la demo, las tres primeras. */
+	get cuantasObras() { return this.demo && !this.linea ? DEMO.obras : LISTA_OBRAS.length; }
+	obrar(n: number) { if (n > this.cuantasObras) return; this.construye = this.construye === n ? 0 : n; this.volteo = 0; sonar('boton', 0.5); }
 	voltear() { this.volteo ^= 1; }
 	/** Tomar el farol o devolvérselo al vecino. */
 	cargar() { this.carga = true; }
@@ -767,7 +794,7 @@ export class Juego {
 			vida: Math.max(0, Math.ceil(j.vida)), vidaMax: j.vidaMax, tumbado: j.fuera ? -1 : j.derribo / TUMBADO.aguanta, ayuda: j.ayuda, velas: j.velas, farol: Math.max(0, p.farol.vida / p.farol.max), oleada: p.oleada, de: total(p), fase: p.fase, reloj: Math.max(0, Math.ceil(p.reloj / TICS)), quedan: quedan(p),
 			puertas: p.fase === 'prepara' ? puertasDe(p).map((n) => { const q = this.mundo.datos.puertas[n]; return { nombre: q.nombre, ang: ang(q.x, q.z) }; }) : [], clavos: j.clavos, balas: j.balas, cargador: cargador(j), recarga: j.recarga > 0 ? 1 - j.recarga / recarga(j) : 0, e2: j.e2 / espera2(j), e3: j.e3 / espera3(j), cargas: j.cargas, tope: cargas(j),
 			ofrece: p.fase === 'prepara' ? j.ofrece.map((k) => ({ k, nombre: mejora(k).nombre, que: mejora(k).que, tiene: j.mejoras[k] ?? 0, max: mejora(k).max })) : [], mias: Object.entries(j.mejoras).map(([k, n]) => ({ nombre: mejora(k as ClaveMejora).nombre, n: n! })),
-			obra: this.construye, obras: LISTA_OBRAS.map((c) => { const q = precio(j, c), hay = p.obras.filter((o) => o.clase === c).length, tope = topeObra(p, c); return { nombre: OBRAS[c].nombre, precio: q, hay, tope, no: j.clavos < q || hay >= tope }; }), noObra: this.construye ? this.plano.no : '',
+			obra: this.construye, obras: LISTA_OBRAS.slice(0, this.cuantasObras).map((c) => { const q = precio(j, c), hay = p.obras.filter((o) => o.clase === c).length, tope = topeObra(p, c); return { nombre: OBRAS[c].nombre, precio: q, hay, tope, no: j.clavos < q || hay >= tope }; }), noObra: this.construye ? this.plano.no : '',
 			jefe: z ? { nombre: MUERTOS[z.clase].nombre, vida: z.vida / z.vidaMax, rendido: z.rendido > 0 } : null, peligros: p.fase === 'pelea' ? p.muertos.filter((q) => q.sale <= 0 && Math.hypot(q.x - j.x, q.z - j.z) < 4.2).map((q) => ang(q.x, q.z)).filter((a) => Math.abs(a) > 0.9).slice(0, 5) : [], mira: !!this.apuntado, listo: j.listo, consejo: this.consejo(), paso: this.guia, pasos: PASOS.length, sinPrisa: this.guia >= 0 && this.guia < SIN_PRISA && p.fase === 'prepara' && p.reloj > PREPARA.antes, soplan: this.sopla > 0,
 			gente: p.jugadores.filter((q) => q !== j).map((q) => ({ nombre: q.nombre, oficio: q.oficio, vida: q.vida / q.vidaMax, caido: !dePie(q), bot: q.bot, sena: SENAS_RAPIDAS[this.dicha(q.id)] ?? '' })), llaman: p.jugadores.filter((q) => q !== j && [0, 1].includes(this.dicha(q.id))).map((q) => ang(q.x, q.z)), marcha: this.marcha.hud(p, j, ang), juego: this.ruedo.hud(p, j)
 		};
@@ -784,6 +811,6 @@ const VOCES: Record<ClaseMuerto, [string, number, number]> = { tieso: ['gemido',
 const NUBES: [readonly [number, number, number], string, number, number][] = [[[0.56, 0.46, 1], 'sopla', 0.7, 0.8], [COLOR.verde, 'sopla', 0.35, 1.3], [COLOR.naranja, 'fuego', 0.6, 1], [[0.95, 0.62, 0.12], 'olla', 0.35, 0.6], [COLOR.cian, 'corriente', 0.5, 1.2], [[0.55, 1, 0.72], 'corro', 0.8, 1], [AGUA, 'ola', 0.9, 1.1], [[1, 0.62, 0.24], 'sarten', 0.35, 1.7], [[1, 0.36, 0.1], 'fuego', 0.5, 1.1], [COLOR.naranja, 'fuego', 0.3, 1.4]];
 const VESTIR: Record<ClaveMapa, (m: DatosMapa) => Vestido> = { plaza: vestirPlaza, puerto: vestirPuerto, cafetal: vestirCafetal, feria: vestirFeria };
 const BLANCA = new Float32Array(24).fill(1), NEGRO = [0, 0, 0.02] as const;
-const bajar = (s: string) => s[0].toLowerCase() + s.slice(1);
-export const lista = (l: string[]) => (l.length < 2 ? (l[0] ?? '') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1]);
+const bajar = (s: string) => { const q = t(s); return q[0].toLowerCase() + q.slice(1); };
+export const lista = (l: string[]) => (l.length < 2 ? t(l[0] ?? '') : l.slice(0, -1).map(t).join(', ') + t(' y ') + t(l[l.length - 1]));
 

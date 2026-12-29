@@ -5,6 +5,7 @@
 	import { ARMAS } from '../nucleo/armas';
 	import { DUREZAS, MODOS } from '../nucleo/modos';
 	import { MAPAS } from '../nucleo/mundo';
+	import { t } from '../idioma/idioma';
 	import Elegir from './Elegir.svelte';
 	import { IR } from './iconos';
 	import { LISTA_OFICIOS, OFICIOS } from '../nucleo/datos';
@@ -13,7 +14,7 @@
 	const s = $derived(j.sala), manda = $derived(!!s && s.manda === s.yo), hay = $derived(s?.gente.length ?? 0), listo = $derived(!!s?.gente.find((g) => g.id === s.yo)?.listo), fallo = $derived(!s && !!j.red && !/^Conectando|Volviendo$/.test(j.red));
 	async function invitar() {
 		const url = j.enlace();
-		try { if (j.aparato === 'tactil' && navigator.share) { await navigator.share({ title: 'Zadkira', text: 'Ven a cuidar el farol conmigo', url }); return; } await navigator.clipboard.writeText(url); copiado = true; setTimeout(() => (copiado = false), 2500); } catch { /* cerró la hoja de compartir */ }
+		try { if (j.aparato === 'tactil' && navigator.share) { await navigator.share({ title: 'Zadkira', text: t('Ven a cuidar el farol conmigo'), url }); return; } await navigator.clipboard.writeText(url); copiado = true; setTimeout(() => (copiado = false), 2500); } catch { /* cerró la hoja de compartir */ }
 	}
 </script>
 
@@ -26,7 +27,7 @@
 		<ul>{#each s.gente as g (g.id)}<li class={{ yo: g.id === s.yo }}><b>{g.nombre}{g.id === s.yo ? ' (tú)' : ''}</b><span>{OFICIOS[g.oficio].nombre}, {ARMAS[g.equipo.arma].nombre.toLowerCase()}{s.publica && g.listo ? ', listo' : ''}</span></li>{/each}{#each Array(Math.max(0, 4 - s.gente.length)) as _, i (i)}<li class="libre">{s.llenar && !s.publica ? 'Compañero del juego' : 'Puesto libre'}</li>{/each}</ul>
 		{#if s.publica && s.estado === 'espera'}<p class="cuenta" role="status">{s.falta > 0 ? `Sale en ${s.falta} s. Lo que falte lo completa el juego.` : 'Ya sale'}</p>{:else if s.estado === 'jugando'}<p>Entrando</p>{/if}
 		<label>Tu nombre<input maxlength="14" bind:value={j.ajustes.nombre} placeholder="Vecino" autocomplete="off" onchange={() => j.llamarse()} /></label>
-		<div class="oficios" role="group" aria-label="Tu oficio">{#each LISTA_OFICIOS as k (k)}<button class={{ va: j.ajustes.oficio === k }} aria-pressed={j.ajustes.oficio === k} onclick={() => j.cambiarOficio(k)}>{OFICIOS[k].nombre}</button>{/each}</div>
+		<div class="oficios" role="group" aria-label="Tu oficio">{#each LISTA_OFICIOS as k (k)}<button class={{ va: j.ajustes.oficio === k, no: !j.abierto({ oficio: k }) }} aria-pressed={j.ajustes.oficio === k} onclick={() => j.cambiarOficio(k)}>{OFICIOS[k].nombre}</button>{/each}</div>
 		<p class="rol">{OFICIOS[j.ajustes.oficio].rol}</p>
 		<button class="flaco" onclick={() => (j.taller = true)}>Taller</button>
 		{#if manda && !s.publica && s.estado === 'espera'}<Elegir {j} mapa={s.mapa} reglas={s.reglas} /><label class="llenar"><input type="checkbox" checked={s.llenar} onchange={(e) => j.elegir({ llenar: e.currentTarget.checked })} />Completar con compañeros del juego</label>{:else}<p>{MODOS[s.reglas.modo].nombre} en {MAPAS[s.mapa]().nombre}, {DUREZAS[s.reglas.dureza].nombre.toLowerCase()}.</p>{/if}

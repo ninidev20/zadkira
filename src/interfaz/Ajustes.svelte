@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
+	import { CUENTA } from '../juego/tienda';
 	import Teclas from './Teclas.svelte';
 	let { j }: { j: Juego } = $props();
 	const a = $derived(j.ajustes);
@@ -15,6 +16,7 @@
 	<label><span>Ambiente</span><input type="range" min="0" max="1" step="0.05" bind:value={a.ambiente} /></label>
 	{#if j.aparato === 'tactil'}<label><span>Rapidez del dedo</span><input type="range" min="0.4" max="2.2" step="0.05" bind:value={a.dedo} /></label>
 	{:else}<label><span>Rapidez del ratón</span><input type="range" min="0.2" max="3" step="0.05" bind:value={a.raton} /></label>{/if}
+	<label><span>Idioma</span><select bind:value={a.idioma}><option value="auto">Automático</option><option value="es">Español</option><option value="en">English</option></select></label>
 	<label><span>Gráficos</span><select bind:value={a.calidad}><option value="auto">Automáticos</option><option value="alta">Altos</option><option value="media">Medios</option><option value="baja">Sencillos</option><option value="minima">Mínimos</option></select></label>
 	<label><span>Gastar menos batería</span><input type="checkbox" bind:checked={a.ahorra} /></label>
 	<label><span>Letra grande</span><input type="checkbox" bind:checked={a.letra} /></label>
@@ -28,6 +30,7 @@
 	{#if j.aparato !== 'tactil'}<button class="flaco" aria-expanded={abre === 'teclas'} onclick={() => abrir('teclas')}>Teclas</button>{/if}
 	<button class="flaco" aria-expanded={abre === 'copia'} onclick={() => abrir('copia')}>Copia de lo tuyo</button>
 </div>
+{#if j.cuenta}<p>Entraste como {j.cuenta.nombre}: lo que ganas también se guarda en tu cuenta.</p>{:else if j.hayCuenta}<p><a href={CUENTA} target="_blank" rel="noopener">Entra a tu cuenta</a> y lo que ganas te sigue a otros aparatos.</p>{/if}
 <p><a href="https://ninidev20.dev/privacidad" target="_blank">Contamos cuánta gente juega, sin saber quién eres</a></p>
 {#if abre === 'teclas'}<Teclas {j} />
 {:else if abre === 'copia'}

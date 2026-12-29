@@ -1,8 +1,9 @@
 // Guarda las pantallas del juego compilado como páginas quietas, con su foto 3D de fondo, para revisarlas
 // dibujadas en papel (WeasyPrint) cuando no hay navegador. Uso: tsx herramientas/papel.mts <ancho> <alto> [t]
+import { INGLES } from '../src/idioma/ingles';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { abrir } from './mesa';
-const w = +process.argv[2], h = +process.argv[3], t = !!process.argv[4], D = '/tmp/papel', m = await abrir(w, h, t), j = m.j; mkdirSync(D, { recursive: true });
+const w = +process.argv[2], h = +process.argv[3], t = !!process.argv[4], D = '/tmp/papel', m = await abrir(w, h, t, undefined, undefined, process.env.IDIOMA), j = m.j; mkdirSync(D, { recursive: true });
 const css = [...readFileSync('dist/index.html', 'utf8').matchAll(/<style>([\s\S]*?)<\/style>/g)].map((q) => q[1]).join('\n');
 const num = (v: string): number => { v = v.trim(); const f = v.match(/^(clamp|min|max)\((.*)\)$/s); if (f) { const l: string[] = []; let d = 0, c = ''; for (const x of f[2]) { if (x === '(') d++; if (x === ')') d--; if (x === ',' && !d) { l.push(c); c = ''; } else c += x; } l.push(c); const n = l.map(num); return f[1] === 'min' ? Math.min(...n) : f[1] === 'max' ? Math.max(...n) : Math.max(n[0], Math.min(n[1], n[2])); } const q = v.match(/^(-?[\d.]+)(px|vw|vh|vmin|%)?$/); if (!q) return NaN; return +q[1] * ({ vw: w / 100, vh: h / 100, vmin: Math.min(w, h) / 100 }[q[2] as 'vw'] ?? 1); };
 /** Deja solo las reglas de tamaño que aplican a esta pantalla. */
@@ -10,9 +11,16 @@ const medias = (s: string) => { let r = '', i = 0; for (;;) { const a = s.indexO
 const llano = (s: string) => { s = medias(s); s = s.replace(/env\([^)]*\)/g, '0px'); return s.replace(/\b(clamp|min|max)\(((?:[^()]|\([^()]*\))*)\)/g, (x) => { const pct = /%/.test(x), n = num(x); return pct || Number.isNaN(n) ? (/^min\((\d+px,\s*100%|100%,\s*\d+px)\)$/.test(x) ? `${Math.min(w - 36, +x.match(/(\d+)px/)![1])}px` : x) : `${n}px`; }).replace(/([\d.]+)vmin/g, (_, n) => `${(+n * Math.min(w, h)) / 100}px`).replace(/([\d.]+)vw/g, (_, n) => `${(+n * w) / 100}px`).replace(/([\d.]+)vh/g, (_, n) => `${(+n * h) / 100}px`).replace(/animation:[^;}]*/g, '').replace(/currentColor/g, '#f6ecd8'); };
 /** WeasyPrint no estira los botones dentro de una rejilla: se cambian por cajas con las mismas reglas. */
 const sinBotones = (s: string) => s.replace(/<(\/?)button\b/g, '<$1boton').replace(/<style>([\s\S]*?)<\/style>/, (_, c) => `<style>boton{display:block;text-align:center}${c.replace(/\bbutton\b/g, 'boton')}</style>`);
+/** Los botones se nombran en español; con IDIOMA=en-US se buscan traducidos. */
+if (process.env.IDIOMA) { const b = m.boton; m.boton = (t: string) => b.call(m, INGLES[t] ?? t); }
+const di = (t: string) => (process.env.IDIOMA ? (INGLES[t] ?? t) : t);
 let n = 0;
 const guarda = async (nombre: string) => { const f = `${w}x${h}-${++n}-${nombre}`; await m.foto(`${D}/${f}-3d.png`); const html = m.win.document.getElementById('app').innerHTML.replace(/<canvas[^>]*><\/canvas>/, `<img src="${f}-3d.png" style="position:absolute;left:0;top:0;width:${w}px;height:${h}px">`); writeFileSync(`${D}/${f}.html`, sinBotones(`<!DOCTYPE html><meta charset=utf-8><style>@page{size:${w}px ${h}px;margin:0}${llano(css)} html,body{width:${w}px;height:${h}px;position:relative} #app,.todo{position:absolute;left:0;top:0;width:${w}px;height:${h}px}</style><div id="app">${llano(html)}</div>`)); };
 await m.pasar(1); await guarda('menu');
+if (process.env.DEMO) {
+	// La demo: candados, lo que trae el completo (muy pronto y ya en venta), la noche y el final.
+	j.noticia = { tienda: { precio: '4.99 USD', pronto: true }, cuenta: null, hay: true }; j.acomodarDemo(); await m.pasar(0.1); await guarda('demo-menu'); m.win.document.querySelector('button.noche').click(); await m.pasar(0.1); await guarda('demo-noche'); m.boton('Listo'); j.ofrece = true; await m.pasar(0.1); await guarda('demo-pronto'); j.noticia = { ...j.noticia, tienda: { precio: '4.99 USD', pronto: false } }; await m.pasar(0.1); await guarda('demo-venta'); j.ofrece = false; j.taller = true; await m.pasar(0.1); await guarda('demo-taller'); j.taller = false; j.jugar(3); await m.pasar(1); await guarda('demo-juego'); j.pausar(); j.p.oleada = 5; j.dormir(); await m.pasar(0.5); await guarda('demo-fin'); process.exit(0);
+}
 if (process.env.JUNTOS) {
 	// Las tres formas de jugar: con las salas apagadas, prendidas, esperando y ya jugando.
 	const ve = async (t: string, n: string) => { m.boton(t); await m.pasar(0.1); await guarda(n); }; await ve('Con amigos', 'amigos-apagado'); await ve('Con gente', 'gente-apagado'); j.salir(); j.servidor = 'http://localhost:1'; await m.pasar(0.1); m.boton('Solo'); await m.pasar(0.1); await ve('Con amigos', 'amigos'); await ve('Con gente', 'gente');
@@ -22,7 +30,7 @@ if (process.env.JUNTOS) {
 }
 if (process.env.VOLVER) {
 	// La noche del día, el cuaderno, el ropero, el final de una noche con logros y el cierre.
-	const g = j.progreso.hoja; Object.assign(g, { logros: ['amanece', 'pala', 'capitan', 'intacto', 'nivel5'], visto: { tieso: 412, apurao: 96, soplon: 30, pala: 2, capitan: 1 }, con: ['herrera'] }); await m.pasar(0.1); const toca = (t: string) => ([...m.win.document.querySelectorAll('button')].find((q: any) => q.textContent.trim().startsWith(t)) as any).click(), marco = () => (w > h ? j.enmarcar(0, 0, 0.44, 1) : j.enmarcar(0, 0.2, 1, 0.35));
+	const g = j.progreso.hoja; Object.assign(g, { logros: ['amanece', 'pala', 'capitan', 'intacto', 'nivel5'], visto: { tieso: 412, apurao: 96, soplon: 30, pala: 2, capitan: 1 }, con: ['herrera'] }); await m.pasar(0.1); const toca = (t: string) => ([...m.win.document.querySelectorAll('button')].find((q: any) => q.textContent.trim().startsWith(di(t))) as any).click(), marco = () => (w > h ? j.enmarcar(0, 0, 0.44, 1) : j.enmarcar(0, 0.2, 1, 0.35));
 	toca('La de hoy'); await m.pasar(0.1); await guarda('hoy'); m.boton('Volver'); await m.pasar(0.1); toca('Cuaderno'); await m.pasar(0.1); await guarda('logros'); toca('Muertos'); marco(); await m.pasar(0.6); await guarda('muertos'); toca('???'); await m.pasar(0.4); await guarda('muertos-sombra'); m.boton('Listo'); await m.pasar(0.1);
 	j.taller = true; await m.pasar(0.1); toca('Ropa'); marco(); await m.pasar(0.3); toca('Marea'); await m.pasar(0.6); await guarda('ropa'); toca('Tres globos'); await m.pasar(0.9); await guarda('ropa-probar'); j.taller = false; j.jugar(4); await m.pasar(0.5);
 	j.fin = { gana: true, oleada: 8, bajas: 104, tiempo: 431, porque: '', de: 8, donde: 'La Feria', como: { modo: 'noche', dureza: 'normal' }, mejor: true, hierro: 114, xp: 172, nivel: 5, subio: true, logros: ['diablico', 'cien', 'mapas'], cerca: { k: 'mil', va: 541, pide: 1000 }, final: true, dia: true, gente: [{ nombre: 'Tú', oficio: 'herrera', bajas: 104, yo: true }, { nombre: 'Nubia', oficio: 'curandera', bajas: 31, yo: false }] }; j.pantalla = 'fin'; await m.pasar(0.1); if (w > h) j.enmarcar(0, 0, 0.5, 1); else j.enmarcar(0, 0, 1, 0.5); await m.pasar(4); await guarda('cierre'); m.boton('Seguir'); await m.pasar(0.3); await guarda('fin-logros'); process.exit(0);
@@ -30,7 +38,7 @@ if (process.env.VOLVER) {
 m.win.document.querySelector('button.noche').click(); await m.pasar(0.1); await guarda('noche'); m.boton('Listo');
 m.boton('Cómo se juega'); await m.pasar(0.1); await guarda('como'); m.boton('Listo'); m.boton('Ajustes'); await m.pasar(0.1); await guarda('ajustes'); m.boton('Listo');
 j.progreso.hierro = 145; j.progreso.xp.curandera = 700; j.progreso.armas.cerbatana = 3; j.progreso.mods.push('rebote'); j.progreso.puesto.cerbatana = ['rebote'];
-j.taller = true; await m.pasar(0.1); await guarda('taller'); const b = (t: string) => ([...m.win.document.querySelectorAll('.taller button')].find((q: any) => q.textContent.trim().startsWith(t)) as any).click();
+j.taller = true; await m.pasar(0.1); await guarda('taller'); const b = (t: string) => ([...m.win.document.querySelectorAll('.taller button')].find((q: any) => q.textContent.trim().startsWith(di(t))) as any).click();
 b('Curandera'); await m.pasar(0.1); b('Cerbatana'); await m.pasar(0.1); await guarda('taller-mods'); b('Clase'); await m.pasar(0.1); b('Buenas manos'); await m.pasar(0.1); b('Abrir'); await m.pasar(0.1); b('Arriba todos'); await m.pasar(0.1); await guarda('taller-clase'); j.taller = false; j.mapa('puerto');
 j.ajustes.oficio = (process.env.OFICIO ?? 'electricista') as any; j.ajustes.companeros = 1; j.jugar(4); const yo = j.yo; await m.pasar(1); await guarda('prepara');
 yo.clavos = 300; j.obrar(1); await m.pasar(0.3); await guarda('obra'); j.obrar(1);
