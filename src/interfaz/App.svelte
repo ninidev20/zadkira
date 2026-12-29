@@ -39,13 +39,13 @@
 		<div class="hoja" role="dialog" aria-modal="true" aria-label="Pausa"><div>
 			<h2>{j.enLinea ? 'La noche sigue' : 'En pausa'}</h2>
 			<button class="gordo" onclick={() => j.seguir()}>Seguir</button>
-			{#if j.hud.mias.length}<p class="mias">Llevas: {j.hud.mias.map((m) => t(m.nombre) + (m.n > 1 ? ` ×${m.n}` : '')).join(', ')}</p>{/if}
-			{#if j.guiando}<button class="flaco" onclick={() => { j.saltarGuia(); j.seguir(); }}>Saltar la guía</button>{/if}
-			<Ajustes {j} />
 			{#if sale === 'casa'}<p>{j.enLinea ? 'Tu puesto lo cuidará el juego. ¿Te vas?' : 'Esta noche todavía no se puede guardar. Te llevas lo ganado. ¿Sales?'}</p><div class="dos"><button class="flaco" onclick={() => j.irACasa()}>Sí, salir</button><button class="flaco" onclick={() => (sale = '')}>No, me quedo</button></div>
 			{:else if sale}<p>{j.enLinea ? 'Tu puesto lo cuidará el juego. ¿Te vas?' : 'Te llevas lo ganado hasta aquí. ¿Terminas?'}</p><div class="dos"><button class="flaco" onclick={() => (j.enLinea ? j.salir() : j.dormir())}>{j.enLinea ? 'Sí, al menú' : 'Sí, terminar'}</button><button class="flaco" onclick={() => (sale = '')}>No, me quedo</button></div>
 			{:else}<div class={{ dos: j.sePuedeGuardar }}>{#if j.sePuedeGuardar}<button class="flaco" onclick={() => j.guardarYSalir()}>Seguirla después</button>{/if}<button class="flaco ancho" onclick={() => (sale = 'menu')}>{j.enLinea ? 'Salir al menú' : 'Terminar por hoy'}</button></div>
 				{#if j.sitio}<button class="flaco casa" onclick={() => (j.sePuedeGuardar ? j.irACasa() : (sale = 'casa'))}><img src={nini} width="30" height="30" alt="" /><span>Salir a NiniDev20{#if j.sePuedeGuardar}<small>Tu noche queda guardada</small>{/if}</span></button>{/if}{/if}
+			{#if j.hud.mias.length}<p class="mias">Llevas: {j.hud.mias.map((m) => t(m.nombre) + (m.n > 1 ? ` ×${m.n}` : '')).join(', ')}</p>{/if}
+			{#if j.guiando}<button class="flaco" onclick={() => { j.saltarGuia(); j.seguir(); }}>Saltar la guía</button>{/if}
+			<Ajustes {j} />
 		</div></div>
 	{/if}
 	{#if j.taller}<Taller {j} />{/if}
