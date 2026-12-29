@@ -10,7 +10,7 @@
 - `src/interfaz/Taller.svelte` el taller. «Abrir todo para probar» usa un progreso aparte (`ajustes.prueba`): quitarlo antes de publicar.
 
 ## Probado
-- 294 pruebas: reglas, cada arma, cada modificación, cada rama del árbol, los cuatro mapas, los cuatro jefes, los juegos de la Feria, las cuatro noches seguidas, taller, guardado roto, acomodo de 320 px a 4K, red y salas.
+- 301 pruebas: reglas, cada arma, cada modificación, cada rama del árbol, los cuatro mapas, los cuatro jefes, los juegos de la Feria, las cuatro noches seguidas, taller, guardado roto, acomodo de 320 px a 4K, red y salas.
 - El juego compilado sin navegador, en diez partes: noche completa, Don Pala, taller más Puerto más El Capitán, Desvelo, la guía con la noche guardada, la Procesión, el Pescador, el Cafetal, la Bombera con el Cocinero, y la Feria. También con toques de mentira en 360×640.
 - Dos juegos compilados contra el servidor local: mapa escogido, arma y modificaciones de cada quien, sala por código y fila; en Procesión, uno carga el farol y el otro lo ve en sus manos.
 - Red mala simulada (más de 200 ms de ida y vuelta, con tembleque): sin brincos, 2 cm de corrección media.
