@@ -53,7 +53,7 @@ export const TEMAS: Record<ClaveTema, Tema> = {
 		{ ins: 'organillo', vol: 0.2, desde: 0, pat: ['4...7...9...', '8.....7.6...', '6...8...a...', '9.....8.7...', 'b...a.9.7...', '9...7.5.4...', '6...5.4.3...', '4.......7...'] },
 		{ ins: 'maraca', vol: 0.17, desde: 0.22, pat: ['x.o.o.x.o.o.'] },
 		{ ins: 'bombo', vol: 0.78, desde: 0.3, pat: ['x..x..x..x..', 'x..x..x.xx..'] },
-		{ ins: 'marimba', vol: 0.26, desde: 0.4, sigue: true, octava: 1, pat: ['0.2.4.7.4.2.', '4.2.0.2.4.7.'] },
+		{ ins: 'marimba', vol: 0.26, desde: 0.4, sigue: true, pat: ['0.2.4.7.4.2.', '4.2.0.2.4.7.'] },
 		{ ins: 'caja', vol: 0.36, desde: 0.52, pat: ['x.oox.x.oox.', 'x.oox.xoxoxx'] },
 		{ ins: 'clarinete', vol: 0.24, desde: 0.62, pat: ['b.a.b.9...7.', '8...6.......', 'a.9.a.8...6.', '7...4.......', 'a.b.c.b.a.9.', 'b...9...7...', '8.7.6.5.4.3.', '4.....7.....'] },
 		{ ins: 'platillo', vol: 0.24, desde: 0.7, pat: ['x.....x.....'] },
@@ -94,7 +94,7 @@ export const TEMAS: Record<ClaveTema, Tema> = {
 		{ ins: 'platillo', vol: 0.3, desde: 0.55, pat: ['x...........'] }
 	] },
 	// El Diablico: zapateo y castañuelas, siempre un pelo más rápido de lo que uno quisiera.
-	diablico: { parejo: 0.72, bpm: 146, pasos: 16, escala: FRIGIA, raiz: 0, acordes: [0, 0, 1, 0, 3, 1, 0, 1], capas: [
+	diablico: { parejo: 0.58, bpm: 146, pasos: 16, escala: FRIGIA, raiz: 0, acordes: [0, 0, 1, 0, 3, 1, 0, 1], capas: [
 		{ ins: 'bajo', vol: 0.68, desde: 0, sigue: true, pat: ['0..0..0...0.1...', '0..0..0...2.1.0.'] },
 		{ ins: 'bombo', vol: 0.9, desde: 0, pat: ['x..x..x.x..x..x.'] },
 		{ ins: 'clave', vol: 0.3, desde: 0, pat: ['x.xxx.xxx.xxx.xx', 'x.xxx.xxxxxxx.xx'] },
