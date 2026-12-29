@@ -20,7 +20,7 @@ Se paga una vez y te llevas esto:
 | Dificultades | 2 | 3 ° | 3 |
 | Obras para defenderte | 3 | 6 ° | 6 |
 | Mejoras que salen en la noche | todas las de sus clases | 40 ° | 40 |
-| Con quién | solo o con compañeros del juego | y hasta 4: con amigos por enlace o código, o con gente al azar | encendido, en pruebas |
+| Con quién | solo, con compañeros del juego o en la sala de un amigo que lo tenga | y hasta 4: con amigos por enlace o código, o con gente al azar | encendido, en pruebas |
 
 - **No se acaba en una tarde.** Cada mapa se juega en tres modos y tres dificultades, cada clase pelea distinto, y Desvelo no tiene final.
 - **Lo que ganas es tuyo.** El hierro y la experiencia salen de jugar. Nunca se venden, no hay monedas ni suscripción.
@@ -95,9 +95,11 @@ Lo pidió el dueño el 28 dic 2026: que se pueda jugar solo, con amigos o con ge
 - **Falta:** probarlo en un teléfono de verdad, con un control de verdad y en una computadora lenta. Hasta ahora solo lo han jugado navegadores de prueba sin tarjeta gráfica.
 - **Lista cuando:** se juega parejo en un teléfono de verdad y en la computadora más lenta que tengamos a mano.
 
-### 0.14 · Inglés, demo y compra
+### ✓ 0.14 · Inglés, demo y compra (sin encender)
 - **Entra:** el juego en español e inglés; la demo separada del juego completo; la compra con la cuenta NiniDev20, probada sin cobrarle a nadie; lo guardado en la demo pasa a la versión completa; quitar «Abrir todo para probar».
 - **Ya está °:** el inglés. Sale solo si el navegador no pide español, y se cambia en Ajustes sin recargar. Los textos se escriben en español donde van; `herramientas/traducir.ts` los pasa por el diccionario (`src/idioma/ingles.ts`) al compilar. Falta que lo lea alguien que hable inglés de nacimiento.
+- **También está °:** la demo y la compra, apagadas. El juego le pregunta al sitio si se vende: mientras no, va completo y no habla de comprar. Si se vende, quien no lo tiene ve candados en lo que la demo no trae, y el botón lleva a la cuenta NiniDev20; al volver se abre todo sin recargar y con lo ganado. Quien entra a su cuenta guarda ahí lo suyo, y dos aparatos juntan lo mejor de cada uno.
+- **Falta:** una compra de prueba contra la cuenta de verdad, cuando el cobro tenga su sí. Hasta ahora se probó con un sitio de mentira.
 - **Lista cuando:** se puede jugar la demo, comprar de prueba y seguir la misma partida sin recargar.
 - **Espera el sí del dueño:** encender el cobro.
 

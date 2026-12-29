@@ -111,6 +111,16 @@ salas.kill(); await pegar(nuevas, 'juntos');
 	}
 	await pegar(ingles, 'ingles');
 }
+// La demo, con un sitio de mentira que dice que el juego se vende: los candados y lo que trae el completo caben.
+{
+	const demo: string[] = [];
+	for (const [w, h] of [[320, 568], [568, 320], [1280, 720]] as const) {
+		const c = await nav.newContext({ locale: 'es-PA', viewport: { width: w, height: h }, hasTouch: w < 900, deviceScaleFactor: 1, ...(cual === 'firefox' ? {} : { isMobile: w < 900 }) }), p = await c.newPage(), ve = async (q: string) => { await p.waitForTimeout(400); for (const m of await cabe(p)) fallas.push(`demo ${w}x${h} ${q}: ${m}`); await retrata(p, `demo-${w}x${h}-${q}`, demo); };
+		await p.route('**/cuenta/api/yo', (r) => r.fulfill({ json: { cuenta: null, ventas: { zadkira: { precio: '4.99 USD', pronto: false } }, puertas: {} } })); await p.goto(url + 'zadkira/', { waitUntil: 'commit' }); await p.waitForFunction('window.zadkira?.listo && window.zadkira.demo', undefined, { timeout: 60_000 });
+		await ve('menu'); await p.locator('button.noche:not(.hoy, .sigue)').click(); await ve('noche'); await toca(p, 'La Feria'); await ve('completo'); if (!(await p.getByRole('link', { name: 'Comprar', exact: true }).isVisible())) fallas.push(`demo ${w}x${h}: no se ve Comprar`); await toca(p, 'Seguir con la demo'); await toca(p, 'Listo'); await toca(p, 'Cocinero'); await ve('candado'); await c.close();
+	}
+	await pegar(demo, 'demo');
+}
 // Dos hojas con todas las fotos, para revisarlas de un vistazo.
 for (const [hoja, l, alto] of [['parado', ['320x568', '360x640', '390x844'], 620], ['acostado', ['844x390', '1280x720'], 330]] as const) {
 	const fotos = (await Promise.all(l.flatMap((t) => ['1-menu', '2-noche', '2-taller', '3-prepara', '4-pelea', '5-fin', '6-marcha', '7-lleva', '8-cafetal', '9-obras', '10-feria'].map(async (n) => { const f = Bun.file(`${D}/${cual}-${t}-${n}.png`); return (await f.exists()) ? `<img height=${alto} src="data:image/png;base64,${Buffer.from(await f.arrayBuffer()).toString('base64')}">` : ''; })))).join('');

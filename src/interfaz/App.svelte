@@ -7,6 +7,7 @@
 	import Menu from './Menu.svelte';
 	import Sala from './Sala.svelte';
 	import Taller from './Taller.svelte';
+	import Completo from './Completo.svelte';
 	const j = new Juego();
 	let lienzo: HTMLCanvasElement, campo = $state<HTMLElement>(), w = $state(innerWidth), h = $state(innerHeight), sale = $state(false);
 	onMount(() => { (window as unknown as { zadkira: Juego }).zadkira = j; return j.montar(lienzo); });
@@ -45,6 +46,7 @@
 		</div></div>
 	{/if}
 	{#if j.taller}<Taller {j} />{/if}
+	{#if j.ofrece}<Completo {j} />{/if}
 	</div>
 	{/key}
 </div>

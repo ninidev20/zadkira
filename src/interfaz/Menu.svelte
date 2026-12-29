@@ -23,7 +23,7 @@
 	const TITULOS = { '': '', ajustes: 'Ajustes', como: 'Cómo se juega', noche: 'Tu noche', hoy: 'La de hoy', cuaderno: 'Cuaderno' };
 	const hoy = $derived(nocheDelDia(j.hoy)), dias = $derived(j.progreso.hoja.dias), jugada = $derived(dias.ultimo === j.hoy), fecha = new Date().toLocaleDateString(document.documentElement.lang, { day: 'numeric', month: 'short' });
 	const lleva = $derived(j.mio.lleva[j.ajustes.oficio]), sobra = $derived(puntos(j.mio, j.ajustes.oficio));
-	const pone = (k: Oficio) => { j.ajustes.oficio = k; j.guardar(); };
+	const pone = (k: Oficio) => j.cambiarOficio(k);
 </script>
 
 <svelte:window onkeydown={(e) => { if (e.key === 'Escape') hoja = ''; }} />
@@ -34,7 +34,7 @@
 	</header>
 	<section>
 		<div class="oficios" role="group" aria-label="Escoge tu oficio">
-			{#each LISTA_OFICIOS as k (k)}<button class={{ va: j.ajustes.oficio === k }} aria-pressed={j.ajustes.oficio === k} onclick={() => pone(k)}><Icono n={j.mio.lleva[k]} t={22} />{OFICIOS[k].nombre}</button>{/each}
+			{#each LISTA_OFICIOS as k (k)}<button class={{ va: j.ajustes.oficio === k, no: !j.abierto({ oficio: k }) }} aria-pressed={j.ajustes.oficio === k} onclick={() => pone(k)}><Icono n={j.abierto({ oficio: k }) ? j.mio.lleva[k] : 'candado'} t={22} />{OFICIOS[k].nombre}</button>{/each}
 		</div>
 		<div class="ficha">
 			<p><b>{o.rol}.</b> <span>{o.que}</span></p>
@@ -42,7 +42,7 @@
 		</div>
 		<div class="con" role="group" aria-label="Con quién juegas">{#each CON as [k, t] (k)}<button class={{ va: con === k }} aria-pressed={con === k} onclick={() => { j.ajustes.con = k; j.guardar(); }}>{t}</button>{/each}</div>
 		{#if con === 'solo'}
-		<div class="cual"><button class="noche" onclick={() => (hoja = 'noche')}><span><b>{MODOS[j.ajustes.modo].nombre} en {donde}</b><small>{DUREZAS[j.ajustes.dureza].nombre}, {junta}</small></span><i>Cambiar</i></button><button class="noche hoy" onclick={() => (hoja = 'hoy')}><span><b>La de hoy</b><small>{jugada ? 'Ya la jugaste' : fecha}</small></span></button></div>
+		<div class="cual"><button class="noche" onclick={() => (hoja = 'noche')}><span><b>{MODOS[j.ajustes.modo].nombre} en {donde}</b><small>{DUREZAS[j.ajustes.dureza].nombre}, {junta}</small></span><i>Cambiar</i></button><button class="noche hoy" onclick={() => (j.demo ? (j.ofrece = true) : (hoja = 'hoy'))}><span><b>La de hoy</b><small>{jugada ? 'Ya la jugaste' : fecha}</small></span></button></div>
 		{#if j.guardada}<button class="noche sigue" onclick={() => j.seguirNoche()}><span><b>Sigue tu noche</b><small>{MODOS[j.guardada.reglas.modo].nombre} en {MAPAS[j.guardada.mapa]().nombre}, campanada {j.guardada.oleada}</small></span><i>Seguir</i></button>{/if}
 		{:else if !j.servidor}<p class="apagado">Las salas {con === 'amigos' ? 'para amigos' : 'con desconocidos'} todavía no están encendidas. Por ahora sales con tres compañeros del juego.</p>
 		{:else}

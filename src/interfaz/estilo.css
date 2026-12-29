@@ -14,6 +14,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .campo { position: absolute; inset: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .gordo { background: var(--flor); color: #2a1006; font-weight: 700; font-size: 20px; padding: 12px 22px; min-height: 52px; box-shadow: 0 5px 0 var(--flor2); }
 .gordo:hover { background: #ffb15f; } .gordo:active { translate: 0 4px; box-shadow: 0 1px 0 var(--flor2); }
+.oficios .no, .clases .no { opacity: .6; } .enlace { color: var(--flor); font-weight: 700; text-decoration: underline; min-height: 44px; }
 .flaco { background: #ffffff14; font-weight: 600; padding: 10px 16px; min-height: 46px; } .flaco:hover { background: #ffffff26; }
 .hoja { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: safe center; overflow: auto; padding: 16px; background: #0d0719d0; }
 .hoja > div { width: min(460px, 100%); background: var(--noche2); padding: 22px; display: grid; grid-template-columns: minmax(0, 1fr);  gap: 14px; }

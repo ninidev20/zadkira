@@ -8,4 +8,4 @@
 - Un texto nuevo se escribe en español donde va y se traduce en `src/idioma/ingles.ts`; la prueba `idioma` dice cuál falta.
 - `publicar.ts` tiene el interruptor de las salas. En `cloudflare.config.ts` los `import` de aquí llevan `.ts`: lo abre Node tal cual.
 - Desplegar, encender las salas y cobrar esperan el sí del dueño.
-- Antes de decir listo: `test`, `build:cf` (deja los tipos que usa `check`), `check`, `build`, `humo 1` a `humo 13` y las pruebas en navegador de GitHub.
+- Antes de decir listo: `test`, `build:cf` (deja los tipos que usa `check`), `check`, `build`, `humo 1` a `humo 14` y las pruebas en navegador de GitHub.

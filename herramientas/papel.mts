@@ -17,6 +17,10 @@ const di = (t: string) => (process.env.IDIOMA ? (INGLES[t] ?? t) : t);
 let n = 0;
 const guarda = async (nombre: string) => { const f = `${w}x${h}-${++n}-${nombre}`; await m.foto(`${D}/${f}-3d.png`); const html = m.win.document.getElementById('app').innerHTML.replace(/<canvas[^>]*><\/canvas>/, `<img src="${f}-3d.png" style="position:absolute;left:0;top:0;width:${w}px;height:${h}px">`); writeFileSync(`${D}/${f}.html`, sinBotones(`<!DOCTYPE html><meta charset=utf-8><style>@page{size:${w}px ${h}px;margin:0}${llano(css)} html,body{width:${w}px;height:${h}px;position:relative} #app,.todo{position:absolute;left:0;top:0;width:${w}px;height:${h}px}</style><div id="app">${llano(html)}</div>`)); };
 await m.pasar(1); await guarda('menu');
+if (process.env.DEMO) {
+	// La demo: candados, lo que trae el completo (muy pronto y ya en venta), la noche y el final.
+	j.noticia = { tienda: { precio: '4.99 USD', pronto: true }, cuenta: null, hay: true }; j.acomodarDemo(); await m.pasar(0.1); await guarda('demo-menu'); m.win.document.querySelector('button.noche').click(); await m.pasar(0.1); await guarda('demo-noche'); m.boton('Listo'); j.ofrece = true; await m.pasar(0.1); await guarda('demo-pronto'); j.noticia = { ...j.noticia, tienda: { precio: '4.99 USD', pronto: false } }; await m.pasar(0.1); await guarda('demo-venta'); j.ofrece = false; j.taller = true; await m.pasar(0.1); await guarda('demo-taller'); j.taller = false; j.jugar(3); await m.pasar(1); await guarda('demo-juego'); j.pausar(); j.p.oleada = 5; j.dormir(); await m.pasar(0.5); await guarda('demo-fin'); process.exit(0);
+}
 if (process.env.JUNTOS) {
 	// Las tres formas de jugar: con las salas apagadas, prendidas, esperando y ya jugando.
 	const ve = async (t: string, n: string) => { m.boton(t); await m.pasar(0.1); await guarda(n); }; await ve('Con amigos', 'amigos-apagado'); await ve('Con gente', 'gente-apagado'); j.salir(); j.servidor = 'http://localhost:1'; await m.pasar(0.1); m.boton('Solo'); await m.pasar(0.1); await ve('Con amigos', 'amigos'); await ve('Con gente', 'gente');

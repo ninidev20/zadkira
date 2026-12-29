@@ -81,3 +81,13 @@ export function progresoSano(d: unknown): Progreso {
 	for (const o of LISTA_OFICIOS) { b.xp[o] = num(q.xp?.[o], 99999); const a = q.lleva?.[o]; if (a && armasDe(o).includes(a) && b.armas[a]) b.lleva[o] = a; b.ramas[o] = equipoSano(o, { ramas: q.ramas?.[o] }).ramas; if (puntos(b, o) < 0) b.ramas[o] = []; }
 	b.hoja = hojaSana(q.hoja); return b;
 }
+/** Lo de dos aparatos en uno: lo mejor de cada lado. El hierro no se suma: queda el de quien más ha jugado. */
+export function juntar(a: Progreso, b: Progreso): Progreso {
+	const jugado = (p: Progreso) => LISTA_OFICIOS.reduce((n, o) => n + p.xp[o], 0), [m, n] = jugado(b) > jugado(a) ? [b, a] : [a, b], r = progresoSano(JSON.parse(JSON.stringify(m)));
+	for (const k of LISTA_ARMAS) { const v = Math.max(m.armas[k] ?? 0, n.armas[k] ?? 0); if (v) r.armas[k] = v; r.puesto[k] ??= n.puesto[k]; } r.mods = LISTA_MODS.filter((k) => m.mods.includes(k) || n.mods.includes(k));
+	for (const o of LISTA_OFICIOS) if (n.xp[o] > m.xp[o]) { r.xp[o] = n.xp[o]; r.ramas[o] = [...n.ramas[o]]; r.lleva[o] = n.lleva[o]; }
+	for (const [k, q] of Object.entries(n.marcas) as [ClaveMarca, Marca][]) { const d = r.marcas[k]; r.marcas[k] = d ? { llego: Math.max(d.llego, q.llego), gano: Math.max(d.gano, q.gano), veces: Math.max(d.veces, q.veces) } : { ...q }; }
+	const h = r.hoja, x = n.hoja; h.logros = LISTA_LOGROS.filter((k) => h.logros.includes(k) || x.logros.includes(k)); h.con = LISTA_OFICIOS.filter((o) => h.con.includes(o) || x.con.includes(o)); h.final ||= x.final;
+	for (const k of LISTA_MUERTOS) { const v = Math.max(h.visto[k] ?? 0, x.visto[k] ?? 0); if (v) h.visto[k] = v; } if (x.dias.ultimo > h.dias.ultimo) h.dias = { ...x.dias, van: Math.max(h.dias.van, x.dias.van) }; else h.dias.van = Math.max(h.dias.van, x.dias.van);
+	return progresoSano(r);
+}

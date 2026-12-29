@@ -32,7 +32,7 @@ function paraElSitio(): Plugin {
 	};
 }
 /** Hace que los textos pasen por el idioma escogido. Se escriben en español donde van: ver `herramientas/traducir.ts`. */
-const hojas = { name: 'zadkira:idioma', markup: ({ content, filename }: { content: string; filename?: string }) => (/\/src\/interfaz\//.test(filename ?? '') ? { code: enHoja(content, INGLES).hoja } : undefined) };
+const hojas = { name: 'zadkira:idioma', markup: ({ content, filename }: { content: string; filename?: string }) => (/\/src\/interfaz\//.test(filename ?? '') ? { code: enHoja(content, INGLES).hoja, map: { version: 3 as const, names: [], sources: [filename!], mappings: '' } } : undefined) };
 function frases(): Plugin {
 	return { name: 'zadkira:frases', enforce: 'pre', applyToEnvironment: (e) => e.name === 'client', transform(c, id) { if (!/\/src\/(juego|nucleo)\/[\w.]+\.ts$/.test(id)) return; const q = enCodigo(c, INGLES); if (q !== c) return { code: `import { f as __f } from '../idioma/idioma';${q}`, map: null }; } };
 }

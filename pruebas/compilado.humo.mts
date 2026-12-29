@@ -3,8 +3,13 @@ import assert from 'node:assert/strict';
 import { logro, type ClaveLogro } from '../src/nucleo/logros';
 import { paga } from '../src/nucleo/progreso';
 import { abrir } from '../herramientas/mesa';
-const parte = process.argv[2] ?? '';
-const m = await abrir(parte === '2' ? 240 : 480, parte === '2' ? 135 : 270, false, undefined, undefined, parte === '13' ? 'en-US' : 'es-PA'), paso = (n: string) => console.log('✓', n), j = m.j;
+const parte = process.argv[2] ?? '', sitio = { ventas: {} as Record<string, unknown>, cuenta: null as null | { nombre: string; juegos: string[] }, datos: null as any, version: 0, subidas: 0, red: true };
+if (parte === '14') globalThis.fetch = (async (u: string, o?: { body?: string }) => {
+	if (!sitio.red) throw new Error('sin red'); const da = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'content-type': 'application/json' } });
+	if (u.endsWith('/yo')) return da({ cuenta: sitio.cuenta, ventas: sitio.ventas, puertas: { google: 'x' } }); if (!u.includes('/partida')) return da({}, 404); if (!sitio.cuenta) return da({}, 401);
+	if (!o) return da({ datos: sitio.datos, version: sitio.version }); const p = JSON.parse(o.body!); if (p.version !== sitio.version) return da({}, 409); sitio.datos = p.datos; sitio.subidas++; return da({ version: ++sitio.version });
+}) as never;
+const m = await abrir(parte === '2' ? 240 : 480, parte === '2' ? 135 : 270, false, undefined, parte === '14' ? 'https://juego.prueba/zadkira/' : undefined, parte === '13' ? 'en-US' : 'es-PA'), paso = (n: string) => console.log('✓', n), j = m.j;
 await m.pasar(0.4);
 assert.equal(j.falla, ''); assert.equal(j.pantalla, 'menu'); assert.match(m.texto(), /Zadkira/);
 paso(`abre en el menú (${Math.round(m.arranque)} ms con gráficos por software)`);
@@ -171,6 +176,19 @@ j.ajustes.companeros = 3; for (const [mapa, modo, oficio, n] of [['plaza', 'noch
 }
 assert.deepEqual([...mal], []); assert.ok(vistos.size > 700, `${vistos.size} textos`); paso(`ni una palabra en español en ${vistos.size} textos`);
 j.ajustes.idioma = 'es'; j.guardar(); await m.pasar(0.1); assert.match(m.texto(), /Al cafetal/); assert.equal(D.documentElement.lang, 'es'); paso('se cambia de idioma sin recargar');
+}
+// La demo, la compra y la cuenta, con un sitio de mentira. Aquí no se cobra nada.
+if (parte === '14') {
+const D = m.win.document, llega = async () => { for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 5)); await m.pasar(0.1); }, vuelve = async () => { m.win.document.dispatchEvent(new m.win.Event('visibilitychange')); await llega(); }, toca = (t: string) => ([...D.querySelectorAll('button')].find((q: any) => q.textContent.trim().startsWith(t)) as any).click();
+await llega(); assert.equal(j.demo, false); m.boton('Cocinero'); await m.pasar(0.1); assert.equal(j.ajustes.oficio, 'cocinero'); j.elegir({ mapa: 'feria', modo: 'desvelo', dureza: 'brava' }); assert.ok(!/juego completo/i.test(m.texto())); paso('si no se vende, va completo y no se habla de comprar');
+sitio.ventas = { zadkira: { precio: '4.99 USD', pronto: true } }; await vuelve(); assert.equal(j.demo, true); assert.deepEqual([j.ajustes.oficio, j.ajustes.mapa, j.ajustes.modo, j.ajustes.dureza], ['herrera', 'plaza', 'noche', 'normal']);
+m.boton('Bombera'); await m.pasar(0.1); assert.equal(j.ajustes.oficio, 'herrera'); assert.match(m.texto(), /Muy pronto\. Todavía no se puede comprar/); assert.ok(![...D.querySelectorAll('a')].some((a: any) => a.textContent === 'Comprar')); m.boton('Seguir con la demo'); await m.pasar(0.1); assert.equal(j.ofrece, false);
+for (const [t, f] of [['otro mapa', () => j.elegir({ mapa: 'puerto' })], ['otro modo', () => j.elegir({ modo: 'desvelo' })], ['Brava', () => j.elegir({ dureza: 'brava' })], ['la de hoy', () => j.jugarDia()], ['gente', () => j.entrar('gente')], ['una sala', () => j.entrar('')]] as const) { f(); await m.pasar(0.05); assert.equal(j.ofrece, true, t); assert.equal(j.pantalla, 'menu', t); j.ofrece = false; } j.elegir({ dureza: 'tranquila' }); assert.equal(j.ofrece, false); paso('la demo pone candado a lo que no trae y dice qué trae el completo');
+j.jugar(3); yo = j.yo; await m.pasar(0.5); assert.equal(j.hud.obras.length, 3); j.obrar(5); assert.equal(j.construye, 0); j.obrar(1); assert.equal(j.construye, 1); j.obrar(1); j.progreso.hierro = 77; j.pausar(); j.p.oleada = 2; j.dormir(); await m.pasar(0.5); assert.equal(j.pantalla, 'fin'); assert.match(m.texto(), /Hay tres mapas/); const hierro = j.progreso.hierro; assert.ok(hierro >= 77); paso('se juega la noche entera y al final cuenta qué más hay');
+sitio.ventas = { zadkira: { precio: '4.99 USD', pronto: false } }; await vuelve(); toca('Ver el juego completo'); await m.pasar(0.1); assert.match(m.texto(), /4\.99 USD, un solo pago/); const a = [...D.querySelectorAll('a')].find((q: any) => q.textContent === 'Comprar') as any; assert.equal(a.getAttribute('href'), '/cuenta?comprar=zadkira'); assert.equal(a.getAttribute('target'), '_blank'); paso('cuando se venda, el botón lleva a la cuenta y no cobra aquí');
+sitio.cuenta = { nombre: 'Ana', juegos: [] }; await vuelve(); assert.equal(j.demo, true); assert.equal(sitio.datos.hierro, hierro); sitio.cuenta = { nombre: 'Ana', juegos: ['zadkira'] }; await vuelve(); assert.equal(j.demo, false); assert.equal(j.ofrece, false); assert.equal(j.progreso.hierro, hierro); j.salir(); await m.pasar(0.1); m.boton('Cocinero'); j.elegir({ mapa: 'cafetal' }); await m.pasar(0.1); assert.equal(j.ajustes.mapa, 'cafetal'); paso('al volver de comprar se abre todo sin recargar y con lo ganado');
+sitio.datos.xp.pescador = 900; sitio.datos.hoja.logros = ['amanece']; sitio.version++; j.progreso.xp.herrera += 50; const su = sitio.subidas; j.vestir(); const s = setTimeout(() => {}, 9000); await new Promise((r) => setTimeout(r, 4300)); clearTimeout(s); await llega(); assert.equal(sitio.subidas, su + 1); assert.equal(j.progreso.xp.pescador, 900); assert.ok(j.progreso.hoja.logros.includes('amanece')); assert.equal(sitio.datos.xp.herrera, j.progreso.xp.herrera); paso('dos aparatos juntan lo suyo');
+sitio.red = false; await vuelve(); assert.equal(j.demo, false); m.boton('Ajustes'); await m.pasar(0.1); assert.match(m.texto(), /Entraste como Ana/); m.boton('Listo'); paso('sin red se sigue con lo último que se supo');
 }
 assert.deepEqual(m.errores, []); assert.equal(m.gl.getError(), 0);
 paso('sin errores de WebGL ni promesas rotas');

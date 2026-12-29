@@ -11,13 +11,13 @@
 - `src/interfaz/Taller.svelte` el taller. «Abrir todo para probar» usa un progreso aparte (`ajustes.prueba`): quitarlo antes de publicar.
 
 ## Probado
-- 360 pruebas: reglas, cada arma, cada modificación, cada rama del árbol, los cuatro mapas, los cuatro jefes, los juegos de la Feria, las cuatro noches seguidas, taller, guardado roto, acomodo de 320 px a 4K, red y salas.
-- El juego compilado sin navegador, en trece partes: noche completa, Don Pala, taller más Puerto más El Capitán, Desvelo, la guía con la noche guardada, la Procesión, el Pescador, el Cafetal, la Bombera con el Cocinero, la Feria, y la noche del día con los logros, la ropa y el cierre. las ayudas para cada aparato, y todo en inglés sin una palabra en español. También con toques de mentira en 360×640.
+- 365 pruebas: reglas, cada arma, cada modificación, cada rama del árbol, los cuatro mapas, los cuatro jefes, los juegos de la Feria, las cuatro noches seguidas, taller, guardado roto, acomodo de 320 px a 4K, red y salas.
+- El juego compilado sin navegador, en catorce partes: noche completa, Don Pala, taller más Puerto más El Capitán, Desvelo, la guía con la noche guardada, la Procesión, el Pescador, el Cafetal, la Bombera con el Cocinero, la Feria, y la noche del día con los logros, la ropa y el cierre. las ayudas para cada aparato, todo en inglés sin una palabra en español, y la demo con la compra y la cuenta contra un sitio de mentira. También con toques de mentira en 360×640.
 - Lo que iría al sitio, compilado (`bun run build:cf`) y corriendo sobre el motor de Cloudflare en una máquina local (`bun run sitio`): la página en /zadkira/, la fila, la sala por código y llegar a mitad de la noche, con dos juegos a la vez.
 - Dos juegos compilados contra el servidor local: mapa escogido, arma y modificaciones de cada quien, sala por código, fila, llegar tarde y señas; en Procesión, uno carga el farol y el otro lo ve en sus manos.
 - Red mala simulada (más de 200 ms de ida y vuelta, con tembleque): sin brincos, 2 cm de corrección media.
 - En navegadores de verdad (GitHub, sin tarjeta gráfica): Chromium, Firefox y WebKit abren en menos de 1,3 s, todo cabe de 320 a 1280 px, se camina y se pelea.
-- Peso: 225 KB comprimidos, una sola página.
+- Peso: 228 KB comprimidos, una sola página.
 
 ## Sin probar
 - Un teléfono de verdad y la fluidez con tarjeta gráfica. Los toques en WebKit: ese navegador de prueba no los fabrica.
@@ -41,6 +41,9 @@ En la cuenta de Cloudflare de NiniDev20, **Workers & Pages → Create → Import
 No lleva variables ni secretos: la dirección, las salas y el freno están en `cloudflare.config.ts`. Desde ahí, cada fusión a `main` se publica sola; al publicar se cortan las salas abiertas, y quien jugaba puede volver con el mismo enlace.
 
 Las salas se apagan poniendo `SALAS = false` en `publicar.ts`. La copia del sitio sale sin «Abrir todo para probar». `trustedDependencies` va vacío para que Cloudflare no intente compilar `gl`, que solo hace falta en las pruebas de uno (`bun install` y después `cd node_modules/gl && npx prebuild-install`).
+
+### La demo y la compra (apagadas)
+El juego no decide si se vende: le pregunta a `/cuenta/api/yo` del sitio (`src/juego/tienda.ts`). Si `ventas.zadkira` no viene, va completo. Se enciende en el repo ninidev20.dev, en `catalogo.ts`, dándole `venta` a Zadkira: con `pronto: true` queda la demo sin poder comprar, y sin él se compra. **Las dos cosas esperan el sí del dueño**, porque cierran partes del juego que hoy están abiertas para todos. El servidor de salas no revisa quién compró: el candado está en el navegador.
 
 Para probarlo en tu máquina: `bun run build:cf`, `bun run sitio` y abrir http://localhost:8790/zadkira/ en dos ventanas.
 
