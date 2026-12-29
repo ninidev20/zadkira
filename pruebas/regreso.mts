@@ -41,5 +41,15 @@ if (conJuego) await prueba('salir a los demás juegos', async (p) => {
 	await abre(); await p.evaluate("zadkira.ajustes.guiada = true; zadkira.jugar(5); zadkira.pausar()"); await p.getByRole('button', { name: 'Salir a NiniDev20', exact: true }).click(); await p.getByText('Esta noche todavía no se puede guardar.').waitFor(); await p.getByRole('button', { name: 'No, me quedo' }).click();
 	await p.evaluate("zadkira.p.oleada = 3; zadkira.p.fase = 'prepara'; zadkira.seguir()"); /* La hoja de la pausa se arma al abrirla. */ await p.waitForTimeout(400); await p.evaluate('zadkira.pausar()'); await p.getByRole('button', { name: /Salir a NiniDev20.*Tu noche queda guardada/s }).click(); await enCasa(); await abre(); await p.getByText('Sigue tu noche').waitFor(); const n = await p.evaluate('zadkira.guardada.oleada'); if (n !== 3) throw new Error(`guardó la campanada ${n}`);
 });
+// En inglés el letrero del poder corto decía «R», que es otra tecla: se lee, se aprieta y tiene que usarse.
+if (conJuego) {
+	const c = await nav.newContext({ locale: 'en-US', viewport: { width: 1280, height: 720 } }), p = await c.newPage();
+	try {
+		await p.goto(`${sitio}/zadkira/`, { waitUntil: 'commit' }); await p.waitForFunction('window.zadkira?.listo', undefined, { timeout: 60_000 });
+		await p.evaluate("zadkira.ajustes.guiada = true; zadkira.ajustes.oficio = 'herrera'; zadkira.jugar(5)"); const q = (await p.locator('.habiles kbd').first().textContent())!.trim(); if (q !== 'F') throw new Error(`el letrero dice «${q}»`);
+		let ya = false; for (let i = 0; i < 12 && !ya; i++) { await p.keyboard.press(`Key${q}`, { delay: 90 }); await p.waitForTimeout(450); ya = !!(await p.evaluate('zadkira.yo.e2 > 0')); } if (!ya) throw new Error('la F no usa el poder'); dice('el letrero en inglés dice F y la F lo usa: bien');
+	} catch (e) { fallas.push(`letrero en inglés: ${(e as Error).message.split('\n')[0]}`); }
+	await c.close();
+}
 for (const malo of ['https://malo.example', '//malo.example', '/zadkira/']) await prueba(`no acepta ${malo}`, async (p) => { await p.goto(`${sitio}/cuenta?volver=${encodeURIComponent(malo)}`); await p.getByRole('heading', { name: 'Una cuenta para todos los juegos' }).waitFor(); await p.getByLabel('O con tu correo').fill(CUENTA.correo); await p.getByRole('button', { name: 'Mandarme un PIN' }).click(); await p.getByLabel('PIN', { exact: true }).fill('123456'); await p.getByRole('button', { name: 'Entrar', exact: true }).click(); await p.getByRole('heading', { name: 'La biblioteca de Prueba' }).waitFor(); await p.waitForTimeout(2000); if (new URL(p.url()).pathname !== '/cuenta') throw new Error('se fue'); });
 await nav.close(); for (const f of fallas) console.log(`✗ [${cual}] ${f}`); if (fallas.length) process.exit(1); dice('entrar y volver, todo bien');
