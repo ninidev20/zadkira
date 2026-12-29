@@ -65,7 +65,7 @@
 			{:else}<h2>Cómo se juega</h2>
 				<p>Los muertos vienen a apagar el farol: si se apaga, se pierde. Entre campanadas pones obras con los clavos que ganas y escoges una mejora.</p>
 				<p>En Procesión el farol camina: un vecino lo lleva de altar en altar mientras lo acompañen. {j.aparato === 'tactil' ? 'Junto a él, el botón de la llama lo pone en tus manos' : `Junto a él, ${j.aparato === 'control' ? 'LB' : j.nombreTecla('cargar')} lo pone en tus manos`}: vas más rápido, pero no puedes pelear.</p>
-				{#if j.aparato === 'tactil'}<dl><dt>Pulgar izquierdo</dt><dd>Caminar</dd><dt>Pulgar derecho</dt><dd>Mirar, también arrastrando desde el botón de pegar</dd><dt>Martillo</dt><dd>Barricada, abrojos o torreta</dd></dl>
+				{#if j.aparato === 'tactil'}<dl><dt>Pulgar izquierdo</dt><dd>Caminar</dd><dt>Pulgar derecho</dt><dd>Mirar, también arrastrando desde el botón de pegar</dd><dt>Martillo</dt><dd>Barricada, abrojos, torreta o reflector</dd></dl>
 				{:else}<dl><dt>{j.paso4} y ratón</dt><dd>Caminar y mirar</dd><dt>Clic</dt><dd>Pegar o tirar. Dejado apretado, sigue</dd><dt>Clic derecho</dt><dd>El poder corto: Herradura, Corrientazo o Humo</dd><dt>{j.nombreTecla('habilidad')}</dt><dd>El poder grande: Yunque, Cortocircuito o Corro</dd><dt>{j.nombreTecla('esquiva')}</dt><dd>Esquivar. Mientras dura no te pegan</dd><dt>1, 2, 3</dt><dd>Barricada, abrojos, torreta. {j.nombreTecla('voltear')} la voltea</dd><dt>{j.nombreTecla('recarga')}</dt><dd>Recargar</dd><dt>{j.nombreTecla('listo')}</dt><dd>Que suene la campana ya</dd></dl>{/if}
 				<button class="flaco" onclick={() => { hoja = ''; j.repetirGuia(); }}>Jugar la guía</button>
 			{/if}

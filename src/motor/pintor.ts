@@ -21,7 +21,7 @@ export interface Figura {
 }
 export interface Camara { x: number; y: number; z: number; giro: number; alza: number; ladeo: number; fov: number }
 export interface Luz { x: number; y: number; z: number; r: number; g: number; b: number; radio: number }
-export interface Escena { camara: Camara; t: number; /** 0 noche con luna, 1 amanecer, -1 sin luna. */ alba: number; centro: { x: number; z: number }; figuras: Figura[]; luces: Luz[]; piso: Quads; chispas: Quads; /** Sangrado de color al caer: 0 normal, 1 gris. */ gris: number }
+export interface Escena { camara: Camara; t: number; /** 0 noche con luna, 1 amanecer, -1 sin luna. */ alba: number; centro: { x: number; z: number }; figuras: Figura[]; luces: Luz[]; /** Neblina del mapa: 0 es noche clara. */ niebla: number; piso: Quads; chispas: Quads; /** Sangrado de color al caer: 0 normal, 1 gris. */ gris: number }
 
 /** Bolsa de cuadros que se llena en cada vuelta sin crear basura: x y z, u v, r g b a, suma. */
 export class Quads {
@@ -44,7 +44,7 @@ vec3 astro(){return mix(LUNA,ALBA,dia())*luna();}`;
 const FIN = `
 vec3 tono(vec3 c){c*=.94;c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(.4545));float g=dot(c,vec3(.3,.6,.1));c=mix(vec3(g),c,1.12);return mix(c,vec3(g*.9,g*.86,g*1.05),uGris);}`;
 const COMUN = (n: number, s: boolean) => `precision highp float;
-uniform vec3 uOjo;uniform vec4 uL[${n}];uniform vec3 uLc[${n}];uniform float uGris;uniform mat4 uMS;uniform sampler2D uSm;uniform float uPaso;
+uniform vec3 uOjo;uniform vec4 uL[${n}];uniform vec3 uLc[${n}];uniform float uGris;uniform mat4 uMS;uniform sampler2D uSm;uniform float uPaso,uNie;
 ${CIELO}${FIN}
 float hondo(vec2 u){return dot(texture2D(uSm,u),vec4(1.,1./255.,1./65025.,1./16581375.));}
 float sombra(vec3 p,vec3 n){
@@ -56,8 +56,8 @@ ${s ? `	vec4 q=uMS*vec4(p+n*.05,1.);vec3 s=q.xyz*.5+.5;if(s.x<.01||s.y<.01||s.x>
 vec3 luces(vec3 p,vec3 n){vec3 s=vec3(0.);for(int i=0;i<${n};i++){vec3 d=uL[i].xyz-p;float l=length(d),k=max(0.,1.-l/uL[i].w);s+=uLc[i]*k*k*(.28+.72*max(0.,dot(n,d/max(l,.01))));}return s;}
 vec3 sale(vec3 c,vec3 p){
 	vec3 d=p-uOjo;float l=length(d),borde=max(abs(p.x),abs(p.z));
-	float f=(1.-exp(-l*(mix(.014,.009,dia())+.085*(1.-luna()))))*(.75+.2*(1.-luna()))+smoothstep(21.,27.,borde)*.6*exp(-p.y*.22);
-	return tono(mix(c,bruma(),min(.96,f)));
+	float f=(1.-exp(-l*(mix(.014,.009,dia())+uNie*(.35+.65*exp(-max(p.y,0.)*.3))+.085*(1.-luna()))))*(.75+.2*(1.-luna()))+smoothstep(21.,27.,borde)*.6*exp(-p.y*.22);
+	return tono(mix(c,bruma()*(1.+uNie*vec3(16.,22.,14.)*luna()),min(.96,f)));
 }`;
 const NITIDO = `
 vec2 nitido(vec2 q){
@@ -238,7 +238,7 @@ export class Pintor {
 	private comun(p: Prog, e: Escena, vp: Float32Array, sol: number[]) {
 		const gl = this.gl, c = e.camara, n = this.finura.luces;
 		gl.uniformMatrix4fv(p.u.uVP, false, vp); gl.uniform3f(p.u.uOjo, c.x, c.y, c.z); gl.uniform3f(p.u.uSol, sol[0], sol[1], sol[2]);
-		gl.uniform1f(p.u.uAlba, e.alba); gl.uniform1f(p.u.uGris, e.gris);
+		gl.uniform1f(p.u.uAlba, e.alba); gl.uniform1f(p.u.uGris, e.gris); gl.uniform1f(p.u.uNie, e.niebla);
 		this.l4.fill(0); this.l3.fill(0);
 		for (let i = 0; i < n; i++) { const l = e.luces[i]; this.l4[i * 4 + 3] = 1; if (!l) { this.l4[i * 4 + 1] = -99; continue; } this.l4.set([l.x, l.y, l.z, l.radio], i * 4); this.l3.set([l.r, l.g, l.b], i * 3); }
 		gl.uniform4fv(p.u.uL, this.l4.subarray(0, n * 4)); gl.uniform3fv(p.u.uLc, this.l3.subarray(0, n * 3));

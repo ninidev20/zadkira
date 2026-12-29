@@ -1,11 +1,11 @@
 // El mapa: un piso plano con cajas que estorban. X y Z son el piso, Y es hacia arriba, todo en metros.
 // Con las mismas cajas se choca, se paran los tiros, caminan los muertos y se arma lo que se ve.
-import { OLEADAS, OLEADAS_PUERTO, type Oleada } from './datos';
+import { OLEADAS, OLEADAS_CAFETAL, OLEADAS_PUERTO, type Oleada } from './datos';
 
-export type Pieza = 'casa' | 'iglesia' | 'bus' | 'jardinera' | 'banca' | 'pozo' | 'carreta' | 'tumba' | 'cajas' | 'muro' | 'farol' | 'poste' | 'orilla' | 'bodega' | 'contenedor' | 'grua' | 'borde' | 'bita';
+export type Pieza = 'casa' | 'iglesia' | 'bus' | 'jardinera' | 'banca' | 'pozo' | 'carreta' | 'tumba' | 'cajas' | 'muro' | 'farol' | 'poste' | 'orilla' | 'bodega' | 'contenedor' | 'grua' | 'borde' | 'bita' | 'mata' | 'terraza' | 'beneficio' | 'baranda' | 'maquina' | 'sacos' | 'tanque';
 export interface Caja { x0: number; z0: number; x1: number; z1: number; alto: number; pieza: Pieza; /** Variante para el dibujo. */ v?: number }
 export interface Puerta { nombre: string; x: number; z: number; /** Hacia adentro de la plaza. */ dx: number; dz: number }
-export type ClaveMapa = 'plaza' | 'puerto';
+export type ClaveMapa = 'plaza' | 'puerto' | 'cafetal';
 export interface DatosMapa { id: ClaveMapa; nombre: string; que: string; oleadas: Oleada[]; /** Dónde amanecen los barriles que explotan. */ barriles: { x: number; z: number }[]; /** Por donde pasa la procesión. */ altares: { x: number; z: number }[]; /** Medio lado de la zona donde se camina. */ lado: number; cajas: Caja[]; puertas: Puerta[]; farol: { x: number; z: number; r: number }; salida: { x: number; z: number }[] }
 
 /** Lo que tocó un rayo. */
@@ -69,7 +69,32 @@ export function puerto(): DatosMapa {
 		salida: [{ x: 0, z: 4.6 }, { x: 2.4, z: 4.2 }, { x: -2.4, z: 4.2 }, { x: 0, z: 6.2 }]
 	};
 }
-export const MAPAS: Record<ClaveMapa, () => DatosMapa> = { plaza, puerto };
+/** El cafetal en la ladera: hileras de matas, neblina y el patio donde se seca el café. */
+export function cafetal(): DatosMapa {
+	const cajas: Caja[] = [], L = 21, B = 3.2, m = (L + B) / 2, w = L - B;
+	for (const s of [-1, 1]) {
+		cajas.push(c(s * m, -L - 2, w, 4, 2.6, 'terraza', s > 0 ? 1 : 0), c(L + 2, s * m, 4, w, 2.1, 'terraza', s > 0 ? 3 : 2));
+		cajas.push(c(-L - 2, s * m, 4, w, 4.4, 'beneficio', s > 0 ? 1 : 0), c(s * m, L + 0.3, w, 0.6, 1, 'baranda'));
+		for (const o of [-1, 1]) { cajas.push(c(o * (B + 1), s * (L + 5), 2, 2.4, 2.4, 'orilla', s > 0 ? 1 : 0)); cajas.push(c(s * (L + 5), o * (B + 1), 2.4, 2, 2.4, 'orilla')); }
+	}
+	// Las hileras siguen la curva de la ladera y dejan pasillos de dos metros. Por el centro siempre se pasa.
+	const hilera = (z: number, ...l: [number, number][]) => { for (const [a, b] of l) cajas.push(c((a + b) / 2, z, b - a, 1.1, 1.5, 'mata', Math.round(Math.abs(a * 3 + z)))); };
+	hilera(-9, [-17, -12], [-9.6, -4.6], [4.6, 9.6], [12.4, 17]); hilera(-12.6, [-14.6, -8], [4.4, 7.6], [10.2, 16]); hilera(-16.2, [-17.6, -13], [-10.4, -4.6], [4.6, 11], [13.6, 18]);
+	hilera(9, [4.6, 9.6], [12.4, 17]); hilera(12.6, [4.4, 9.4], [12.2, 17]); hilera(16.2, [4.6, 10.4], [13, 18]);
+	cajas.push(c(-12.4, 13.4, 3, 2.2, 2.3, 'maquina'), c(-17, 4.6, 2.2, 2.2, 3.4, 'tanque'));
+	for (const [x, z, v] of [[-8.2, 9.6, 0], [-16.6, 9.8, 1], [-7.4, 15.6, 2], [16.8, 2.6, 0]]) cajas.push(c(x, z, 1.9, 1.2, 1.1, 'sacos', v));
+	cajas.push(c(-5.4, 17.8, 1.5, 1.5, 1.35, 'cajas'), c(17.2, -4.8, 1.4, 1.4, 1.05, 'cajas', 1));
+	for (const [x, z] of [[-11, -6.4], [11, -6.4], [-11, 6.4], [11, 6.4]]) cajas.push(c(x, z, 0.36, 0.36, 4, 'poste'));
+	cajas.push(c(0, 0, 2, 2, 2.2, 'farol'));
+	return {
+		id: 'cafetal', nombre: 'El Cafetal', que: 'Neblina, hileras de café donde se esconden y La Tulivieja.', oleadas: OLEADAS_CAFETAL, barriles: [], lado: L, cajas,
+		altares: [[-19, -19], [3.6, -19], [19, -19], [19.2, -7], [19.2, 6.4], [19.2, 14.4], [4.6, 19], [-18.8, 18.6], [-19.2, -5]].map(([x, z]) => ({ x, z })),
+		puertas: [{ nombre: 'El Monte', x: 0, z: -L - 3, dx: 0, dz: 1 }, { nombre: 'La Quebrada', x: L + 3, z: 0, dx: -1, dz: 0 }, { nombre: 'El Camino', x: 0, z: L + 3, dx: 0, dz: -1 }, { nombre: 'El Beneficio', x: -L - 3, z: 0, dx: 1, dz: 0 }],
+		farol: { x: 0, z: 0, r: 1.15 },
+		salida: [{ x: 0, z: 4.6 }, { x: 2.4, z: 4.2 }, { x: -2.4, z: 4.2 }, { x: 0, z: 6.2 }]
+	};
+}
+export const MAPAS: Record<ClaveMapa, () => DatosMapa> = { plaza, puerto, cafetal };
 export const LISTA_MAPAS = Object.keys(MAPAS) as ClaveMapa[];
 
 /** Cuadros de un metro. */
@@ -102,12 +127,13 @@ export class Mundo {
 		if (gente) { if (Math.abs(q.x) > tope || Math.abs(q.z) > tope) { q.x = Math.max(-tope, Math.min(tope, q.x)); q.z = Math.max(-tope, Math.min(tope, q.z)); toco = true; } }
 		return toco;
 	}
-	/** Primer choque de un rayo con el mapa o el piso. Reutiliza el objeto que devuelve. */
-	rayo(x: number, y: number, z: number, dx: number, dy: number, dz: number, max: number): Toque {
+	/** Primer choque de un rayo con el mapa o el piso. Las matas dejan pasar los tiros pero no la vista (`hojas`). Reutiliza el objeto que devuelve. */
+	rayo(x: number, y: number, z: number, dx: number, dy: number, dz: number, max: number, hojas = false): Toque {
 		const t = this.toque;
 		t.d = max; t.caja = null; t.nx = t.ny = t.nz = 0;
 		if (dy < 0) { const d = -y / dy; if (d < t.d) { t.d = d; t.ny = 1; } }
 		for (const b of this.datos.cajas) {
+			if (b.pieza === 'mata' && !hojas) continue;
 			let a = 0, s = t.d, eje = 0;
 			const uno = (o: number, d: number, p: number, q: number, n: number) => {
 				if (Math.abs(d) < 1e-7) return o >= p && o <= q;
@@ -124,7 +150,7 @@ export class Mundo {
 		return t;
 	}
 	/** Si se ve de un punto a otro a la altura del pecho. */
-	ve(x: number, z: number, a: number, b: number, y = 1.2) { const l = Math.hypot(a - x, b - z) || 1; return this.rayo(x, y, z, (a - x) / l, 0, (b - z) / l, l).caja === null; }
+	ve(x: number, z: number, a: number, b: number, y = 1.2) { const l = Math.hypot(a - x, b - z) || 1; return this.rayo(x, y, z, (a - x) / l, 0, (b - z) / l, l, true).caja === null; }
 }
 
 /** Saca un círculo de una caja. */

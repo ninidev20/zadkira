@@ -42,6 +42,10 @@ export class Forma {
 			this.i.push(i, i + 1, i + 2, i, i + 2, i + 3);
 		}
 	}
+	/** Hoja plana de dos caras, con la punta más angosta: ocho vértices. */
+	hoja(x: number, y: number, z: number, w: number, d: number, c: Color, punta = 0.35) {
+		for (const s of [1, -1]) { const i = this.v.length / 12; for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) this.vert(x + (a * w) / 2, y, z + (b * d * (a > 0 ? punta : 1)) / 2, 0, s, 0, c); this.i.push(i, i + 1, i + 2, i, i + 2, i + 3); }
+	}
 	/** Caja con cantos redondeados. `afina` encoge la tapa de arriba en x y z; `corre` la desplaza en z. */
 	caja(x: number, y: number, z: number, w: number, h: number, d: number, c: Color, bisel = 0.02, afina: [number, number] = [1, 1], corre = 0) {
 		const b = Math.min(bisel, w * 0.49, h * 0.49, d * 0.49), id: number[][][] = [];

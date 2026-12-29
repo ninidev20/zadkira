@@ -3,7 +3,7 @@
 import type { Partida } from '../nucleo/partida';
 import type { ClaveMapa } from '../nucleo/mundo';
 
-export type ClaveTema = 'plaza' | 'puerto' | 'marcha' | 'pala' | 'capitan';
+export type ClaveTema = 'plaza' | 'puerto' | 'cafetal' | 'marcha' | 'pala' | 'capitan' | 'tuli';
 /** Una capa: qué instrumento, qué toca y desde cuánto peligro entra. En `pat`, un punto es silencio y cada
  *  letra un grado de la escala (0 a 9, y después a, b, c). En percusión, x es golpe y o es golpe suave. */
 interface Capa { ins: string; vol: number; desde: number; /** Hasta cuánto peligro suena; sin él, siempre. */ hasta?: number; pat: string[]; octava?: number; /** Se mueve con el acorde. */ sigue?: boolean; /** Toca el acorde completo. */ llena?: boolean }
@@ -34,6 +34,18 @@ export const TEMAS: Record<ClaveTema, Tema> = {
 		{ ins: 'flauta', vol: 0.24, desde: 0.62, pat: ['4..5..7.....5.4.', '7..5..4.........', '4..5..7.....9.7.', '8..7..5.........', 'b..a..9.....7.9.', 'a..9..7.........', '8.7.5.8.7.5.4...', '5...4...........'] },
 		{ ins: 'coro', vol: 0.18, desde: 0.82, sigue: true, llena: true, pat: ['0.......0.......'] }
 	] },
+	// El cafetal: mejorana de monte. Cuerda de seis por ocho, flauta lejos y la caja que se acerca.
+	cafetal: { parejo: 1.05, bpm: 104, pasos: 12, escala: MENOR, raiz: -5, acordes: [0, 0, 5, 6, 0, 3, 4, 0], capas: [
+		{ ins: 'cuerda', vol: 0.34, desde: 0, sigue: true, pat: ['0.2.4.7.4.2.', '0.4.2.4.7.4.'] },
+		{ ins: 'bajo', vol: 0.6, desde: 0, sigue: true, pat: ['0.....4..2..', '0.....0..4..'] },
+		{ ins: 'flauta', vol: 0.2, desde: 0, hasta: 0.55, pat: ['4.....7.6...', '5...........', '7..9..8.7...', '6.....4.....', '4.....7.9...', '8..7..5.....', '6...5.4.3...', '4...........'] },
+		{ ins: 'maraca', vol: 0.18, desde: 0.2, pat: ['x.ox.ox.ox.o'] },
+		{ ins: 'bombo', vol: 0.78, desde: 0.3, pat: ['x..x..x.x...', 'x..x..x.x.x.'] },
+		{ ins: 'marimba', vol: 0.26, desde: 0.4, sigue: true, pat: ['7.4.2.4.7.9.', '7.9.7.4.2.4.'] },
+		{ ins: 'caja', vol: 0.36, desde: 0.52, pat: ['..x..xo.x.ox', '..x..xo.xxox'] },
+		{ ins: 'acordeon', vol: 0.24, desde: 0.62, pat: ['7..9..b.a.9.', '9..7........', '9..b..c.b.9.', 'a..8........', 'b..9..7.9.b.', 'c..b..9.....', '8..7..6.5.6.', '7...........'] },
+		{ ins: 'coro', vol: 0.2, desde: 0.82, sigue: true, llena: true, pat: ['0.....0.....'] }
+	] },
 	// La procesión: banda de pueblo a paso lento.
 	marcha: { parejo: 1.2, bpm: 84, pasos: 16, escala: ARMONICA, raiz: 5, acordes: [0, 4, 0, 3, 5, 3, 4, 0], capas: [
 		{ ins: 'tuba', vol: 0.5, desde: 0, sigue: true, octava: -1, pat: ['0.......4.......'] },
@@ -56,6 +68,17 @@ export const TEMAS: Record<ClaveTema, Tema> = {
 		{ ins: 'marimba', vol: 0.24, desde: 0.35, sigue: true, octava: 1, pat: ['0.2.4.2.0.2.4.2.'] },
 		{ ins: 'coro', vol: 0.3, desde: 0.55, sigue: true, llena: true, pat: ['0.......0.......'] },
 		{ ins: 'platillo', vol: 0.3, desde: 0.55, pat: ['x...............', 'x.......x.......'] }
+	] },
+	// La Tulivieja: una canción de cuna que se dañó.
+	tuli: { parejo: 0.85, bpm: 138, pasos: 12, escala: ARMONICA, raiz: -3, acordes: [0, 0, 5, 4, 0, 3, 1, 4], capas: [
+		{ ins: 'bajo', vol: 0.7, desde: 0, sigue: true, pat: ['0..0..4..0..', '0..0..4..2..'] },
+		{ ins: 'bombo', vol: 0.9, desde: 0, pat: ['x..x..x..x.x'] },
+		{ ins: 'caja', vol: 0.4, desde: 0, pat: ['...x.....x.o', '...x..o..xxx'] },
+		{ ins: 'marimba', vol: 0.3, desde: 0, octava: 1, pat: ['4..2..4..2..', '4..5..4.....', '7..5..7..5..', '6..5..4.....', '4..2..4..7..', '6..5..3.....', '4..3..1..3..', '4.....6.....'] },
+		{ ins: 'flauta', vol: 0.26, desde: 0.35, pat: ['b.....a..9..', '7...........', 'c.....b..a..', '8...........', 'b..9..7.....', 'a..8..5.....', '8..7..5..3..', '4.....6.....'] },
+		{ ins: 'cuerda', vol: 0.28, desde: 0.3, sigue: true, llena: true, pat: ['..0..0..0..0'] },
+		{ ins: 'coro', vol: 0.34, desde: 0, sigue: true, llena: true, pat: ['0...........'] },
+		{ ins: 'platillo', vol: 0.3, desde: 0.55, pat: ['x...........'] }
 	] },
 	// El Capitán: una tonada de marineros que se fue a pique.
 	capitan: { parejo: 0.9, bpm: 122, pasos: 12, escala: MENOR, raiz: 2, acordes: [0, 0, 6, 0, 5, 6, 4, 0], capas: [
@@ -90,7 +113,7 @@ export function notasDe(t: Tema, paso: number, fuerza: number): Nota[] {
 export const segundosPaso = (t: Tema) => 60 / t.bpm / (t.pasos === 12 ? 3 : 4);
 
 /** Qué tema toca y con cuánto peligro, según lo que está pasando. */
-export function queToca(p: Partida, mapa: ClaveMapa, jefe: 'pala' | 'capitan' | null, cerca: number): { tema: ClaveTema; fuerza: number } {
+export function queToca(p: Partida, mapa: ClaveMapa, jefe: 'pala' | 'capitan' | 'tuli' | null, cerca: number): { tema: ClaveTema; fuerza: number } {
 	const tema: ClaveTema = jefe ?? (p.reglas.modo === 'procesion' ? 'marcha' : mapa), apuro = 1 - p.farol.vida / p.farol.max;
 	if (p.fase === 'prepara') return { tema: p.reglas.modo === 'procesion' ? 'marcha' : mapa, fuerza: 0.12 };
 	return { tema, fuerza: Math.min(1, 0.32 + p.muertos.length / 60 + cerca * 0.07 + apuro * 0.35 + (jefe && p.muertos.some((z) => z.furia) ? 0.4 : 0)) };

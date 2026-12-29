@@ -18,7 +18,7 @@ describe('lo que viaja', () => {
 		console.log(`foto: ${Math.round(suma / n)} bytes en promedio, ${mayor} la mayor`); expect(suma / n).toBeLessThan(1500);
 	});
 	test('las entradas van y vuelven, y nadie camina más rápido por pedirlo', () => {
-		const e = redondear({ ...QUIETO, x: 0.6, z: -0.8, giro: 2.3, alza: -0.2, atacar: true, listo: true, obra: 3, ox: 4, oz: -7, og: 1, elige: 1, visto: 90 }); const r = new Lee(escribirEntradas([{ n: 9, e }])); r.u8(); const [o] = leerEntradas(r); expect(o.n).toBe(9); for (const k of ['atacar', 'listo', 'obra', 'ox', 'oz', 'og', 'elige', 'visto', 'esquivar'] as const) expect(o.e[k]).toBe(e[k]); expect(o.e.giro).toBeCloseTo(e.giro, 4);
+		const e = redondear({ ...QUIETO, x: 0.6, z: -0.8, giro: 2.3, alza: -0.2, atacar: true, listo: true, obra: 4, ox: 4, oz: -7, og: 1, elige: 1, visto: 90 }); const r = new Lee(escribirEntradas([{ n: 9, e }])); r.u8(); const [o] = leerEntradas(r); expect(o.n).toBe(9); for (const k of ['atacar', 'listo', 'obra', 'ox', 'oz', 'og', 'elige', 'visto', 'esquivar'] as const) expect(o.e[k]).toBe(e[k]); expect(o.e.giro).toBeCloseTo(e.giro, 4);
 		const t = new Lee(escribirEntradas([{ n: 1, e: { ...QUIETO, x: 9, z: 9 } }])); t.u8(); const [q] = leerEntradas(t); expect(Math.hypot(q.e.x, q.e.z)).toBeLessThanOrEqual(1.001);
 	});
 	test('códigos y nombres', () => { for (let i = 0; i < 200; i++) { expect(esCodigo(codigoNuevo())).toBe(true); expect(esPublica(codigoNuevo())).toBe(false); expect(esPublica(codigoNuevo(true))).toBe(true); } expect(limpiarNombre('  <b>Ana</b>\n  Lía ')).toBe('bAnab Lía'); expect(limpiarNombre('')).toBe('Vecino'); expect(limpiarNombre('x'.repeat(99)).length).toBe(14); });

@@ -70,7 +70,7 @@ export class Efectos {
 		}
 	}
 }
-const uv = (n: number): [number, number, number, number] => { const u = (n % 8) / 8, v = (n >> 3) / 4, e = 0.02 / 8; return [u + e, v + e, u + 1 / 8 - e, v + 1 / 4 - e]; };
+export const uv = (n: number): [number, number, number, number] => { const u = (n % 8) / 8, v = (n >> 3) / 4, e = 0.02 / 8; return [u + e, v + e, u + 1 / 8 - e, v + 1 / 4 - e]; };
 /** Cuadro que siempre mira a la cámara. */
 export function carta(q: Quads, x: number, y: number, z: number, w: number, h: number, ang: number, R: number[], U: number[], t: number[], c: RGB, a: number, suma: number) {
 	if (q.lleno) return;
@@ -86,11 +86,17 @@ export function plano(q: Quads, x: number, y: number, z: number, w: number, d: n
 }
 /** Lo que se marca en el piso antes de un ataque: se llena mientras se acerca la hora. */
 export function marcar(q: Quads, a: { clase: number; x: number; z: number; giro: number; r: number; ancho: number; t: number; dura: number }) {
-	const k = Math.min(1, Math.max(0, 1 - a.t / a.dura)), c: RGB = [1, 0.34, 0.2], late = 0.16 + 0.1 * Math.sin(a.t * 0.5), [u0, v0] = uv(DIBUJO.cuadro), y = 0.036;
+	const k = Math.min(1, Math.max(0, 1 - a.t / a.dura)), c: [number, number, number] = [1, 0.34, 0.2], late = 0.16 + 0.1 * Math.sin(a.t * 0.5), [u0, v0] = uv(DIBUJO.cuadro), y = 0.036;
 	const tri = (p: [number, number][], f: number) => { for (const [x, z] of p) q.pon(x, y, z, u0 + 0.05, v0 + 0.05, c[0], c[1], c[2], f, 0.55); };
 	if (a.clase === 2) {
 		const fx = -Math.sin(a.giro), fz = -Math.cos(a.giro), rx = -fz, rz = fx, w = a.ancho / 2, p = (l: number, s: number): [number, number] => [a.x + fx * l + rx * s, a.z + fz * l + rz * s];
 		tri([p(0.4, -w), p(0.4, w), p(a.r, w), p(a.r, -w)], late); tri([p(0.4, -w), p(0.4, w), p(0.4 + (a.r - 0.4) * k, w), p(0.4 + (a.r - 0.4) * k, -w)], 0.3); for (const s of [-1, 1]) tri([p(0.4, s * w - 0.05), p(0.4, s * w + 0.05), p(a.r, s * w + 0.05), p(a.r, s * w - 0.05)], 0.95); return;
+	}
+	if (a.clase === 3) {
+		// Aro: adentro se está a salvo, y por eso el borde de adentro va en verde.
+		const n = 36, p = (i: number, r: number): [number, number] => { const g = (i / n) * Math.PI * 2; return [a.x - Math.sin(g) * r, a.z - Math.cos(g) * r]; }, banda = (i: number, r0: number, r1: number, f: number) => tri([p(i, r0), p(i + 1, r0), p(i + 1, r1), p(i, r1)], f);
+		for (let i = 0; i < n && !q.lleno; i++) { banda(i, a.ancho, a.r, late); banda(i, a.ancho, a.ancho + (a.r - a.ancho) * k, 0.24); banda(i, a.r - 0.1, a.r, 0.9); c[0] = 0.3; c[1] = 1; c[2] = 0.55; banda(i, a.ancho - 0.16, a.ancho, 0.95); c[0] = 1; c[1] = 0.34; c[2] = 0.2; }
+		return;
 	}
 	const n = a.clase === 1 ? 14 : 26, de = a.clase === 1 ? -a.ancho : 0, ha = a.clase === 1 ? a.ancho : Math.PI * 2, p = (i: number, r: number): [number, number] => { const g = a.giro + de + ((ha - de) * i) / n; return [a.x - Math.sin(g) * r, a.z - Math.cos(g) * r]; };
 	for (let i = 0; i < n && !q.lleno; i++) { tri([p(i, 0), p(i, 0), p(i + 1, a.r), p(i, a.r)], late); tri([p(i, 0), p(i, 0), p(i + 1, a.r * k), p(i, a.r * k)], 0.3); tri([p(i, a.r - 0.09), p(i + 1, a.r - 0.09), p(i + 1, a.r), p(i, a.r)], 0.95); }

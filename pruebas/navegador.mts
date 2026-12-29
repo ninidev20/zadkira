@@ -48,13 +48,15 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 	// Se espera a que pase, no un tiempo fijo: esta máquina dibuja sin tarjeta y puede dar dos cuadros por segundo.
 	let lleva = false; for (let i = 0; i < 4 && !lleva; i++) { await j(p, 'j.yo.x = j.p.farol.x + 0.8; j.yo.z = j.p.farol.z + 0.5; j.cargar();'); lleva = await p.waitForFunction('window.zadkira.hud.marcha?.llevas', undefined, { timeout: 6000 }).then(() => true, () => false); }
 	if (!lleva) fallas.push(`${w}×${h}: no cargó el farol`); await p.screenshot({ path: `${n}-7-lleva.png` }); if (dedos) await revisa('con el farol');
+	// El Cafetal, que tiene su propia ropa, sus sombreadores con neblina y sus muertos.
+	await j(p, "j.ajustes.modo = 'noche'; j.fin = null; j.elegir({ mapa: 'cafetal' }); j.jugar(5); j.p.reloj = 2; j.yo.vida = j.yo.vidaMax = 9999; j.yo.x = 9; j.yo.z = 11.4; j.controles.giro = 0.5;"); await p.waitForFunction('window.zadkira.p.fase === "pelea" && window.zadkira.p.muertos.length > 0', undefined, { timeout: 30_000 }); await j(p, "const c = ['matojo', 'toldero', 'tieso']; j.p.muertos.slice(0, 3).forEach((z, i) => { z.clase = c[i % 3]; z.sale = 0; z.x = 5 + i * 1.6; z.z = 5.5 - i; });"); await p.waitForTimeout(700); await p.screenshot({ path: `${n}-8-cafetal.png` }); if (dedos) await revisa('en el Cafetal');
 	for (const e of errores) fallas.push(`${w}×${h}: ${e}`);
 	dice(`${w}×${h} abre en ${abre} ms, caminó ${camino.toFixed(1)} m, ${fps.toFixed(0)} cuadros por segundo sin tarjeta gráfica, bajas ${bajas}, sonido ${oye ? `${oye.estado}, medio ${oye.medio.toFixed(3)}, pico ${oye.pico.toFixed(2)}` : 'sin salida'}`);
 	await c.close();
 }
 // Dos hojas con todas las fotos, para revisarlas de un vistazo.
 for (const [hoja, l, alto] of [['parado', ['320x568', '360x640', '390x844'], 620], ['acostado', ['844x390', '1280x720'], 330]] as const) {
-	const fotos = (await Promise.all(l.flatMap((t) => ['1-menu', '2-noche', '2-taller', '3-prepara', '4-pelea', '5-fin', '6-marcha', '7-lleva'].map(async (n) => { const f = Bun.file(`${D}/${cual}-${t}-${n}.png`); return (await f.exists()) ? `<img height=${alto} src="data:image/png;base64,${Buffer.from(await f.arrayBuffer()).toString('base64')}">` : ''; })))).join('');
+	const fotos = (await Promise.all(l.flatMap((t) => ['1-menu', '2-noche', '2-taller', '3-prepara', '4-pelea', '5-fin', '6-marcha', '7-lleva', '8-cafetal'].map(async (n) => { const f = Bun.file(`${D}/${cual}-${t}-${n}.png`); return (await f.exists()) ? `<img height=${alto} src="data:image/png;base64,${Buffer.from(await f.arrayBuffer()).toString('base64')}">` : ''; })))).join('');
 	const p = await nav.newPage({ viewport: { width: hoja === 'parado' ? 2560 : 4400, height: 700 } }); await p.setContent(`<body style="margin:4px;background:#444;display:flex;flex-wrap:wrap;gap:4px">${fotos}`); await p.waitForTimeout(500); await p.screenshot({ path: `${D}/hoja-${cual}-${hoja}.jpg`, type: 'jpeg', quality: 78, fullPage: true });
 }
 await nav.close(); s.stop(true);

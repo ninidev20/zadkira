@@ -1,5 +1,6 @@
 // Juega el juego compilado (dist/) de punta a punta, sin navegador. Se corre con `bun run humo`.
 import assert from 'node:assert/strict';
+import { paga } from '../src/nucleo/progreso';
 import { abrir } from '../herramientas/mesa';
 const parte = process.argv[2] ?? '';
 const m = await abrir(parte === '2' ? 240 : 480, parte === '2' ? 135 : 270), paso = (n: string) => console.log('✓', n), j = m.j;
@@ -58,7 +59,7 @@ const hojear = async (...t: string[]) => { m.win.document.querySelector('button.
 await hojear('El Puerto'); assert.equal(j.mundo.datos.id, 'puerto'); m.boton('Al puerto'); await m.pasar(0.4); yo = j.yo; assert.equal(yo.oficio, 'curandera'); assert.equal(j.p.obras.length, 8); const h = j.progreso.hierro;
 m.clic(0); await m.pasar(1.2, sano); m.clic(0, false); m.clic(2); await m.pasar(0.1); m.clic(2, false); await m.pasar(0.4); assert.ok(j.p.nubes.length > 0, 'suelta humo'); m.tecla('KeyQ'); await m.pasar(0.2); m.tecla('KeyQ', false); assert.ok(j.p.nubes.some((n: any) => n.clase === 5), 'hace el corro'); paso('en el Puerto la Curandera tira frascos, humo y corro');
 j.p.oleada = 8; j.p.reloj = 2; let cap = false; await m.pasar(9, () => { sano(); cap ||= j.p.muertos.some((q: any) => q.clase === 'capitan'); }); assert.ok(cap, 'sale El Capitán'); assert.match(m.texto(), /El Capitán/);
-await m.pasar(60, () => { sano(); for (const q of j.p.muertos) if (q.sale <= 0) { q.vida = Math.min(q.vida, q.clase === 'capitan' ? 40 : 1); if (q.clase === 'capitan') { q.quema = 90; q.mal = yo.id; } } }, 20); assert.equal(j.p.fase, 'gana'); await m.pasar(1); assert.equal(j.pantalla, 'fin'); assert.match(m.texto(), /de hierro/); assert.ok(j.progreso.hierro > h + 100, 'paga la noche'); paso(`cae El Capitán, amanece y la noche paga ${j.progreso.hierro - h} de hierro`);
+await m.pasar(60, () => { sano(); for (const q of j.p.muertos) if (q.sale <= 0) { q.vida = Math.min(q.vida, q.clase === 'capitan' ? 40 : 1); if (q.clase === 'capitan') { q.quema = 90; q.mal = yo.id; } } }, 20); assert.equal(j.p.fase, 'gana'); await m.pasar(1); assert.equal(j.pantalla, 'fin'); assert.match(m.texto(), /de hierro/); assert.equal(j.progreso.hierro - h, paga(8, true, yo.bajas, j.p.reglas).hierro, 'paga la noche según la dificultad'); paso(`cae El Capitán, amanece y la noche paga ${j.progreso.hierro - h} de hierro`);
 }
 // Desvelo: escoger, las señas, el jefe de la quinta, seguir de largo y terminar por hoy.
 if (parte === '4' || !parte) {
@@ -105,6 +106,13 @@ const p = j.p; p.reloj = 2; await m.pasar(1.6, sano); p.cola = [p.cola[0]]; p.sa
 await m.pasar(0.1, sano); m.clic(0); await m.pasar(0.1, sano); m.clic(0, false); await m.pasar(0.4, sano); assert.ok(yo.z - q.z < 5 && q.vida < 900); paso('el arpón lo trae');
 m.clic(2); await m.pasar(0.15, sano); m.clic(2, false); await m.pasar(0.3, sano); assert.ok(p.muertos.filter((z: any) => z.red > 0).length >= 2); paso('la Red los amarra');
 const z = q.z; m.tecla('KeyQ'); await m.pasar(0.1, sano); m.tecla('KeyQ', false); await m.pasar(1, sano); assert.ok(q.moja > 0 && q.z < z - 1); paso('la Ola se los lleva y los moja');
+}
+// El Cafetal: se escoge, las matas tapan, el Reflector delata y La Tulivieja cierra la noche.
+if (parte === '8' || !parte) {
+if (parte !== '8') j.salir(); Object.assign(j.ajustes, { oficio: 'electricista', companeros: 0, guiada: true, prueba: false }); j.elegir({ mapa: 'plaza', modo: 'noche', dureza: 'tranquila' }); await m.pasar(0.1); m.win.document.querySelector('button.noche').click(); await m.pasar(0.1); for (const t of ['El Cafetal', 'Listo']) { m.boton(t); await m.pasar(0.1); } assert.match(m.texto(), /Noche en El Cafetal/); m.boton('Al cafetal'); await m.pasar(0.4); yo = j.yo; assert.equal(j.mundo.datos.id, 'cafetal');
+const p = j.p; yo.clavos = 500; yo.x = 0; yo.z = 14; j.controles.giro = 0; j.controles.alza = -0.3; m.tecla('Digit4'); await m.pasar(0.1); m.tecla('Digit4', false); assert.match(m.texto(), /Reflector/); m.clic(0); await m.pasar(0.3); m.clic(0, false); assert.equal(p.obras.filter((o: any) => o.clase === 'reflector').length, 1); m.clic(2); await m.pasar(0.1); m.clic(2, false); paso('la tecla 4 pone el Reflector');
+p.reloj = 2; await m.pasar(1.6, sano); p.cola = [p.cola[0]]; p.sale = 1e9; const q = p.muertos[0]; p.muertos = [Object.assign(q, { clase: 'matojo', x: -9, z: 14, sale: 0, vida: 900, vidaMax: 900, dolio: -999 })]; yo.x = 0; yo.z = 14; j.controles.giro = Math.PI / 2; await m.pasar(0.5, sano); assert.equal(q.oculto, true); j.controles.giro = -Math.PI / 2; await m.pasar(0.6, sano); assert.equal(q.oculto, false); paso('el Matojo es mata mientras lo miras');
+p.muertos = []; p.cola = []; p.oleada = 8; p.fase = 'prepara'; p.reloj = 2; p.arma = undefined; yo.ofrece = []; await m.pasar(4, sano); const t = p.muertos.find((z: any) => z.clase === 'tuli'); assert.ok(t, 'sale La Tulivieja'); assert.match(m.texto(), /La Tulivieja/); for (const plan of [1, 2, 3, 4]) { Object.assign(t, { plan, pt: 0, sale: 0 }); await m.pasar(1.8, sano); } await m.pasar(20, () => { sano(); p.cola = []; for (const z of p.muertos) if (z.sale <= 0) { z.vida = Math.min(z.vida, 1); z.quema = 90; z.mal = yo.id; } }, 30); assert.equal(p.fase, 'gana'); await m.pasar(5); assert.equal(j.pantalla, 'fin'); m.boton('Menú'); await m.pasar(0.2); paso('La Tulivieja pelea, cae y amanece');
 }
 assert.deepEqual(m.errores, []); assert.equal(m.gl.getError(), 0);
 paso('sin errores de WebGL ni promesas rotas');

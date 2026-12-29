@@ -71,7 +71,7 @@ export class Bot {
 		// Escoge: lo cercano primero, y los que le soplan al farol pesan más.
 		let nota = Infinity; this.meta = null;
 		for (const z of p.muertos) {
-			if (z.sale > 10 || (marcha && !esJefe(z.clase) && Math.hypot(z.x - cx, z.z - cz) > 11)) continue;
+			if (z.sale > 10 || (z.oculto && m.punteria < 0.9) || (marcha && !esJefe(z.clase) && Math.hypot(z.x - cx, z.z - cz) > 11)) continue;
 			const d = Math.hypot(z.x - j.x, z.z - j.z), df = Math.hypot(z.x - cx, z.z - cz), n = d - (z.clase === 'soplon' ? 5 : 0) - (df < 4 ? 4 : 0) + (z.lapida > 0 && !melee ? 5 : 0) - (esJefe(z.clase) ? 3 : 0);
 			if (n < nota && (melee || p.mundo.ve(j.x, j.z, z.x, z.z, 1.2))) { nota = n; this.meta = z; }
 		}
@@ -80,6 +80,8 @@ export class Bot {
 		for (const a of p.avisos) {
 			if (a.t > 40 * m.reflejo + 6 || a.t < 0) continue;
 			const dx = j.x - a.x, dz = j.z - a.z, d = Math.hypot(dx, dz) || 1, fx = -Math.sin(a.giro), fz = -Math.cos(a.giro), va = dx * fx + dz * fz, cruza = dx * -fz + dz * fx;
+			// Del aro se sale por el lado que quede más cerca: hacia ella o hacia afuera.
+			if (a.clase === 3) { if (d > a.ancho - 0.4 && d < a.r + 0.5) { peligro = true; const s = d - a.ancho < a.r - d ? -1 : 1; e.x += (dx / d) * 3 * s; e.z += (dz / d) * 3 * s; } continue; }
 			if (a.clase === 2 ? va > -0.5 && va < a.r && Math.abs(cruza) < a.ancho / 2 + 0.6 : d < a.r + 0.5) { peligro = true; const s = Math.sign(cruza) || 1; if (a.clase === 2) { e.x += -fz * s * 3; e.z += fx * s * 3; } else { e.x += (dx / d) * 3; e.z += (dz / d) * 3; } }
 		}
 		if (peligro && this.z.n() < 0.12 * m.reflejo) e.esquivar = true;

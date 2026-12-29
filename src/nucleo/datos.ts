@@ -35,25 +35,28 @@ export const OLA = { v: 11.5, vive: 72, ancho: 2.7, dano: 34, aturde: 26, moja: 
 export const MOJADO = 1.6, AMARRADO = 1.12;
 
 // ── Obras ─────────────────────────────────────────────────────────────────────────────────────────
-export type ClaseObra = 'barricada' | 'abrojos' | 'torreta' | 'barril';
+export type ClaseObra = 'barricada' | 'abrojos' | 'torreta' | 'reflector' | 'barril';
 /** Las que se pueden poner. */
-export const LISTA_OBRAS: ClaseObra[] = ['barricada', 'abrojos', 'torreta'];
+export const LISTA_OBRAS: ClaseObra[] = ['barricada', 'abrojos', 'torreta', 'reflector'];
 /** Todas, con lo que ya trae el mapa. */
 export const TODAS_OBRAS: ClaseObra[] = [...LISTA_OBRAS, 'barril'];
 export const OBRAS: Record<ClaseObra, { nombre: string; que: string; precio: number; vida: number; w: number; d: number; tope: number }> = {
 	barricada: { nombre: 'Barricada', que: 'Los frena. Tú la saltas y los clavos pasan.', precio: 20, vida: 170, w: 2, d: 0.7, tope: 24 },
 	abrojos: { nombre: 'Abrojos', que: 'Hierros en el piso: cortan y hacen caminar lento.', precio: 30, vida: 60, w: 2, d: 2, tope: 12 },
 	torreta: { nombre: 'Torreta', que: 'Dispara sola a lo que se acerque.', precio: 100, vida: 130, w: 1, d: 1, tope: 2 },
+	reflector: { nombre: 'Reflector', que: 'A los que alumbra les duele más, van lentos y no se pueden esconder.', precio: 45, vida: 110, w: 1, d: 1, tope: 3 },
 	barril: { nombre: 'Barril', que: 'Pégale y explota, con todos los que tenga cerca.', precio: 0, vida: 10, w: 0.8, d: 0.8, tope: 0 }
 };
 export const BARRIL = { radio: 3.6, dano: 120, quema: 200, duele: 14 };
 export const TORRETA = { alcance: 11.5, cada: 24, dano: 9, gira: 0.12 };
+/** El haz del Reflector sale hacia donde miraba quien lo puso. */
+export const REFLECTOR = { largo: 11, arco: 0.56, duele: 1.25, paso: 0.7 };
 export const ABROJOS = { cada: 26, dano: 7, lento: 0.45 };
 
 // ── Muertos ───────────────────────────────────────────────────────────────────────────────────────
-export type ClaseMuerto = 'tieso' | 'apurao' | 'soplon' | 'lapidao' | 'pala' | 'capitan';
-export const LISTA_MUERTOS: ClaseMuerto[] = ['tieso', 'apurao', 'soplon', 'lapidao', 'pala', 'capitan'];
-export const esJefe = (c: ClaseMuerto) => c === 'pala' || c === 'capitan';
+export type ClaseMuerto = 'tieso' | 'apurao' | 'soplon' | 'lapidao' | 'pala' | 'capitan' | 'matojo' | 'toldero' | 'tuli';
+export const LISTA_MUERTOS: ClaseMuerto[] = ['tieso', 'apurao', 'soplon', 'lapidao', 'pala', 'capitan', 'matojo', 'toldero', 'tuli'];
+export const esJefe = (c: ClaseMuerto) => c === 'pala' || c === 'capitan' || c === 'tuli';
 export interface DatosMuerto { nombre: string; vida: number; paso: number; radio: number; alto: number; dano: number; alcance: number; avisa: number; descansa: number; /** Qué tanto resiste empujones. */ peso: number; paga: number; /** Lo que le hace al farol o a una obra por golpe. */ rompe: number }
 export const MUERTOS: Record<ClaseMuerto, DatosMuerto> = {
 	tieso: { nombre: 'Tieso', vida: 56, paso: 2.75, radio: 0.38, alto: 1.72, dano: 14, alcance: 1.45, avisa: 20, descansa: 38, peso: 1, paga: 2, rompe: 12 },
@@ -61,8 +64,15 @@ export const MUERTOS: Record<ClaseMuerto, DatosMuerto> = {
 	soplon: { nombre: 'Soplón', vida: 58, paso: 2.7, radio: 0.42, alto: 1.8, dano: 7, alcance: 1.4, avisa: 30, descansa: 50, peso: 1.1, paga: 4, rompe: 5 },
 	lapidao: { nombre: 'Lapidao', vida: 105, paso: 2, radio: 0.5, alto: 1.95, dano: 26, alcance: 1.65, avisa: 32, descansa: 60, peso: 2.6, paga: 5, rompe: 26 },
 	pala: { nombre: 'Don Pala', vida: 3400, paso: 2.5, radio: 0.95, alto: 3.3, dano: 30, alcance: 3.5, avisa: 42, descansa: 60, peso: 14, paga: 150, rompe: 90 },
-	capitan: { nombre: 'El Capitán', vida: 3700, paso: 2.35, radio: 0.95, alto: 3.3, dano: 30, alcance: 3.5, avisa: 42, descansa: 60, peso: 14, paga: 150, rompe: 90 }
+	capitan: { nombre: 'El Capitán', vida: 3700, paso: 2.35, radio: 0.95, alto: 3.3, dano: 30, alcance: 3.5, avisa: 42, descansa: 60, peso: 14, paga: 150, rompe: 90 },
+	matojo: { nombre: 'Matojo', vida: 58, paso: 5.1, radio: 0.42, alto: 1.6, dano: 15, alcance: 1.5, avisa: 15, descansa: 34, peso: 1, paga: 4, rompe: 8 },
+	toldero: { nombre: 'Toldero', vida: 120, paso: 2.2, radio: 0.46, alto: 1.95, dano: 12, alcance: 1.5, avisa: 28, descansa: 55, peso: 1.9, paga: 7, rompe: 10 },
+	tuli: { nombre: 'La Tulivieja', vida: 3500, paso: 2.8, radio: 0.9, alto: 3.2, dano: 30, alcance: 3.5, avisa: 42, descansa: 60, peso: 14, paga: 150, rompe: 90 }
 };
+/** El Matojo se hace mata mientras lo estén mirando de lejos, hasta que se cansa. */
+export const ESCONDE = { cerca: 3.8, lejos: 19, arco: 0.86, aguanta: 5 * TICS };
+/** Bajo el toldo del Toldero a los demás les duele la mitad. */
+export const TOLDO = { radio: 3.6, deja: 0.5 };
 /** La lápida del Lapidao: para los clavos por delante hasta que se rompe. */
 export const LAPIDA = { vida: 85, clavo: 0.5, mazo: 1.6 };
 /** El Soplón no pega: sopla el farol desde lejos. */
@@ -97,6 +107,17 @@ export const OLEADAS_PUERTO: Oleada[] = [
 	{ muertos: { tieso: 38, apurao: 24, soplon: 4, lapidao: 9 }, puertas: [0, 1, 2], ritmo: 22 },
 	{ muertos: { tieso: 44, apurao: 34, soplon: 7, lapidao: 10 }, puertas: [0, 1, 2, 3], ritmo: 20 },
 	{ muertos: { capitan: 1, tieso: 34, apurao: 24, soplon: 2 }, puertas: [0, 1, 2, 3], ritmo: 78 }
+];
+/** El Cafetal: 0 monte, 1 quebrada, 2 camino, 3 beneficio. Entre las matas no se ve quién viene. */
+export const OLEADAS_CAFETAL: Oleada[] = [
+	{ muertos: { tieso: 17, apurao: 2 }, puertas: [0], ritmo: 48 },
+	{ muertos: { tieso: 21, apurao: 10 }, puertas: [0, 1], ritmo: 37 },
+	{ muertos: { tieso: 23, apurao: 8, matojo: 6 }, puertas: [3], ritmo: 33 },
+	{ muertos: { tieso: 29, apurao: 10, toldero: 3 }, puertas: [1, 2], ritmo: 30 },
+	{ muertos: { tieso: 28, apurao: 6, matojo: 10, soplon: 5 }, puertas: [0, 3], ritmo: 26 },
+	{ muertos: { tieso: 34, apurao: 20, toldero: 4, lapidao: 5 }, puertas: [0, 1, 2], ritmo: 22 },
+	{ muertos: { tieso: 38, apurao: 20, matojo: 13, toldero: 4, soplon: 5 }, puertas: [0, 1, 2, 3], ritmo: 20 },
+	{ muertos: { tuli: 1, tieso: 32, apurao: 18, matojo: 8, toldero: 2 }, puertas: [0, 1, 2, 3], ritmo: 78 }
 ];
 export const vidaDe = (c: ClaseMuerto, oleada: number, gente: number) => Math.round(MUERTOS[c].vida * (esJefe(c) ? 0.35 + 0.65 * gente : (1 + 0.12 * (oleada - 1)) * (0.9 + 0.1 * gente)));
 export const cuantos = (n: number, gente: number) => Math.round(n * (0.35 + 0.65 * gente));
