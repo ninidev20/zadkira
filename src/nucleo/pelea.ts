@@ -244,7 +244,7 @@ export function volarFrasco(p: Partida, v: Partida['vuelos'][number]): boolean {
 		const plomo = conMod(j, 'plomos'); caerRed(p, j, v.x, v.z, r, v.dano * (plomo ? 1.3 : 1), (a?.red ?? 60) * (v.chico ? 0.6 : 1));
 		if (plomo) { avisar(p, 'yunque', j.id, 0, v.x, 0, v.z, r); golpear(p, j, v.x, v.z, r, 16 * fuerza(j), 0, 80, 2); }
 		if (conMod(j, 'anzuelos')) for (const q of p.muertos) if (q.red > 0 && Math.hypot(q.x - v.x, q.z - v.z) < r + 0.4) { q.sangra = Math.max(q.sangra, 180); q.mal = j.id; }
-	} else { avisar(p, 'revienta', v.de, 0, v.x, Math.max(0.2, v.y), v.z, r); golpear(p, j, v.x, v.z, r, v.dano, 3.5, 16, 11); }
+	} else { avisar(p, 'revienta', v.de, a?.quema ? 5 : 0, v.x, Math.max(0.2, v.y), v.z, r); golpear(p, j, v.x, v.z, r, v.dano, 3.5, 16, 11); }
 	if (j && a?.cura) for (const q of p.jugadores) if (Math.hypot(q.x - v.x, q.z - v.z) < r * 1.7 + 0.4) curar(p, q, a.cura * (v.chico ? 0.4 : 1) * (q === j ? 0.6 : 1), j);
 	if (j && a?.quema) dejar(p, 2, v.x, v.z, r * 0.85, v.chico ? 50 : a.quema, j, 0.8);
 	if (j && conMod(j, 'miel') && !v.chico) dejar(p, 3, v.x, v.z, r * 0.9, 210, j, 1);
@@ -376,7 +376,7 @@ export function nubes(p: Partida) {
 	for (const n of p.nubes) {
 		n.t--; const j = p.jugadores.find((q) => q.id === n.de) ?? null;
 		if (n.clase === 6 && j && conRama(j, 'b6') && dePie(j)) { n.x = j.x; n.z = j.z; }
-		if (n.clase === 7 && n.t === 0) { const r = n.r, k = n.k * (1 + 0.4 * (j ? tiene(j, 'hueso') : 0)); avisar(p, 'revienta', n.de, 0, n.x, 0.5, n.z, r); golpear(p, j, n.x, n.z, r, CARNADA.dano * k * (j ? fuerza(j) : 1), 7, 30, 11); if (j && n.k >= 1 && conRama(j, 'k6')) servir(p, j, n.x, n.z, 0.5); }
+		if (n.clase === 7 && n.t === 0) { const r = n.r, k = n.k * (1 + 0.4 * (j ? tiene(j, 'hueso') : 0)); avisar(p, 'revienta', n.de, 4, n.x, 0.5, n.z, r); golpear(p, j, n.x, n.z, r, CARNADA.dano * k * (j ? fuerza(j) : 1), 7, 30, 11); if (j && n.k >= 1 && conRama(j, 'k6')) servir(p, j, n.x, n.z, 0.5); }
 		if ((n.dura - n.t) % 12 !== 1) continue;
 		const seg = (n.dura - n.t) % 36 === 1;
 		if (n.clase === 1 || n.clase === 5) { for (const q of p.jugadores) if (Math.hypot(q.x - n.x, q.z - n.z) < n.r + 0.3) { q.firme = n.clase === 5 && j && conRama(j, 'c3') ? 14 : q.firme; curar(p, q, (n.clase === 5 ? 3.4 : 3) * n.k, j, !seg); } if (n.clase === 1) continue; }

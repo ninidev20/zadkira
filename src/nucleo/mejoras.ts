@@ -33,18 +33,18 @@ export const MEJORAS = {
 	malla: { nombre: 'Malla ancha', que: 'Tu Red abarca 20 % más', max: 2, de: 'pescador' },
 	marea: { nombre: 'Marea alta', que: 'Tu Ola es 30 % más ancha y fuerte', max: 2, de: 'pescador' },
 	nudo: { nombre: 'Nudo de pescador', que: 'Pegas 18 % más a los amarrados', max: 3, de: 'pescador' },
-	sirena: { nombre: 'Sirena grande', que: 'Tu Sirena se oye 25 % más lejos y dura más', max: 2, de: 'bombera' },
+	sirena: { nombre: 'Sirena grande', que: 'Tu Sirena llega y dura 25 % más', max: 2, de: 'bombera' },
 	chorro: { nombre: 'Manguera doble', que: 'Tu Cortina pega y empuja 50 % más', max: 2, de: 'bombera' },
 	casco: { nombre: 'Casco de rescate', que: 'Te duele 12 % menos', max: 3, de: 'bombera' },
 	sal: { nombre: 'Una pizca más', que: 'Tu Sazón da 10 % más de fuerza', max: 2, de: 'cocinero' },
 	hueso: { nombre: 'Carnada con hueso', que: 'Tu Carnada revienta 40 % más fuerte', max: 2, de: 'cocinero' },
 	propina: { nombre: 'Propina', que: 'Lo que tumbes tú te paga un clavo más', max: 2, de: 'cocinero' },
 	lleno: { nombre: 'Barriga llena', que: 'Con la vida casi llena pegas 15 % más', max: 2 },
-	terco: { nombre: 'Cabeza dura', que: 'Con menos de media vida te duele 15 % menos', max: 2 },
+	terco: { nombre: 'Cabeza dura', que: 'Con poca vida te duele 15 % menos', max: 2 },
 	cuchara: { nombre: 'Cuchara honda', que: 'Las ollas te curan 50 % más', max: 2 },
-	remata: { nombre: 'Punto final', que: 'A los que están por caer les pegas 30 % más', max: 2 },
+	remata: { nombre: 'Punto final', que: 'A los que ya casi caen, 30 % más duro', max: 2 },
 	vela: { nombre: 'A la luz del farol', que: 'Cerca del farol pegas 15 % más', max: 2 },
-	impulso: { nombre: 'Buen impulso', que: 'Después de esquivar pegas 35 % más un momento', max: 2 }
+	impulso: { nombre: 'Buen impulso', que: 'Al esquivar, pegas 35 % más por un rato', max: 2 }
 } satisfies Record<string, Mejora>;
 export type ClaveMejora = keyof typeof MEJORAS;
 export const LISTA_MEJORAS = Object.keys(MEJORAS) as ClaveMejora[];

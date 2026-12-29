@@ -30,7 +30,7 @@ describe('armas', () => {
 });
 
 describe('modificaciones: cambian cómo se juega', () => {
-	test('cada tipo de arma tiene cuatro', () => { for (const k of ['mazo', 'clavadora', 'honda'] as const) expect(modsDe(k).length).toBe(4); expect([modsDe('arpon'), modsDe('remo'), modsDe('atarraya')].map((l) => l.length)).toEqual([5, 5, 6]); expect(LISTA_MODS.length).toBe(16); });
+	test('cada tipo de arma tiene cuatro', () => { for (const k of ['mazo', 'clavadora', 'honda'] as const) expect(modsDe(k).length).toBe(4); expect([modsDe('arpon'), modsDe('remo'), modsDe('atarraya')].map((l) => l.length)).toEqual([5, 5, 6]); expect(LISTA_MODS.length).toBe(20); });
 	const seis = { atacar: true };
 	test('al rojo vivo deja fuego', () => { const l = lab('mazo', { mods: ['brasa'] }); l.z(0, 1.6); l.corre(90, seis); expect(l.p.nubes.some((n) => n.clase === 2)).toBe(true); });
 	test('gancho jala en vez de empujar', () => { const va = (mods: ClaveMod[]) => { const l = lab('mazo', { mods }), z = l.z(0, 2.6); for (let i = 0; i < 100; i++) { const e = l.corre(1, seis); if (l.j.accion < 3) { z.x = 0; z.z = 14 - 2.6; z.ix = z.iz = 0; } if (l.j.accion === 3 && e.includes('pega')) return z.iz; } return 0; }; expect(va([])).toBeLessThan(0); expect(va(['gancho'])).toBeGreaterThan(0); });
@@ -47,7 +47,7 @@ describe('modificaciones: cambian cómo se juega', () => {
 });
 
 describe('árbol de clase', () => {
-	test('tres ramas de tres por clase', () => { for (const o of LISTA_OFICIOS) { expect(ramasDe(o).length).toBe(9); for (const r of [0, 1, 2]) expect(ramasDe(o).filter((k) => RAMAS[k].rama === r).map((k) => RAMAS[k].paso)).toEqual([0, 1, 2]); } expect(LISTA_RAMAS.length).toBe(36); });
+	test('tres ramas de tres por clase', () => { for (const o of LISTA_OFICIOS) { expect(ramasDe(o).length).toBe(9); for (const r of [0, 1, 2]) expect(ramasDe(o).filter((k) => RAMAS[k].rama === r).map((k) => RAMAS[k].paso)).toEqual([0, 1, 2]); } expect(LISTA_RAMAS.length).toBe(54); });
 	test('herrera: remate, herradura al rojo y yunque doble', () => {
 		expect(dano('mazo', { ramas: ['h1'] }, 1.6, 90)).toBeGreaterThan(dano('mazo', {}, 1.6, 90));
 		const l = lab('mazo', { ramas: ['h1', 'h2'] }), z = l.z(0, 6); l.corre(1, { segundo: true }); l.corre(40); expect(z.quema).toBeGreaterThan(0);
@@ -153,5 +153,5 @@ describe('mapas', () => {
 
 describe('compañeros', () => {
 	test('completan el equipo con lo que falta', () => { expect(completar(['herrera'], 4).slice(0, 2).sort()).toEqual(['curandera', 'electricista']); expect(completar(['curandera'], 2)).toEqual(['herrera']); expect(completar(['herrera', 'electricista', 'curandera', 'herrera'], 4)).toEqual([]); });
-	test('cualquier arma sabe pelear en manos de un compañero, en todos los mapas', () => { for (const m of LISTA_MAPAS) for (const k of LISTA_ARMAS) { const o: Oficio = ARMAS[k].oficio, p = crearPartida(mundos[m], 9), j = meter(p, 'A', o, true, equipoSano(o, { arma: k, nivel: 3 })), b = new Bot(j.id, MANOS.normal, 2); for (let i = 0; i < 60 * 75 && p.fase !== 'pierde'; i++) avanzar(p, new Map([[j.id, b.decidir(p)]])); expect(j.bajas).toBeGreaterThan(8); expect(Number.isFinite(j.x + j.z)).toBe(true); expect(cargador(j)).toBeGreaterThan(0); } expect(OFICIOS.curandera.rol).toBeTruthy(); expect(MUERTOS.capitan.vida).toBeGreaterThan(3000); });
+	for (const m of LISTA_MAPAS) test(`cualquier arma sabe pelear en manos de un compañero: ${m}`, () => { for (const k of LISTA_ARMAS) { const o: Oficio = ARMAS[k].oficio, p = crearPartida(mundos[m], 9), j = meter(p, 'A', o, true, equipoSano(o, { arma: k, nivel: 3 })), b = new Bot(j.id, MANOS.normal, 2); for (let i = 0; i < 60 * 75 && p.fase !== 'pierde'; i++) avanzar(p, new Map([[j.id, b.decidir(p)]])); expect(j.bajas).toBeGreaterThan(8); expect(Number.isFinite(j.x + j.z)).toBe(true); expect(cargador(j)).toBeGreaterThan(0); } expect(OFICIOS.curandera.rol).toBeTruthy(); expect(MUERTOS.capitan.vida).toBeGreaterThan(3000); });
 });

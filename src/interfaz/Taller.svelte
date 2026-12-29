@@ -6,9 +6,11 @@
 	import { LISTA_OFICIOS, OFICIOS, type Oficio } from '../nucleo/datos';
 	import { abrirRama, comprarArma, comprarMod, nivelClase, NIVEL_CLASE, ponerMod, puntos, reiniciarRamas, subirArma } from '../nucleo/progreso';
 	import Icono from './Icono.svelte';
-	import { PODERES } from './iconos';
+	import type { Icono as Dibujo } from './iconos';
 	let { j }: { j: Juego } = $props();
 	let hoja = $state<'armas' | 'clase'>('armas'), dice = $state(''), rama = $state<ClaveRama | null>(null), cierra: HTMLButtonElement;
+	/** El dibujo de cada rama; sin dibujo, sale el arma que lleva. */
+	const DE_RAMA: Record<Oficio, (Dibujo | undefined)[]> = { herrera: ['herradura', 'corazon', 'barricada'], electricista: ['corriente', undefined, 'torreta'], curandera: ['corro', 'humo', 'llama'], pescador: ['red', 'ola', 'clavo'], bombera: ['sirena', 'cortina', 'hacha'], cocinero: ['sazon', 'carnada', 'cuchillos'] };
 	const p = $derived(j.mio), o = $derived(j.ajustes.oficio);
 	/** La que se está viendo: empieza en la que lleva y cambia al tocar otra. */
 	let mira = $derived<ClaveArma>(p.lleva[o]);
@@ -61,7 +63,7 @@
 				{:else}<p>Toca una para ver qué hace.</p>{/if}
 			</section>
 			<div class="arbol">{#each NOMBRE_RAMA[o] as nombre, i (nombre)}
-				<div><h3><Icono n={i === 0 ? PODERES[o][o === 'curandera' ? 1 : 0] : i === 1 ? (o === 'herrera' ? 'corazon' : o === 'curandera' ? 'humo' : o === 'pescador' ? 'ola' : p.lleva[o]) : o === 'herrera' ? 'barricada' : o === 'curandera' ? 'llama' : o === 'pescador' ? 'clavo' : 'torreta'} t={18} />{nombre}</h3>
+				<div><h3><Icono n={DE_RAMA[o][i] ?? p.lleva[o]} t={18} />{nombre}</h3>
 					{#each ramasDe(o).filter((k) => RAMAS[k].rama === i) as k (k)}<button class={{ va: abierta(k), sigue: sigue(k), elegida: rama === k }} aria-pressed={abierta(k)} onclick={() => { if (rama === k && !abierta(k)) hace(abrirRama(p, k), `${RAMAS[k].nombre}: abierta`); else { rama = k; dice = ''; } }}>{RAMAS[k].nombre}{#if !abierta(k)}<small>{costoRama(k)} {costoRama(k) === 1 ? 'punto' : 'puntos'}</small>{/if}</button>{/each}</div>{/each}
 			</div>
 			{#if p.ramas[o].length}<button class="flaco" onclick={() => { reiniciarRamas(p, o); hace('', 'Puntos devueltos'); }}>Devolver los puntos</button>{/if}
@@ -75,7 +77,7 @@
 	.taller { position: absolute; inset: 0; z-index: 5; background: var(--noche); display: flex; flex-direction: column; gap: 8px; padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
 	.taller > * { width: min(720px, 100%); margin: 0 auto; flex: none; }
 	header { display: flex; align-items: center; gap: 12px; } h2 { flex: 1; } .hierro { display: flex; align-items: center; gap: 6px; color: var(--flor); } .hierro b { font-size: 22px; font-variant-numeric: tabular-nums; }
-	.hojas, .clases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .clases button { min-height: 44px; font-weight: 700; font-size: clamp(13px, 4.2vw, 17px); background: #ffffff10; color: var(--humo); padding: 4px 2px; } .clases .va { background: var(--violeta); color: #1d0b38; }
+	.hojas, .clases { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } .clases button { min-height: 44px; font-weight: 700; font-size: clamp(13px, 4.2vw, 17px); background: #ffffff10; color: var(--humo); padding: 4px 2px; } .clases .va { background: var(--violeta); color: #1d0b38; }
 	.hojas { grid-template-columns: 1fr 1fr; gap: 0; border-bottom: 2px solid #ffffff20; } .hojas button { min-height: 44px; font-weight: 700; font-size: 18px; color: var(--humo); margin-bottom: -2px; border-bottom: 3px solid transparent; } .hojas [aria-selected='true'] { color: var(--hueso); border-color: var(--flor); } .hojas i { font-style: normal; font-size: 14px; background: var(--flor); color: #2a1006; padding: 1px 6px; margin-left: 6px; }
 	.taller > .cuerpo { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
 	.armas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .armas button { display: grid; justify-items: center; gap: 2px; padding: 9px 2px; background: #ffffff10; min-width: 0; } .armas .no { color: var(--humo); } .armas .va { box-shadow: inset 0 0 0 3px var(--flor); background: #ffffff1c; } small { font-size: 14px; color: var(--flor); font-weight: 600; }
@@ -90,5 +92,6 @@
 	.arbol .sigue { background: #ffffff1c; color: var(--hueso); } .arbol .sigue small { color: var(--flor); } .arbol .va { background: var(--violeta); color: #1d0b38; } .arbol .va + .va::before { background: var(--violeta); } .arbol .elegida { box-shadow: inset 0 0 0 3px var(--flor); }
 	.prueba { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--humo); font-size: 15px; } .prueba input { width: 20px; height: 20px; accent-color: var(--violeta); }
 	.dice { min-height: 22px; text-align: center; font-weight: 600; color: var(--flor); }
+	@media (max-width: 560px) { .clases { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 	@media (max-height: 470px) { .taller { gap: 4px; } h2 { font-size: 28px; } header .flaco { min-height: 40px; padding: 6px 14px; } .dice { min-height: 18px; font-size: 14px; } }
 </style>

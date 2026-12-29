@@ -128,7 +128,9 @@ export class Bot {
 }
 export const nombreBot = (o: Oficio, i: number) => ({ herrera: ['Chela', 'Fragua', 'Nita'], electricista: ['Voltio', 'Cusín', 'Tito'], curandera: ['Doña Mica', 'Altagracia', 'Yeya'], pescador: ['Don Chelo', 'Toño', 'Beto'], bombera: ['Sirena', 'Capi', 'Ximena'], cocinero: ['Don Sazón', 'Pipo', 'Güicho'] }[o])[i % 3];
 /** Las clases que mejor completan un equipo: primero las que faltan. */
-export function completar(hay: Oficio[], n: number): Oficio[] {
-	const r = [...hay]; while (r.length < n) r.push((['herrera', 'curandera', 'electricista', 'pescador', 'bombera', 'cocinero'] as Oficio[]).sort((a, b) => r.filter((o) => o === a).length - r.filter((o) => o === b).length)[0]);
+/** Con quién se llenan los puestos: primero quien aguanta y quien cura, y los demás se turnan según `s`. */
+export function completar(hay: Oficio[], n: number, s = 0): Oficio[] {
+	const otros: Oficio[] = ['electricista', 'bombera', 'cocinero', 'pescador'], giran = otros.map((_, i) => otros[(i + s) % 4]);
+	const r = [...hay]; while (r.length < n) r.push((['herrera', 'curandera', ...giran] as Oficio[]).sort((a, b) => r.filter((o) => o === a).length - r.filter((o) => o === b).length)[0]);
 	return r.slice(hay.length);
 }

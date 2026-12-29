@@ -37,6 +37,11 @@ const RECETAS: Record<string, [number, () => Onda]> = {
 	corro: [1.4, () => junta(...[330, 440, 554, 659].map((f, i) => tras(i * 0.08, bronce(f, 3, 0.3))), ruido((t) => 500 + 1500 * t, (t) => Math.min(1, t * 6) * ex(t, 3) * 0.4))],
 	red: [0.7, () => junta(ruido((t) => 1200 + 2600 * ex(t, 7), (t) => Math.min(1, t * 25) * ex(t, 7) * 0.9), ...[0.12, 0.17, 0.2, 0.26, 0.3].map((d, i) => tras(d, clic(1500 + i * 330, 46, 0.3))), tras(0.13, (t) => baja(t, 150, 60, 18) * ex(t, 12) * 0.8))],
 	arponazo: [0.5, () => junta(ruido((t) => 700 + 3200 * ex(t, 26), (t) => Math.min(1, t * 400) * ex(t, 16) * 1.1), (t) => baja(t, 210, 80, 26) * ex(t, 17), tras(0.12, (t) => Math.sin(T * (320 + 260 * Math.sin(t * 70)) * t) * ex(t, 9) * 0.22))],
+	sirena: [1.9, () => { let f = 0; return junta((t) => { const h = 380 + 520 * Math.sin(Math.min(1, t * 1.05) * 1.7) - 260 * Math.max(0, t - 1.1); f += h / FS; return Math.tanh(Math.sin(T * f) * 1.8 + Math.sin(T * f * 2.01) * 0.6) * Math.min(1, t * 9) * Math.min(1, (1.9 - t) * 2.6) * 0.4; }, ruido(() => 1800, (t) => Math.min(1, t * 9) * ex(t, 2) * 0.2)); }],
+	sarten: [0.75, () => junta(bronce(523, 7, 0.8), bronce(1390, 12, 0.35), (t) => baja(t, 240, 95, 40) * ex(t, 22) * 1.1, ruido(() => 5200, (t) => ex(t, 80) * 0.9))],
+	chorro: [0.3, () => ruido((t) => 1500 + 1300 * Math.sin(t * 40), (t) => Math.sin(Math.min(1, t * 3.4) * 3.14) * 0.9)],
+	escarcha: [0.34, () => ruido((t) => 5200 - 4000 * t, (t) => Math.min(1, t * 60) * ex(t, 8) * 0.9)],
+	sazon: [1.1, () => junta((t, z) => (z.n() < 0.12 ? z.n() * 2 - 1 : 0) * Math.min(1, t * 20) * ex(t, 3.4) * 0.8, ruido((t) => 4200 - 1800 * t, (t) => Math.min(1, t * 14) * ex(t, 3.6) * 0.6), ...[392, 494, 587, 784].map((f, i) => tras(0.06 + i * 0.07, clic(f, 5, 0.16))))],
 	ola: [0.8, () => ruido((t) => 300 + 2600 * Math.sin(Math.min(1, t * 3) * 3.14), (t) => Math.min(1, t * 14) * ex(t, 4.5) * 1.5)],
 	zumba: [0.3, () => ruido((t) => 500 + 2600 * Math.sin(Math.min(1, t * 7) * 3.14), (t) => Math.sin(Math.min(1, t * 4.4) * 3.14) * 0.9)],
 	zumbon: [0.42, () => ruido((t) => 300 + 2100 * Math.sin(Math.min(1, t * 4) * 3.14), (t) => Math.sin(Math.min(1, t * 2.8) * 3.14) * 1.1)],
@@ -117,7 +122,7 @@ const RECETAS: Record<string, [number, () => Onda]> = {
 	perro: [0.9, () => junta(...[0, 0.34].map((d) => tras(d, (t: number) => garganta(310 - 420 * t, 40, 1.2)(t, null as never) * Math.min(1, t * 60) * ex(t, 15) * 0.7)))],
 	viga: [1.4, () => (t) => Math.sin(T * (190 + 60 * Math.sin(t * 5) + 30 * Math.sin(t * 13)) * t * 0.6) * Math.max(0, Math.sin(T * 23 * t)) ** 3 * Math.sin(Math.min(1, t / 1.4) * 3.14) * 0.6],
 	boya: [2.6, () => junta(bronce(660, 2.2, 0.6), tras(0.9, bronce(587, 2.4, 0.4)))],
-	sirena: [2.8, () => (t) => Math.tanh((Math.sin(T * 98 * t) + Math.sin(T * 147 * t) * 0.7) * 1.4) * Math.min(1, t * 3) * Math.min(1, (2.8 - t) * 1.2) * 0.7]
+	barco: [2.8, () => (t) => Math.tanh((Math.sin(T * 98 * t) + Math.sin(T * 147 * t) * 0.7) * 1.4) * Math.min(1, t * 3) * Math.min(1, (2.8 - t) * 1.2) * 0.7]
 };
 /** Los que se repiten: la punta se mezcla con el principio. */
 export const LAZOS = ['grillos', 'viento', 'mar', 'quebrada'];
@@ -217,7 +222,7 @@ export function tocar(tema: ClaveTema, fuerza: number) {
 }
 
 // ── El ambiente ───────────────────────────────────────────────────────────────────────────────────
-const LUGAR: Record<ClaveMapa, { lazos: [string, number][]; sueltos: string[] }> = { plaza: { lazos: [['grillos', 0.5], ['viento', 0.45]], sueltos: ['buho', 'perro', 'viga'] }, puerto: { lazos: [['mar', 0.8], ['viento', 0.3]], sueltos: ['boya', 'viga', 'sirena'] }, cafetal: { lazos: [['grillos', 0.4], ['quebrada', 0.5]], sueltos: ['buho', 'rana', 'lamento'] } };
+const LUGAR: Record<ClaveMapa, { lazos: [string, number][]; sueltos: string[] }> = { plaza: { lazos: [['grillos', 0.5], ['viento', 0.45]], sueltos: ['buho', 'perro', 'viga'] }, puerto: { lazos: [['mar', 0.8], ['viento', 0.3]], sueltos: ['boya', 'viga', 'barco'] }, cafetal: { lazos: [['grillos', 0.4], ['quebrada', 0.5]], sueltos: ['buho', 'rana', 'lamento'] } };
 let lugar: ClaveMapa | '' = '', lazos: { s: AudioBufferSourceNode; g: GainNode }[] = [], suelto = 6;
 /** Lo que se oye de fondo en cada mapa, y de vez en cuando algo lejos. Con la pelea encima se aparta. */
 export function ambientar(mapa: ClaveMapa, dt: number, apuro: number) {
