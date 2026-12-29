@@ -44,6 +44,7 @@
 			{#if f.logros.length}<div class="logros">{#each f.logros as k (k)}<p><b>{logro(k).nombre}</b><span>{logro(k).que}</span><small>{premio(logro(k).da)}</small></p>{/each}</div>{/if}
 			{#if f.cerca && f.cerca.va}<p class="cerca">Ya casi: <b>{logro(f.cerca.k).nombre}</b>, {f.cerca.va} de {f.cerca.pide}. {logro(f.cerca.k).que}.</p>{/if}
 			{#if f.gente.length > 1}<ul>{#each f.gente as g (g.nombre)}<li class={{ yo: g.yo }}><span>{g.nombre}, {OFICIOS[g.oficio].nombre.toLowerCase()}</span><b>{g.bajas}</b></li>{/each}</ul>{/if}
+			{#if j.demo && !j.enLinea}<p class="cerca">Hay tres mapas, cuatro clases y dos modos más. <button class="enlace" onclick={() => (j.ofrece = true)}>Ver el juego completo</button></p>{/if}
 			<div class="botones"><button class="gordo" onclick={() => j.otra()}>{j.enLinea ? 'Volver a la sala' : f.dia ? 'La misma otra vez' : 'Otra noche'}</button><button class="flaco" onclick={() => (j.taller = true)}>Taller</button><button class="flaco" onclick={() => j.salir()}>Menú</button></div>
 		</div>
 	</div>

@@ -45,7 +45,7 @@
 		<p class="hierro" aria-label="{p.hierro} de hierro"><Icono n="hierro" t={24} /><b>{p.hierro}</b></p>
 		<button class="flaco" bind:this={cierra} onclick={cerrar}>Listo</button>
 	</header>
-	<div class="clases" role="group" aria-label="Clase">{#each LISTA_OFICIOS as k (k)}<button class={{ va: o === k }} aria-pressed={o === k} onclick={() => clase(k)}>{OFICIOS[k].nombre}</button>{/each}</div>
+	<div class="clases" role="group" aria-label="Clase">{#each LISTA_OFICIOS as k (k)}<button class={{ va: o === k, no: !j.abierto({ oficio: k }) }} aria-pressed={o === k} onclick={() => (j.abierto({ oficio: k }) ? clase(k) : (j.ofrece = true))}>{OFICIOS[k].nombre}</button>{/each}</div>
 	<div class="hojas" role="tablist"><button role="tab" aria-selected={hoja === 'armas'} onclick={() => ir('armas')}>Armas</button><button role="tab" aria-selected={hoja === 'ropa'} onclick={() => ir('ropa')}>Ropa</button><button role="tab" aria-selected={hoja === 'clase'} onclick={() => ir('clase')}>Clase{#if libre > 0}<i>{libre > 99 ? '' : libre}</i>{/if}</button></div>
 
 	{#if hoja === 'ropa'}<div class="ventana" {@attach ventana(j)}></div>{/if}

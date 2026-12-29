@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Juego } from '../juego/juego.svelte';
+	import { cual } from '../idioma/idioma';
 	import { cuantaGente } from '../juego/latido';
 	import { NOMBRE } from '../nombre';
 	import { LISTA_OFICIOS, OFICIOS, type Oficio } from '../nucleo/datos';
@@ -18,15 +19,15 @@
 	import { IR, PODERES } from './iconos';
 	let { j }: { j: Juego } = $props();
 	let hoja = $state<'' | 'ajustes' | 'como' | 'noche' | 'hoy' | 'cuaderno'>(''), codigo = $state('');
-	let gente = $state(''); onMount(async () => { gente = await cuantaGente(); });
+	let gente = $state(''); onMount(async () => { gente = await cuantaGente(cual(j.ajustes.idioma)); });
 	const o = $derived(OFICIOS[j.ajustes.oficio]);
 	const donde = $derived(MAPAS[j.ajustes.mapa]().nombre), junta = $derived(j.ajustes.companeros ? (j.ajustes.companeros === 1 ? 'con un compañero' : 'con tres compañeros') : 'sin compañeros');
 	const con = $derived(j.ajustes.con), limpio = $derived(codigo.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6));
 	const CON: [Con, string][] = [['solo', 'Solo'], ['amigos', 'Con amigos'], ['gente', 'Con gente']];
 	const TITULOS = { '': '', ajustes: 'Ajustes', como: 'Cómo se juega', noche: 'Tu noche', hoy: 'La de hoy', cuaderno: 'Cuaderno' };
-	const hoy = $derived(nocheDelDia(j.hoy)), dias = $derived(j.progreso.hoja.dias), jugada = $derived(dias.ultimo === j.hoy), fecha = new Date().toLocaleDateString('es', { day: 'numeric', month: 'short' });
+	const hoy = $derived(nocheDelDia(j.hoy)), dias = $derived(j.progreso.hoja.dias), jugada = $derived(dias.ultimo === j.hoy), fecha = new Date().toLocaleDateString(document.documentElement.lang, { day: 'numeric', month: 'short' });
 	const lleva = $derived(j.mio.lleva[j.ajustes.oficio]), sobra = $derived(puntos(j.mio, j.ajustes.oficio));
-	const pone = (k: Oficio) => { j.ajustes.oficio = k; j.guardar(); };
+	const pone = (k: Oficio) => j.cambiarOficio(k);
 </script>
 
 <svelte:window onkeydown={(e) => { if (e.key === 'Escape') hoja = ''; }} />
@@ -37,7 +38,7 @@
 	</header>
 	<section>
 		<div class="oficios" role="group" aria-label="Escoge tu oficio">
-			{#each LISTA_OFICIOS as k (k)}<button class={{ va: j.ajustes.oficio === k }} aria-pressed={j.ajustes.oficio === k} onclick={() => pone(k)}><Icono n={j.mio.lleva[k]} t={22} />{OFICIOS[k].nombre}</button>{/each}
+			{#each LISTA_OFICIOS as k (k)}<button class={{ va: j.ajustes.oficio === k, no: !j.abierto({ oficio: k }) }} aria-pressed={j.ajustes.oficio === k} onclick={() => pone(k)}><Icono n={j.abierto({ oficio: k }) ? j.mio.lleva[k] : 'candado'} t={22} />{OFICIOS[k].nombre}</button>{/each}
 		</div>
 		<div class="ficha">
 			<p><b>{o.rol}.</b> <span>{o.que}</span></p>
@@ -45,13 +46,13 @@
 		</div>
 		<div class="con" role="group" aria-label="Con quién juegas">{#each CON as [k, t] (k)}<button class={{ va: con === k }} aria-pressed={con === k} onclick={() => { j.ajustes.con = k; j.guardar(); }}>{t}</button>{/each}</div>
 		{#if con === 'solo'}
-		<div class="cual"><button class="noche" onclick={() => (hoja = 'noche')}><span><b>{MODOS[j.ajustes.modo].nombre} en {donde}</b><small>{DUREZAS[j.ajustes.dureza].nombre}, {junta}</small></span><i>Cambiar</i></button><button class="noche hoy" onclick={() => (hoja = 'hoy')}><span><b>La de hoy</b><small>{jugada ? 'Ya la jugaste' : fecha}</small></span></button></div>
+		<div class="cual"><button class="noche" onclick={() => (hoja = 'noche')}><span><b>{MODOS[j.ajustes.modo].nombre} en {donde}</b><small>{DUREZAS[j.ajustes.dureza].nombre}, {junta}</small></span><i>Cambiar</i></button><button class="noche hoy" onclick={() => (j.demo ? (j.ofrece = true) : (hoja = 'hoy'))}><span><b>La de hoy</b><small>{jugada ? 'Ya la jugaste' : fecha}</small></span></button></div>
 		{#if j.guardada}<button class="noche sigue" onclick={() => j.seguirNoche()}><span><b>Sigue tu noche</b><small>{MODOS[j.guardada.reglas.modo].nombre} en {MAPAS[j.guardada.mapa]().nombre}, campanada {j.guardada.oleada}</small></span><i>Seguir</i></button>{/if}
 		{:else if !j.servidor}<p class="apagado">Las salas {con === 'amigos' ? 'para amigos' : 'con desconocidos'} todavía no están encendidas. Por ahora sales con tres compañeros del juego.</p>
 		{:else}
 			<div class="datos"><label><span>Tu nombre</span><input maxlength="14" bind:value={j.ajustes.nombre} placeholder="Tu nombre" autocomplete="off" /></label>
 			{#if con === 'amigos'}<label><span>Código, si tienes</span><input maxlength="7" bind:value={codigo} placeholder="Código" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>{/if}</div>
-			<p class={['explica', con]}>{con === 'amigos' ? 'Hasta cuatro. Haces una sala y mandas el enlace o el código.' : 'Hasta cuatro, en un mapa al azar. Si falta gente, completa el juego.'}</p>
+			<p class={['explica', con]}>{con === 'amigos' ? 'Hasta cuatro. Haces una sala y mandas el enlace o el código.' : 'Hasta cuatro, en La Plaza. Si falta gente, completa el juego.'}</p>
 		{/if}
 		<div class="salir">{#if con === 'solo'}<button class="gordo jugar" onclick={() => j.jugar()}>{IR[j.ajustes.mapa]}</button>
 			{:else if !j.servidor}<button class="gordo jugar" onclick={() => j.conCompaneros()}>Salir con tres</button>
