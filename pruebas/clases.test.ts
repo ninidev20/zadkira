@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import { ARMAS, armasDe, equipoSano, LISTA_ARMAS, LISTA_MODS, LISTA_RAMAS, MODS, modsDe, puestos, RAMAS, ramasDe, type ClaveArma, type ClaveMod, type ClaveRama } from '../src/nucleo/armas';
 import { Bot, completar, MANOS } from '../src/nucleo/bot';
+import { DUREZAS } from '../src/nucleo/modos';
 import { esJefe, HUMO, LISTA_OFICIOS, MOJADO, MUERTOS, OBRAS, OFICIOS, TUMBADO, type ClaseMuerto, type Oficio } from '../src/nucleo/datos';
 import { sacarMuerto } from '../src/nucleo/muertos';
 import { LISTA_MAPAS, MAPAS, Mundo } from '../src/nucleo/mundo';
@@ -35,7 +36,7 @@ describe('modificaciones: cambian cómo se juega', () => {
 	test('al rojo vivo deja fuego', () => { const l = lab('mazo', { mods: ['brasa'] }); l.z(0, 1.6); l.corre(90, seis); expect(l.p.nubes.some((n) => n.clase === 2)).toBe(true); });
 	test('gancho jala en vez de empujar', () => { const va = (mods: ClaveMod[]) => { const l = lab('mazo', { mods }), z = l.z(0, 2.6); for (let i = 0; i < 100; i++) { const e = l.corre(1, seis); if (l.j.accion < 3) { z.x = 0; z.z = 14 - 2.6; z.ix = z.iz = 0; } if (l.j.accion === 3 && e.includes('pega')) return z.iz; } return 0; }; expect(va([])).toBeLessThan(0); expect(va(['gancho'])).toBeGreaterThan(0); });
 	test('eco repite el golpe', () => { const l = lab('machete', { mods: ['eco'] }); l.z(0, 1.5); expect(l.corre(40, seis)).toContain('eco'); expect(dano('machete', { mods: ['eco'] }, 1.5)).toBeGreaterThan(dano('machete', {}, 1.5) * 1.2); });
-	test('resorte sale disparado después de esquivar', () => { const va = (mods: ClaveMod[]) => { const l = lab('mazo', { mods }); l.z(0, 6); l.corre(1, { esquivar: true }); l.corre(16); const z = l.j.z; l.corre(14, seis); return z - l.j.z; }; expect(va(['resorte'])).toBeGreaterThan(va([]) + 1.2); });
+	test('resorte sale disparado después de esquivar', () => { const va = (mods: ClaveMod[]) => { const l = lab('mazo', { mods }); l.z(0, 5.5); l.corre(1, { esquivar: true }); l.corre(16); const z = l.j.z; l.corre(14, seis); return z - l.j.z; }; expect(va(['resorte'])).toBeGreaterThan(va([]) + 1.2); });
 	test('punta de resorte le da a otro', () => { const l = lab('clavadora', { mods: ['rebote'] }); l.z(0, 5); const b = l.z(3, 6); l.corre(30, seis); expect(b.vida).toBeLessThan(5000); });
 	test('boca de tres cubre más ancho', () => { const da = (mods: ClaveMod[]) => { const l = lab('clavadora', { mods }), b = l.z(0.95, 9); for (let i = 0; i < 60; i++) { b.x = 0.95; b.z = 5; l.corre(1, seis); } return 5000 - b.vida; }; expect(da([])).toBe(0); expect(da(['abanico'])).toBeGreaterThan(0); });
 	test('punta cargada revienta', () => { const l = lab('clavadora', { mods: ['carga'] }); l.z(0, 4); const b = l.z(1.5, 4); expect(l.corre(70, seis)).toContain('revienta'); expect(b.vida).toBeLessThan(5000); });
@@ -78,7 +79,7 @@ describe('árbol de clase', () => {
 	test('curandera: manos', () => {
 		const da = (ramas: ClaveRama[]) => { const l = lab('honda', { ramas }); l.j.vida = 20; curar(l.p, l.j, 20, l.j); return l.j.vida - 20; }; expect(da(['c1'])).toBeCloseTo(da([]) * 1.3, 3);
 		const tarda = (ramas: ClaveRama[]) => { const l = lab('honda', { ramas }), b = meter(l.p, 'B', 'herrera'); b.x = 1; b.z = 14; b.vida = 0; b.derribo = TUMBADO.aguanta; let n = 0; while (b.derribo > 0 && n < 400) { l.corre(1); n++; } return n; }; expect(tarda(['c2'])).toBeLessThan(tarda([]) * 0.6);
-		const l = lab('honda', { ramas: ['c3'] }); l.corre(1, { habilidad: true }); l.corre(26); l.j.vida = 100; lastimar(l.p, l.j, 30, 5, 5); expect(l.j.vida).toBeCloseTo(85, 0);
+		const l = lab('honda', { ramas: ['c3'] }); l.corre(1, { habilidad: true }); l.corre(26); l.j.vida = 100; lastimar(l.p, l.j, 30, 5, 5); expect(l.j.vida).toBeCloseTo(100 - 15 * DUREZAS.normal.dano, 0);
 	});
 	test('curandera: humo duerme, dura más, duele más y se contagia', () => {
 		const l = lab('honda', { ramas: ['c4', 'c5', 'c6'] }), z = l.z(0, 5); l.corre(1, { segundo: true }); l.corre(24); expect(z.dormido).toBeGreaterThan(0); expect(l.p.nubes[0].dura).toBeCloseTo(HUMO.dura * 1.5, 0);
