@@ -44,7 +44,7 @@
 	label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 12px; min-height: 44px; }
 	input[type='range'] { width: 100%; accent-color: var(--flor); height: 32px; }
 	input[type='checkbox'] { width: 24px; height: 24px; accent-color: var(--flor); justify-self: end; }
-	.mas { display: flex; gap: 8px; } .mas button { flex: 1 1 0; } p { font-size: 15px; } textarea { font: 14px/1.3 ui-monospace, monospace; color: inherit; background: #ffffff14; border: 0; padding: 10px; width: 100%; resize: vertical; user-select: text; }
+	.mas { display: flex; gap: 8px; } .mas button { flex: 1 1 0; } p { font-size: 15px; } /* Los enlaces miden lo que un dedo sin separar los renglones. */ p a { display: inline-block; padding: 13px 0; margin: -13px 0; } textarea { font: 14px/1.3 ui-monospace, monospace; color: inherit; background: #ffffff14; border: 0; padding: 10px; width: 100%; resize: vertical; user-select: text; }
 	small { display: block; font-size: 14px; color: var(--humo); } label:has([type='checkbox']) { grid-template-columns: minmax(0, 1fr) auto; }
 	select { font: inherit; color: inherit; background: #ffffff14; border: 0; padding: 10px; min-height: 44px; } option { background: var(--noche2); }
 </style>
