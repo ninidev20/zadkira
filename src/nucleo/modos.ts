@@ -17,7 +17,7 @@ export type Dureza = 'tranquila' | 'normal' | 'brava';
 export interface DatosDureza { nombre: string; que: string; vida: number; dano: number; cuantos: number; paso: number; paga: number }
 export const DUREZAS: Record<Dureza, DatosDureza> = {
 	tranquila: { nombre: 'Tranquila', que: 'Duelen menos y vienen menos. Para aprender o para una noche suave.', vida: 0.8, dano: 0.6, cuantos: 0.8, paso: 0.94, paga: 0.75 },
-	normal: { nombre: 'Normal', que: 'Como debe ser.', vida: 1, dano: 1, cuantos: 1, paso: 1, paga: 1 },
+	normal: { nombre: 'Normal', que: 'Se gana si cuidas la llama. Si vas solo, usa tus obras.', vida: 0.9, dano: 0.8, cuantos: 0.9, paso: 0.97, paga: 1 },
 	brava: { nombre: 'Brava', que: 'Vienen más, aguantan más y no perdonan. Pagan 60 % más.', vida: 1.25, dano: 1.25, cuantos: 1.12, paso: 1.06, paga: 1.6 }
 };
 export const LISTA_DUREZAS = Object.keys(DUREZAS) as Dureza[];

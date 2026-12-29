@@ -1,6 +1,6 @@
 # Cómo está Zadkira · 29 dic 2026
 
-**Versión 0.11.1.** Se juega solo, con amigos o con gente al azar, y se escoge en el menú; las salas están encendidas. Cuatro mapas, seis clases con tres armas cada una, taller, tres modos (Noche, Desvelo y Procesión), tres dificultades, guía de la primera campanada, teclas a gusto, noche a medias y copia de lo ganado. Se publica en ninidev20.dev/zadkira, en pruebas.
+**Versión 0.11.2.** Se juega solo, con amigos o con gente al azar, y se escoge en el menú; las salas están encendidas. Cuatro mapas, seis clases con tres armas cada una, taller, tres modos (Noche, Desvelo y Procesión), tres dificultades, guía de la primera campanada, teclas a gusto, noche a medias y copia de lo ganado. Se publica en ninidev20.dev/zadkira, en pruebas.
 
 ## Dónde está cada cosa
 - `src/nucleo/armas.ts` armas, modificaciones y árbol, en datos · `pelea.ts` cómo se usan · `progreso.ts` hierro, experiencia y taller · `jefe.ts` los cuatro jefes · `juegos.ts` los de la Feria · `mundo.ts` los cuatro mapas y `MAPAS` · `modos.ts` modos, dificultades y las campanadas de Desvelo · `procesion.ts` la ruta, el vecino, cargar y alzar el farol, los altares. `p.farol` dice dónde está el farol en todos los modos.
@@ -22,7 +22,7 @@
 - Un teléfono de verdad y la fluidez con tarjeta gráfica. Los toques en WebKit: ese navegador de prueba no los fabrica.
 - El sonido: nadie lo ha oído. Está medido (afinación, volumen parejo, que no sature, voces distintas), pero falta saber si gusta.
 - El servidor en la nube de Cloudflare: nunca desplegado. Entre casas distintas, con internet de verdad, nadie ha jugado.
-- Dificultad y precios del taller con gente: solo se midió con compañeros automáticos. Solos y con el arma sin mejorar: en Tranquila casi siempre, en Normal pocas veces (llegan a la campanada 6 o 7 de 8) y en Brava casi nunca; con curandera en pareja, casi todas. En Procesión, con el arma sin mejorar: Tranquila casi siempre, Normal según la clase, Brava pocas veces.
+- Dificultad y precios del taller con gente: solo se midió con compañeros automáticos. Solos y con el arma sin mejorar: en Tranquila casi siempre, en Normal 6 de cada 10 noches (antes de la 0.11.2 eran 2 de cada 10, y en otro juego de la casa al dueño le pareció que Normal castigaba mucho °) y en Brava casi nunca; con curandera en pareja, casi todas. En Procesión, con el arma sin mejorar: Tranquila casi siempre, Normal según la clase, Brava pocas veces.
 
 ## Publicar
 El dueño dio el sí el 28 dic 2026: en ninidev20.dev/zadkira, en pruebas, completa y gratis por ahora, con las salas encendidas. El cobro sigue sin su sí.
