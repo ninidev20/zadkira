@@ -16,6 +16,8 @@ const PRONTO: Tienda = { precio: '', pronto: true };
 const JUEGO = 'zadkira', API = '/cuenta/api/', YA = LLAVE + ':tienda';
 /** `volver` hace que el sitio regrese aquí al terminar de entrar. */
 export const ENTRAR = `/cuenta?volver=${JUEGO}`, CUENTA = '/cuenta', COMPRAR = `/cuenta?comprar=${JUEGO}`;
+/** Donde están todos los juegos de NiniDev20. */
+export const CASA = '/recreo/';
 /** Solo el sitio tiene cuenta: la página suelta y la de prueba van completas. */
 export const enSitio = () => typeof location === 'object' && /^\/zadkira(\/|$)/.test(location.pathname);
 
@@ -34,7 +36,7 @@ export async function preguntar(): Promise<Noticia | null> {
 	} catch { return null; }
 }
 
-const mandar = (datos: Progreso, version: number) => fetch(API + 'partida', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ juego: JUEGO, datos, version }) });
+const mandar = (datos: Progreso, version: number) => fetch(API + 'partida', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ juego: JUEGO, datos, version }), /* Llega aunque la página se esté cerrando. */ keepalive: true });
 let version = 0;
 /** Junta lo de este aparato con lo de la cuenta y deja el resultado en los dos. Nulo si no se pudo. */
 export async function sincronizar(p: Progreso): Promise<Progreso | null> {

@@ -17,6 +17,8 @@
 	import { nocheDelDia } from '../nucleo/logros';
 	import Cuaderno from './Cuaderno.svelte';
 	import { IR, PODERES } from './iconos';
+	import { CASA } from '../juego/tienda';
+	import nini from './nini.webp';
 	let { j }: { j: Juego } = $props();
 	let hoja = $state<'' | 'ajustes' | 'como' | 'noche' | 'hoy' | 'cuaderno'>(''), codigo = $state('');
 	let gente = $state(''); onMount(async () => { gente = await cuantaGente(cual(j.ajustes.idioma)); });
@@ -32,10 +34,13 @@
 
 <svelte:window onkeydown={(e) => { if (e.key === 'Escape') hoja = ''; }} />
 <main class={{ junta: con !== 'solo', sigueotra: con === 'solo' && !!j.guardada }}>
-	<header class={{ sitio: j.cuenta || j.hayCuenta }}>
+	<header>
+		{#if j.sitio}<div class="barra">
+			<a class="chapa" href={CASA}><img src={nini} width="30" height="30" alt="NiniDev20" /><span>Más juegos</span></a>
+			{#if j.cuenta}<a class="chapa entrar" {...j.puerta} aria-label={`Tu cuenta: ${j.cuenta.nombre}`}><Icono n="solo" t={18} /><span translate="no">{j.cuenta.nombre}</span></a>
+			{:else if j.hayCuenta}<a class="chapa entrar" {...j.puerta}><span>Iniciar sesión</span></a>{/if}
+		</div>{/if}
 		<h1>{NOMBRE}</h1>
-		{#if j.cuenta}<a class="entrar" {...j.puerta} aria-label={`Tu cuenta: ${j.cuenta.nombre}`}><Icono n="solo" t={18} /><span translate="no">{j.cuenta.nombre}</span></a>
-		{:else if j.hayCuenta}<a class="entrar" {...j.puerta}><span>Iniciar sesión</span></a>{/if}
 		<p>{j.ajustes.modo === 'desvelo' ? 'Esta noche no amanece. Que no se apague el farol.' : j.ajustes.modo === 'procesion' ? 'Siete altares y de vuelta. Que no se apague el farol.' : 'Ocho campanadas hasta que amanezca. Que no se apague el farol.'}</p>
 	</header>
 	<section>
@@ -100,13 +105,14 @@
 {/if}
 
 <style>
-	main { container-type: inline-size; position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); pointer-events: none; }
+	main { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); pointer-events: none; }
 	main > * { pointer-events: auto; }
 	h1 { font: 800 clamp(64px, 21vw, 132px)/.8 var(--titulo); color: #efe0ff; letter-spacing: -.01em; text-shadow: 0 0 34px #8d45ff, 0 4px 0 #4a1d93; }
 	header { text-align: center; } header p { margin: 14px auto 0; max-width: 30ch; color: var(--hueso); text-shadow: 0 1px 6px #000; text-wrap: balance; }
-	.entrar { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; padding: 4px 11px; background: #4b2f86; color: var(--hueso); font-weight: 700; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; text-decoration: none; } .entrar:hover { background: #5d3ca3; } .entrar:focus-visible { outline: 3px solid var(--violeta); outline-offset: 2px; } .entrar :global(svg) { flex: none; } .entrar span { overflow: hidden; text-overflow: ellipsis; }
-	/* Parado, el título le deja sitio al botón de la cuenta en la misma fila. */
-	@media (max-aspect-ratio: 1/1) { .sitio { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 8px; text-align: left; } .sitio h1 { font-size: clamp(36px, calc((100cqw - 116px) / 2.95), 132px); } .sitio .entrar { justify-self: end; max-width: min(100%, 190px); } .sitio p { grid-column: 1 / 3; margin-left: 0; } }
+	/* Arriba: la salida a los demás juegos y la cuenta. Parado va sobre el título; acostado, en la esquina derecha. */
+	.barra { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+	.chapa { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 44px; padding: 4px 11px; background: #1b1130d9; color: var(--hueso); font-weight: 700; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; text-decoration: none; } .chapa:first-child { flex: none; padding-left: 7px; } .chapa img { border-radius: 50%; } .chapa:hover { background: #2b1c4ce6; } .chapa:focus-visible { outline: 3px solid var(--violeta); outline-offset: 2px; } .chapa :global(svg) { flex: none; } .chapa span { overflow: hidden; text-overflow: ellipsis; }
+	.entrar { background: #4b2f86; } .entrar:hover { background: #5d3ca3; }
 	section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: min(440px, 100%); margin: 0 auto; }
 	.oficios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 	.oficios button { display: flex; gap: 5px; align-items: center; justify-content: center; min-height: 48px; padding: 4px 2px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; background: #1b1130d9; color: var(--humo); }
@@ -125,16 +131,16 @@
 	dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; } dt { color: var(--flor); font-weight: 700; }
 	@media (min-aspect-ratio: 1/1) {
 		main { justify-content: center; gap: clamp(8px, 3vh, 30px); padding-left: max(5vw, env(safe-area-inset-left)); }
-		.entrar { position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); max-width: 40vw; }
-		@media (min-height: 471px) { .entrar { font-size: 18px; padding: 6px 16px; } }
+		.barra { position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); max-width: 46%; margin: 0; }
+		@media (min-height: 471px) { .chapa { font-size: 18px; min-height: 48px; padding-inline: 14px; } }
 		header { text-align: left; } header p { margin-left: 0; max-width: 40ch; } h1 { font-size: clamp(54px, 19vh, 170px); } section { margin: 0; width: min(420px, 46vw); }
 	}
-	@media (min-aspect-ratio: 1/1) and (max-height: 470px) { nav { position: absolute; top: max(4px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); gap: 14px; } .entrar { top: calc(max(4px, env(safe-area-inset-top)) + 48px); right: max(14px, env(safe-area-inset-right)); } .con button { min-height: 44px; font-size: 16px; } .datos span, .explica { display: none; } .apagado { font-size: 13px; line-height: 1.25; padding: 4px 10px; } .sigueotra h1 { display: none; } main { gap: 4px; padding-top: 6px; padding-bottom: 6px; } header p, .cual i { display: none; } .noche { padding: 6px 10px; } h1 { font-size: 52px; } section { gap: 5px; } .ficha p, .mejor { display: none; } .ficha { padding: 2px 2px 2px 10px; } .ficha ul { grid-column: 1; grid-row: 1; } .cuerpo { align-self: center; min-height: 40px; } .oficios button { padding: 2px 0; gap: 3px; font-size: 14px; min-height: 44px; } .jugar { min-height: 46px; } .jugar { padding: 4px; font-size: 20px; box-shadow: none; } .noche { min-height: 46px; padding: 2px 10px; } .noche b { font-size: 16px; } .noche small { font-size: 13px; } }
+	@media (min-aspect-ratio: 1/1) and (max-height: 470px) { nav { position: absolute; top: max(4px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); gap: 14px; } .barra { top: calc(max(4px, env(safe-area-inset-top)) + 48px); right: max(14px, env(safe-area-inset-right)); } .con button { min-height: 44px; font-size: 16px; } .datos span, .explica { display: none; } .apagado { font-size: 13px; line-height: 1.25; padding: 4px 10px; } .sigueotra h1 { display: none; } main { gap: 4px; padding-top: 6px; padding-bottom: 6px; } header p, .cual i { display: none; } .noche { padding: 6px 10px; } h1 { font-size: 52px; } section { gap: 5px; } .ficha p, .mejor { display: none; } .ficha { padding: 2px 2px 2px 10px; } .ficha ul { grid-column: 1; grid-row: 1; } .cuerpo { align-self: center; min-height: 40px; } .oficios button { padding: 2px 0; gap: 3px; font-size: 14px; min-height: 44px; } .jugar { min-height: 46px; } .jugar { padding: 4px; font-size: 20px; box-shadow: none; } .noche { min-height: 46px; padding: 2px 10px; } .noche b { font-size: 16px; } .noche small { font-size: 13px; } }
 	/* Con la letra grande sobra menos alto: se va lo que solo adorna. */
 	:global(.grande) :is(.junta, .sigueotra) :is(header p, .ficha p span), :global(.grande) .explica { display: none; } :global(.grande) .datos label { display: flex; align-items: center; } :global(.grande) .datos span { white-space: nowrap; }
 	@media (min-aspect-ratio: 1/1) and (max-height: 340px) { .ficha { display: none; } }
-	@media (max-aspect-ratio: 1/1) and (max-height: 640px) { .junta .datos label { display: flex; align-items: center; } .junta .datos label + label span, .junta .datos label:has(+ label) span, .explica.amigos, .sigueotra header p { display: none; } .datos span { white-space: nowrap; } h1 { font-size: 58px; } .sitio h1 { font-size: clamp(36px, calc((100cqw - 116px) / 2.95), 58px); } header p { margin-top: 6px; font-size: 14px; } .ficha { padding: 7px 10px; gap: 4px; } .ficha p span { display: none; } .oficios button { min-height: 44px; } section { gap: 7px; } }
-	@media (max-aspect-ratio: 1/1) and (max-height: 600px) { header p { display: none; } }
+	@media (max-aspect-ratio: 1/1) and (max-height: 640px) { .junta .datos label { display: flex; align-items: center; } .junta .datos label + label span, .junta .datos label:has(+ label) span, .explica, .sigueotra header p { display: none; } .datos span { white-space: nowrap; } h1 { font-size: 58px; } header p { margin-top: 6px; font-size: 14px; } .ficha { padding: 7px 10px; gap: 4px; } .ficha p span { display: none; } .oficios button { min-height: 44px; } section { gap: 7px; } }
+	@media (max-aspect-ratio: 1/1) and (max-height: 600px) { header p { display: none; } .barra { margin-bottom: 4px; } .sigueotra .barra ~ h1 { display: none; } }
 	@media (max-width: 400px) { .cual i { display: none; } .noche { padding: 6px 10px; } .noche b { font-size: 17px; } }
 	@media (max-width: 380px) { .oficios { gap: 4px; } .oficios button { font-size: 14px; padding: 4px 0; gap: 3px; } }
 	@media (max-width: 340px) { .oficios button { font-size: 13px; } }
