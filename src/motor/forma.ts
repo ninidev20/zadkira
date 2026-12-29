@@ -42,6 +42,16 @@ export class Forma {
 			this.i.push(i, i + 1, i + 2, i, i + 2, i + 3);
 		}
 	}
+	/** Bombillo de lejos: seis vértices. */
+	foco(x: number, y: number, z: number, r: number, c: Color) {
+		const i = this.v.length / 12; for (const [a, b, d] of [[1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1], [0, 1, 0], [0, -1, 0]]) this.vert(x + a * r, y + b * r * 1.15, z + d * r, a, b, d, c);
+		for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; this.i.push(i + n, i + k, i + 4, i + k, i + n, i + 5); }
+	}
+	/** Alambre a lo largo de Z, de tres caras: seis vértices. */
+	hilo(z0: number, z1: number, r: number, c: Color) {
+		const i = this.v.length / 12; for (const z of [z0, z1]) for (let k = 0; k < 3; k++) { const a = k * 2.0944 + 0.5; this.vert(Math.cos(a) * r, Math.sin(a) * r, z, Math.cos(a), Math.sin(a), 0, c); }
+		for (let k = 0; k < 3; k++) { const n = (k + 1) % 3; this.i.push(i + k, i + n, i + n + 3, i + k, i + n + 3, i + k + 3); }
+	}
 	/** Hoja plana de dos caras, con la punta más angosta: ocho vértices. */
 	hoja(x: number, y: number, z: number, w: number, d: number, c: Color, punta = 0.35) {
 		for (const s of [1, -1]) { const i = this.v.length / 12; for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) this.vert(x + (a * w) / 2, y, z + (b * d * (a > 0 ? punta : 1)) / 2, 0, s, 0, c); this.i.push(i, i + 1, i + 2, i, i + 2, i + 3); }

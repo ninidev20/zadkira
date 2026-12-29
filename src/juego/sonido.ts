@@ -97,6 +97,7 @@ const RECETAS: Record<string, [number, () => Onda]> = {
 	clarinete: [0.85, () => (t) => { let s = 0; for (const [h, a] of [[1, 1], [2, 0.08], [3, 0.55], [5, 0.3], [7, 0.16], [9, 0.07]]) s += Math.sin(T * 440 * h * t + 0.02 * Math.sin(T * 5 * t) * h) * a; return s * 0.5 * Math.min(1, t * 24) * Math.min(1, (0.85 - t) * 5); }],
 	tuba: [0.6, () => (t) => Math.tanh((Math.sin(T * 110 * t) + Math.sin(T * 220 * t) * 0.5 + Math.sin(T * 330 * t) * 0.28) * (1 + 1.6 * ex(t, 7))) * Math.min(1, t * 32) * ex(t, 2.4) * Math.min(1, (0.6 - t) * 9)],
 	coro: [2.2, () => (t) => { let s = 0; for (const [f, d] of [[219.1, 0], [220.6, 1.1], [221.4, 2.3]]) for (const [h, a] of [[1, 1], [2, 0.7], [3, 0.55], [4, 0.22], [5, 0.1]]) s += Math.sin(T * f * h * t + d * h + 0.12 * h * Math.sin(T * 4.6 * t + d)) * a; return s * 0.2 * Math.min(1, t * 6) * Math.min(1, (2.2 - t) * 1.4); }],
+	organillo: [0.5, () => (t) => { let s = 0; for (const [f, v] of [[440, 1], [883, 0.55], [1320, 0.34], [2205, 0.12]]) s += Math.sin(T * f * t) * v; return s * 0.5 * (0.86 + 0.14 * Math.sin(T * 7 * t)) * Math.min(1, t * 60) * Math.min(1, (0.5 - t) * 12); }],
 	campanon: [3, () => bronce(220, 1.3, 1)],
 	// Voces: cada clase de muerto se reconoce sin verla.
 	jadeo: [0.62, () => junta(...[0, 0.2, 0.38].map((d) => tras(d, junta(ruido((t) => 1300 + 1500 * Math.sin(Math.min(1, t * 8) * 3.14), (t) => Math.sin(Math.min(1, t * 7) * 3.14) * 0.9), (t) => garganta(330 - 300 * t, 52, 1.4)(t, null as never) * Math.sin(Math.min(1, t * 8) * 3.14) * 0.22))))],
@@ -108,6 +109,15 @@ const RECETAS: Record<string, [number, () => Onda]> = {
 	llanto: [1.7, () => junta(...[1, 1.26, 1.5, 2.02].map((r, i) => (t: number) => Math.sin(T * r * (640 * t - 90 * t * t) + 1.6 * Math.sin(T * (6 + i) * t)) * Math.min(1, t * 26) * ex(t, 1.9) * 0.24), ruido((t) => 5200 * ex(t, 1.6) + 500, (t) => Math.min(1, t * 30) * ex(t, 2.6) * 0.8), (t) => baja(t, 150, 48, 9) * ex(t, 5) * 0.7)],
 	crujen: [0.7, () => junta(...[0, 0.09, 0.15, 0.27, 0.36, 0.48].map((d, i) => tras(d, ruido((t) => 2600 + i * 500, (t) => ex(t, 26) * (0.7 + (i % 2) * 0.4)))))],
 	burbuja: [1.3, () => junta(...[0, 0.13, 0.22, 0.4, 0.52, 0.66, 0.9].map((d, i) => tras(d, (t: number) => Math.sin(T * (150 + i * 23) * t * (1 + t * 5)) * Math.min(1, t * 60) * ex(t, 17) * 0.8)), (t) => garganta(58 + 8 * Math.sin(t * 6), 13, 2.2)(t, null as never) * Math.min(1, t * 5) * ex(t, 1.8) * 0.4)],
+	// La feria: el tambor que los apura, el chiflido del Globero y la risa de El Diablico.
+	tambor: [0.95, () => junta(...[0, 0.16, 0.32, 0.56, 0.72].map((d, i) => tras(d, junta((t) => baja(t, i % 2 ? 290 : 210, i % 2 ? 150 : 88, 32) * ex(t, 15) * (i === 0 || i === 3 ? 1.1 : 0.7), ruido((t) => 1300 + 2600 * ex(t, 40), (t) => ex(t, 44) * 0.7)))))],
+	chifla: [0.9, () => { const a = ruido(() => 3200, () => 1); return (t, z) => { const u = t < 0.36 ? t / 0.36 : (t - 0.42) / 0.48, f = t < 0.36 ? 1250 * t + 900 * t * t : 1900 * t - 760 * (t - 0.42) ** 2; return u < 0 || u > 1 ? 0 : (Math.sin(T * f + 0.5 * Math.sin(T * 6 * t)) * 0.7 + a(t, z) * 0.3) * Math.sin(u * 3.14); }; }],
+	risa: [1.7, () => junta(...[0, 0.17, 0.33, 0.48, 0.63, 0.8, 1].map((d, i) => tras(d, (t: number) => garganta(150 - i * 9 - 130 * t, 31, 2.2)(t, null as never) * Math.min(1, t * 60) * ex(t, 12) * (0.75 - i * 0.05))), ...[0.02, 0.35, 0.65, 1].map((d) => tras(d, junta(clic(3100, 26, 0.12), clic(4300, 30, 0.1)))))],
+	globo: [0.22, () => junta(ruido((t) => 1500 + 9000 * ex(t, 60), (t) => ex(t, 55) * 1.8), (t) => baja(t, 900, 240, 60) * ex(t, 44) * 0.9, tras(0.05, ruido(() => 2600, (t) => ex(t, 30) * 0.3)))],
+	corcho: [0.16, () => junta((t) => baja(t, 760, 210, 46) * ex(t, 34) * 1.1, ruido((t) => 900 + 3600 * ex(t, 70), (t) => ex(t, 60) * 0.8))],
+	prende: [1.5, () => { let f = 0; const r = ruido((t) => 500 + 900 * Math.min(1, t), (t) => Math.min(1, t * 3) * ex(Math.max(0, t - 0.8), 4) * 0.4); return junta((t) => { f += (48 + 120 * Math.min(1, t * 1.1)) / FS; return Math.tanh(Math.sin(T * f) * 2 + Math.sin(T * f * 2) * 0.7) * Math.min(1, t * 6) * Math.min(1, (1.5 - t) * 3) * 0.4; }, r, ...[523, 659, 784, 1047, 1319].map((q, i) => tras(0.12 + i * 0.1, bronce(q, 5, 0.34)))); }],
+	apaga: [1.3, () => { let f = 0; return junta((t) => { f += (150 * ex(t, 1.8) + 24) / FS; return Math.tanh(Math.sin(T * f) * 2) * Math.min(1, t * 30) * Math.min(1, (1.3 - t) * 2) * 0.5; }, ...[784, 587, 440].map((q, i) => tras(i * 0.12, bronce(q, 6, 0.26)))); }],
+	vuelo: [0.75, () => ruido((t) => 380 + 1500 * Math.sin(Math.min(1, t * 1.4) * 3.14), (t) => Math.sin(Math.min(1, t / 0.75) * 3.14) * 0.9)],
 	// El farol: arde bajito, y cuando le queda poco se le oye el corazón.
 	arde: [0.9, () => { let g = 0; const a = ruido(() => 2600, () => 1); return (t, z) => { if (z.n() < 0.0012) g = 0.5 + z.n(); g *= 0.994; return (a(t, z) * (0.12 + g) + Math.sin(T * 523 * t) * 0.05) * Math.sin(Math.min(1, t / 0.9) * 3.14); }; }],
 	latido: [0.55, () => junta((t) => baja(t, 92, 42, 24) * ex(t, 13) * 1.2, tras(0.2, (t) => baja(t, 78, 38, 24) * ex(t, 14) * 0.9))],
@@ -116,6 +126,8 @@ const RECETAS: Record<string, [number, () => Onda]> = {
 	viento: [7, () => ruido((t) => 260 + 190 * Math.sin((t / 7) * T) + 90 * Math.sin((t / 7) * T * 3), (t) => 0.62 + 0.38 * Math.sin((t / 7) * T + 1))],
 	mar: [8, () => { const a = ruido((t) => 380 + 900 * Math.max(0, Math.sin((t / 8) * T * 2)) ** 2, () => 1), b = ruido(() => 4200, () => 1); return (t, z) => { const o = Math.max(0, Math.sin((t / 8) * T * 2)) ** 2; return a(t, z) * (0.45 + 0.75 * o) + b(t, z) * o * 0.16; }; }],
 	quebrada: [4, () => { const r = ruido((t) => 1500 + 500 * Math.sin(T * t * 0.5), () => 0.62), h = ruido(() => 420, () => 0.8); return (t, z) => { let s = r(t, z) + h(t, z); for (const [f, c, d] of [[610, 0.5, 0.1], [820, 0.8, 0.33], [980, 1, 0.71], [720, 0.667, 0.5]]) { const u = (t * (c === 0.667 ? 0.75 : c) + d) % 1; s += Math.sin(T * f * u * (1 + u * 1.5)) * ex(u, 22) * Math.min(1, u * 90) * 0.16; } return s; }; }],
+	motor: [6, () => { const r = ruido((t) => 240 + 120 * Math.sin((t / 6) * T * 2), () => 0.5); return (t, z) => { let s = r(t, z) + (Math.sin(T * 58 * t) + 0.5 * Math.sin(T * 116 * t)) * (0.24 + 0.08 * Math.sin((t / 6) * T * 3)); for (const [d, f] of [[0.4, 1480], [2.4, 1320], [4.4, 1560]]) { const u = t - d; if (u > 0 && u < 0.5) s += Math.sin(T * (f * u + 90 * u * u)) * Math.sin((u / 0.5) * 3.14) ** 2 * 0.07; } return s; }; }],
+	cajita: [3.4, () => junta(...[[0, 1319], [0.3, 1047], [0.6, 1319], [0.9, 1568], [1.5, 1397], [1.8, 1175], [2.1, 1245]].map(([d, f]) => tras(d, clic(f * 0.997 ** (d * 3), 4.5, 0.3))), ...[[0, 523], [0.9, 392], [1.5, 466]].map(([d, f]) => tras(d, clic(f, 3, 0.16))))],
 	rana: [1, () => junta(...[0, 0.24, 0.5].map((d) => tras(d, (t: number) => Math.sin(T * (1150 * t + 900 * t * t)) * Math.sin(Math.min(1, t / 0.14) * 3.14) * 0.4)))],
 	lamento: [2.4, () => (t) => (Math.sin(T * (430 * t - 38 * t * t) + 1.1 * Math.sin(T * 5.2 * t)) + 0.3 * Math.sin(T * 2 * (430 * t - 38 * t * t))) * Math.sin(Math.min(1, t / 2.3) * 3.14) * 0.34],
 	buho: [1.6, () => junta(...[[0, 0.22], [0.42, 0.7]].map(([d, l]) => tras(d, (t: number) => Math.sin(T * (392 * t - 14 * t * t)) * Math.sin(Math.min(1, t / l) * 3.14) * 0.7)))],
@@ -125,7 +137,7 @@ const RECETAS: Record<string, [number, () => Onda]> = {
 	barco: [2.8, () => (t) => Math.tanh((Math.sin(T * 98 * t) + Math.sin(T * 147 * t) * 0.7) * 1.4) * Math.min(1, t * 3) * Math.min(1, (2.8 - t) * 1.2) * 0.7]
 };
 /** Los que se repiten: la punta se mezcla con el principio. */
-export const LAZOS = ['grillos', 'viento', 'mar', 'quebrada'];
+export const LAZOS = ['grillos', 'viento', 'mar', 'quebrada', 'motor'];
 /** Fabrica una onda de a poco: suelta cada tanto para que el juego no se trabe. */
 function* fabrica(n: string, semilla = 1): Generator<undefined, Float32Array> {
 	const [dura, f] = RECETAS[n], o = f(), z = new Azar(semilla), d = new Float32Array(Math.floor(dura * FS));
@@ -213,7 +225,7 @@ export function tocar(tema: ClaveTema, fuerza: number) {
 	if (sigue < ctx.currentTime - 0.3) { sigue = ctx.currentTime + 0.05; paso = 0; suena = tema; }
 	while (sigue < ctx.currentTime + 0.12) {
 		let t = TEMAS[suena];
-		if (tema !== suena && (paso % t.pasos === 0 || tema === 'pala' || tema === 'capitan' || tema === 'tuli')) { suena = tema; t = TEMAS[tema]; paso = 0; siento = Math.min(siento, 0.6); }
+		if (tema !== suena && (paso % t.pasos === 0 || tema === 'pala' || tema === 'capitan' || tema === 'tuli' || tema === 'diablico')) { suena = tema; t = TEMAS[tema]; paso = 0; siento = Math.min(siento, 0.6); }
 		// El peligro sube rápido y baja despacio, y solo se mide en cada tiempo: así la música no tartamudea.
 		if (paso % 4 === 0) siento += (fuerza - siento) * (fuerza > siento ? 0.45 : 0.08);
 		for (const n of notasDe(t, paso, siento)) sonar(n.ins, n.vol, undefined, n.tono, sigue, true);
@@ -222,7 +234,7 @@ export function tocar(tema: ClaveTema, fuerza: number) {
 }
 
 // ── El ambiente ───────────────────────────────────────────────────────────────────────────────────
-const LUGAR: Record<ClaveMapa, { lazos: [string, number][]; sueltos: string[] }> = { plaza: { lazos: [['grillos', 0.5], ['viento', 0.45]], sueltos: ['buho', 'perro', 'viga'] }, puerto: { lazos: [['mar', 0.8], ['viento', 0.3]], sueltos: ['boya', 'viga', 'barco'] }, cafetal: { lazos: [['grillos', 0.4], ['quebrada', 0.5]], sueltos: ['buho', 'rana', 'lamento'] } };
+const LUGAR: Record<ClaveMapa, { lazos: [string, number][]; sueltos: string[] }> = { plaza: { lazos: [['grillos', 0.5], ['viento', 0.45]], sueltos: ['buho', 'perro', 'viga'] }, puerto: { lazos: [['mar', 0.8], ['viento', 0.3]], sueltos: ['boya', 'viga', 'barco'] }, cafetal: { lazos: [['grillos', 0.4], ['quebrada', 0.5]], sueltos: ['buho', 'rana', 'lamento'] }, feria: { lazos: [['motor', 0.55], ['grillos', 0.28]], sueltos: ['cajita', 'viga', 'cajita', 'perro'] } };
 let lugar: ClaveMapa | '' = '', lazos: { s: AudioBufferSourceNode; g: GainNode }[] = [], suelto = 6;
 /** Lo que se oye de fondo en cada mapa, y de vez en cuando algo lejos. Con la pelea encima se aparta. */
 export function ambientar(mapa: ClaveMapa, dt: number, apuro: number) {

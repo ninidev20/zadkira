@@ -50,7 +50,7 @@ export function desvelar(d: DatosMapa, semilla: number, n: number, jefes: ClaseM
 	if (jefe) fuerza *= 0.62; if (sena === 'cosecha') fuerza *= 1.35; if (sena === 'losas') fuerza *= 0.8;
 	const parte: Partial<Record<ClaseMuerto, number>> = { tieso: 1, apurao: n < 2 ? 0 : 0.35 + 0.03 * Math.min(n, 12), soplon: n < 3 ? 0 : 0.12, lapidao: n < 4 ? 0 : 0.1 + 0.015 * Math.min(n, 14) };
 	// Los que son de este mapa también se desvelan.
-	if (d.oleadas.some((o) => o.muertos.matojo)) parte.matojo = n < 3 ? 0 : 0.22; if (d.oleadas.some((o) => o.muertos.toldero)) parte.toldero = n < 4 ? 0 : 0.06 + 0.004 * Math.min(n, 14);
+	if (d.oleadas.some((o) => o.muertos.matojo)) parte.matojo = n < 3 ? 0 : 0.22; if (d.oleadas.some((o) => o.muertos.toldero)) parte.toldero = n < 4 ? 0 : 0.06 + 0.004 * Math.min(n, 14); if (d.oleadas.some((o) => o.muertos.globero)) parte.globero = n < 3 ? 0 : 0.18; if (d.oleadas.some((o) => o.muertos.tamborero)) parte.tamborero = n < 4 ? 0 : 0.05 + 0.003 * Math.min(n, 14);
 	if (sena === 'carrera') { parte.apurao = 1.6; parte.lapidao = 0; } if (sena === 'soplo') parte.soplon = 0.9; if (sena === 'losas') parte.lapidao = 1.4;
 	const suma = Object.values(parte).reduce((a, b) => a + b, 0), muertos: Oleada['muertos'] = {};
 	for (const [k, v] of Object.entries(parte) as [ClaseMuerto, number][]) { const c = Math.round((fuerza * v) / suma); if (c) muertos[k] = c; }

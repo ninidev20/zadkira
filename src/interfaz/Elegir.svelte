@@ -11,7 +11,7 @@
 
 {#snippet fila(titulo: string, l: { k: string; nombre: string }[], va: string, que: string, pone: (k: string) => void)}
 	<div class="grupo">
-		<div class="botones" role="group" aria-label={titulo}>{#each l as o (o.k)}<button class={{ va: o.k === va }} aria-pressed={o.k === va} onclick={() => pone(o.k)}>{o.nombre}</button>{/each}</div>
+		<div class={['botones', { cuatro: l.length === 4 }]} role="group" aria-label={titulo}>{#each l as o (o.k)}<button class={{ va: o.k === va }} aria-pressed={o.k === va} onclick={() => pone(o.k)}>{o.nombre}</button>{/each}</div>
 		<p>{que}</p>
 	</div>
 {/snippet}
@@ -22,6 +22,7 @@
 
 <style>
 	.grupo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; } .botones { display: flex; gap: 4px; }
+	@media (max-width: 480px) { .cuatro { flex-wrap: wrap; } .cuatro button { flex-basis: 40%; } }
 	button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 6px; background: #ffffff14; color: var(--humo); font-weight: 700; font-size: 17px; } .va { background: var(--violeta); color: #1d0b38; }
 	p { font-size: 15px; color: var(--hueso); min-height: 2.7em; } .marca { color: var(--flor); min-height: 0; font-weight: 600; }
 </style>

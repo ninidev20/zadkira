@@ -129,7 +129,7 @@ export interface PoseMuerto {
 	/** Avance del golpe de 0 a 1 (1 es cuando cae) y cuánto hace que cayó. */ ataca: number; tras: number;
 	aturde: number; duele: number; dirX: number; dirZ: number;
 	/** Cayéndose: 0 de pie, 1 en el piso. */ cae: number; alto: number; rueda: number;
-	sopla?: number;
+	sopla?: number; /** Colgado de sus globos. */ flota?: boolean;
 	plan?: number; pt?: number; rendido?: number;
 }
 export function posarMuerto(p: PoseMuerto, b: Float32Array) {
@@ -140,6 +140,7 @@ export function posarMuerto(p: PoseMuerto, b: Float32Array) {
 	const c: Cuerpo = { raiz: escala(m, p.talla), b, tor: tmp2, cadera: 0 };
 	if (p.clase === 'pala' || p.clase === 'capitan') { posarPala(p, c); return; }
 	if (p.clase === 'tuli') { posarTuli(p, c); return; }
+	if (p.clase === 'diablico') { posarDiablico(p, c); return; }
 	const flaco = p.clase === 'apurao' || p.clase === 'matojo', pesa = p.clase === 'lapidao', at = p.ataca, golpe = p.tras > 0 ? 1 - suave(p.tras) : 0;
 	const at1 = p.aturde > 0 ? Math.min(1, p.aturde / 10) : 0, cojea = Math.sin(f) * 0.06 * p.corre;
 	let y = (flaco ? 0.66 : 0.75) + Math.abs(Math.sin(f)) * 0.035 * p.corre, incX = flaco ? -0.78 : pesa ? -0.2 : -0.2 + mal * 0.08, incZ = cojea + mal * 0.07 + Math.sin(p.t * 1.3 + n) * 0.03, torce = Math.sin(f) * 0.16 * p.corre + mal * 0.12;
@@ -151,6 +152,7 @@ export function posarMuerto(p: PoseMuerto, b: Float32Array) {
 	if (p.cae) { incX = mezclar(incX, 0.1, p.cae); y = mezclar(y, 0.76, p.cae); }
 	tronco(c, y, incX, torce, incZ, cab);
 	if (p.cae > 0) for (const s of [-1, 1]) pierna(c, s, [s * (0.16 + 0.12 * p.cae), LARGO.pie + 0.1 * p.cae * (s > 0 ? 1.6 : 0.3), -0.12 * p.cae * s], [s * 0.3, 0, -1]);
+	else if (p.flota) for (const s of [-1, 1]) pierna(c, s, [s * 0.13, 0.16 + Math.sin(p.t * 2.6 + s) * 0.05, 0.12 + Math.sin(p.t * 2.1 + n + s * 1.4) * 0.14]);
 	else pasos(c, f, p.corre, p.dirX, p.dirZ, flaco ? 0.42 : 0.27, flaco ? 0.24 : 0.1, 0.12);
 	for (const s of [-1, 1]) {
 		const w = Math.sin(p.t * 2.3 + n + s) * 0.05 + Math.sin(f + (s > 0 ? 0 : 2)) * 0.05 * p.corre;
@@ -160,6 +162,8 @@ export function posarMuerto(p: PoseMuerto, b: Float32Array) {
 		else if (at1 > 0.3) q = pt(c.tor, s * 0.46, 0.2 + Math.sin(p.t * 15 + s) * 0.12, -0.06);
 		else if (pesa && s < 0) { q = pt(c.tor, -0.08, 0.2 + 0.2 * at, -0.42 - 0.1 * golpe); codo = [-1, -0.4, 0]; }
 		else if (at > 0 || golpe) { const u = suave(at / 0.66), v = Math.max(latigo((at - 0.66) / 0.34), golpe); q = pt(c.tor, s * mezclar(0.24, 0.08, v), mezclar(0.34 + 0.52 * u, 0.12, v), mezclar(-0.38 + 0.3 * u, -0.56, v)); }
+		else if (p.flota && s > 0) { q = pt(c.tor, 0.2, 0.92, -0.06); codo = [0.8, 0.2, 0.2]; }
+		else if (p.clase === 'tamborero') { const w = Math.sin(p.t * 13 + (s > 0 ? 0 : Math.PI)); q = pt(c.tor, s * 0.15, 0.36 + 0.09 * Math.max(0, w), -0.36); codo = [s * 0.9, -0.5, 0.2]; }
 		else if (p.clase === 'toldero') { q = pt(c.tor, s * 0.17, 0.6 + 0.02 * Math.sin(f), 0.0); codo = [s, 0, -0.4]; }
 		else if (flaco) q = pt(c.tor, s * 0.3, 0.16 + Math.sin(f + (s > 0 ? Math.PI : 0)) * 0.1, 0.12 - Math.cos(f + (s > 0 ? Math.PI : 0)) * 0.32 * (0.3 + p.corre));
 		else if (p.sopla !== undefined) q = pt(c.tor, s * 0.2, 0.3, -0.26);
@@ -201,3 +205,25 @@ function posarTuli(p: PoseMuerto, c: Cuerpo) {
 /** Dónde anda un punto del arma, para la estela y las chispas. */
 export const enArma = (b: Float32Array, z: number, y = 0): V => pt(b.subarray(H.arma * 16, H.arma * 16 + 16), 0, y, z);
 export const enHueso = (b: Float32Array, h: number, x: number, y: number, z: number): V => pt(b.subarray(h * 16, h * 16 + 16), x, y, z);
+/** El Diablico: anda bailando, con zapateo y cabeceo. Vejigazo de lado, pirueta que lo lleva como un trompo, brazos arriba para llamar la candela y zapateo para llamar a la murga. */
+function posarDiablico(p: PoseMuerto, c: Cuerpo) {
+	const t = p.pt ?? 0, plan = p.plan ?? 0, f = p.fase, rin = p.rendido ?? 0, son = p.t * 5.2, golpe = Math.abs(Math.sin(son));
+	let y = 0.76 + 0.05 * golpe * (1 - p.corre * 0.4), incX = -0.18, torce = Math.sin(son) * 0.22, incZ = Math.sin(son * 0.5) * 0.09, cab: V = [0.05 + 0.12 * Math.sin(son * 2), Math.sin(son) * 0.2, Math.sin(son * 0.5) * 0.16], a: V = [0.36, 1.02 + 0.08 * golpe, -0.26], d: V = [0.25, 0.75, -0.6], up: V = [0, 0, 1], izq: V = [-0.42, 1.06 - 0.1 * golpe, -0.2], pies = false;
+	if (p.cae > 0) { y = 0.74; incX = 0.18; a = [0.5, 0.9, -0.1]; d = [1, 0.4, 0]; izq = [-0.5, 0.95, 0]; }
+	else if (rin > 0) { y = 0.44; incX = -0.6 + Math.sin(p.t * 5) * 0.04; cab = [-0.25, Math.sin(p.t * 6) * 0.22, 0.25]; a = [0.3, 0.5, -0.4]; d = [0.6, -0.2, -0.7]; izq = [-0.2, 0.4, -0.5]; }
+	else if (plan === 1) { const q = t < 0.86 ? suave(t / 0.8) * 0.1 : 0.1 + latigo((t - 0.86) / 0.24) * 0.9, g = mezclar(2.5, -1.9, q); torce = -g * 0.45; incX = -0.2 - 0.2 * q; y -= 0.06; a = [Math.sin(g) * 0.42, 1.08, -Math.cos(g) * 0.42]; d = [Math.sin(g), -0.18, -Math.cos(g)]; up = [0, 1, 0]; izq = [-0.4, 1.2, 0.1]; pies = true; }
+	else if (plan === 2) {
+		// Se enrosca y sale dando vueltas; al parar todavía le queda un cuarto.
+		const w = suave(t / 0.7), v = topar((t - 1) / 0.54, 0, 1), sigue = t > 1 && v < 1, g = t <= 1 ? 1.7 * w : 1.7 - v * Math.PI * 8; if (t > 1) c.raiz = por(c.raiz, giroXYZ(0, sigue ? 0.12 : 0, 0, 0, g, 0));
+		y -= 0.16 * w * (sigue ? 0.2 : t > 1 ? 0 : 1); incX = t <= 1 ? -0.35 * w : -0.1; torce = t <= 1 ? 1.1 * w : 0; const k = sigue ? 1 : 0.2; a = [mezclar(0.36, 0.62, k), 1.16, mezclar(-0.26, 0, k)]; d = [1, 0.05, 0.1]; up = [0, 1, 0]; izq = [mezclar(-0.42, -0.72, k), 1.2, 0]; pies = t <= 1;
+	}
+	else if (plan === 3) { const w = suave(t / 0.55), b = Math.sin(p.t * 24) * 0.03 * w; incX = 0.18 * w; cab = [0.45 * w + b, 0, 0]; a = [mezclar(0.36, 0.42, w), mezclar(1, 1.66, w) + b, -0.1]; d = [0.15, 1, -0.1]; izq = [mezclar(-0.42, -0.44, w), mezclar(1, 1.64, w) - b, -0.1]; pies = true; }
+	else if (plan === 4) { const w = Math.sin(p.t * 16); y += 0.06 * Math.abs(w); incX = -0.3; torce = 0.35 * w; a = [0.3, 1.2 + 0.12 * w, -0.34]; d = [0.2, 0.9, -0.4]; izq = [-0.3, 1.2 - 0.12 * w, -0.34]; }
+	if (p.duele > 0) incX += 0.05 * p.duele;
+	tronco(c, y, incX, torce, incZ, cab);
+	if (rin > 0) for (const s of [-1, 1]) pierna(c, s, [s * 0.2, LARGO.pie + (s > 0 ? 0 : 0.02), s > 0 ? -0.24 : 0.5], [s * 0.3, 0, -1]);
+	else if (plan === 2 && t > 1) { pierna(c, -1, [-0.08, LARGO.pie, 0]); pierna(c, 1, [0.3, 0.42, 0.12]); }
+	else if (plan === 4 || (!plan && p.corre < 0.25 && !p.cae)) { const w = Math.sin(plan ? p.t * 16 : son); pierna(c, -1, [-0.17, LARGO.pie + Math.max(0, w) * 0.17, -0.06]); pierna(c, 1, [0.17, LARGO.pie + Math.max(0, -w) * 0.17, -0.02]); }
+	else if (pies) { pierna(c, -1, [-0.22, LARGO.pie, -0.18]); pierna(c, 1, [0.24, LARGO.pie, 0.18]); } else pasos(c, f, p.corre, p.dirX, p.dirZ, 0.3, 0.2, 0.14);
+	const w = asir(a, d, up, tmp); poner(c, H.arma, w); brazo(c, 1, pt(w, 0, 0, 0), [0.9, -0.5, 0.4], 0.24); brazo(c, -1, izq, [-0.9, -0.5, 0.3], 0.24);
+}

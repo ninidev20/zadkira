@@ -3,6 +3,7 @@
 import { Azar } from './azar';
 import { esJefe, LISTA_OBRAS, MUERTOS, PREPARA, type Oficio } from './datos';
 import type { Muerto } from './muertos';
+import { juegoCerca, JUEGOS, PRENDER } from './juegos';
 import { centro } from './mundo';
 import { campoA, enProcesion, metaDe, pasoDe } from './procesion';
 import { armaDe, cuadrar, dePie, noPone, precio, puertasDe, QUIETO, type Entrada, type Jugador, type Partida } from './partida';
@@ -72,7 +73,7 @@ export class Bot {
 		let nota = Infinity; this.meta = null;
 		for (const z of p.muertos) {
 			if (z.sale > 10 || (z.oculto && m.punteria < 0.9) || (marcha && !esJefe(z.clase) && Math.hypot(z.x - cx, z.z - cz) > 11)) continue;
-			const d = Math.hypot(z.x - j.x, z.z - j.z), df = Math.hypot(z.x - cx, z.z - cz), n = d - (z.clase === 'soplon' ? 5 : 0) - (df < 4 ? 4 : 0) + (z.lapida > 0 && !melee ? 5 : 0) - (esJefe(z.clase) ? 3 : 0);
+			const d = Math.hypot(z.x - j.x, z.z - j.z), df = Math.hypot(z.x - cx, z.z - cz), n = d - (z.clase === 'soplon' ? 5 : 0) - (df < 4 ? 4 : 0) - (z.clase === 'tamborero' && !melee ? 5 : 0) - (z.globos > 0 && !melee ? 3 : 0) + (z.lapida > 0 && !melee ? 5 : 0) - (esJefe(z.clase) ? 3 : 0);
 			if (n < nota && (melee || p.mundo.ve(j.x, j.z, z.x, z.z, 1.2))) { nota = n; this.meta = z; }
 		}
 		// Quitarse de lo que está marcado en el piso.
@@ -84,6 +85,9 @@ export class Bot {
 			if (a.clase === 3) { if (d > a.ancho - 0.4 && d < a.r + 0.5) { peligro = true; const s = d - a.ancho < a.r - d ? -1 : 1; e.x += (dx / d) * 3 * s; e.z += (dz / d) * 3 * s; } continue; }
 			if (a.clase === 2 ? va > -0.5 && va < a.r && Math.abs(cruza) < a.ancho / 2 + 0.6 : d < a.r + 0.5) { peligro = true; const s = Math.sign(cruza) || 1; if (a.clase === 2) { e.x += -fz * s * 3; e.z += fx * s * 3; } else { e.x += (dx / d) * 3; e.z += (dz / d) * 3; } }
 		}
+		for (const n of p.nubes) if (n.clase === 8) { const dx = j.x - n.x, dz = j.z - n.z, d = Math.hypot(dx, dz) || 1; if (d < n.r + 0.7) { e.x += (dx / d) * 2.4; e.z += (dz / d) * 2.4; } }
+		// Un juego a mano y varios alrededor: se prende.
+		if (p.t % 30 === j.id % 30 && j.clavos >= PRENDER.precio + 15) { const q = juegoCerca(p, j); if (q && !q.t && !q.enfria && p.muertos.filter((z) => z.sale <= 0 && Math.hypot(z.x - q.x, z.z - q.z) < (q.k === 'tiro' ? 11 : JUEGOS[q.k].radio + 1)).length >= 4) e.cargar = true; }
 		if (peligro && this.z.n() < 0.12 * m.reflejo) e.esquivar = true;
 		// Alguien tumbado: ir por él.
 		const caido = p.jugadores.find((q) => q !== j && q.derribo > 0 && !q.fuera && Math.hypot(q.x - j.x, q.z - j.z) < 16);

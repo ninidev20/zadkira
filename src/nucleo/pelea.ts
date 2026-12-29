@@ -1,9 +1,9 @@
 // Cómo se pelea: golpes en fila, tiros y frascos, la segunda y la habilidad de cada clase, y lo que dejan
 // en el piso. En sombra (el adelanto del navegador en línea) solo se mueve el cuerpo.
 import { arma, MAS_POR_NIVEL, type Arma, type ClaveMod, type ClaveRama, type Golpe3, type Tiro, LISTA_ARMAS } from './armas';
-import { AMARRADO, CADENA, CARNADA, CLAVADORA, CORRIENTAZO, CORRO, CORTINA, CORTO, CUERPO, DT, HERRADURA, HIELO, HUMO, esJefe, LAPIDA, MOJADO, MUERTOS, OFICIOS, OLA, RED, REFLECTOR, SAZON, SIRENA, TOLDO, YUNQUE } from './datos';
+import { AMARRADO, CADENA, CANDELA, CARNADA, CLAVADORA, CORRIENTAZO, CORRO, CORTINA, CORTO, CUERPO, DT, GLOBOS, HERRADURA, HIELO, HUMO, esJefe, LAPIDA, MOJADO, MUERTOS, OFICIOS, OLA, RED, REFLECTOR, SAZON, SIRENA, TOLDO, YUNQUE } from './datos';
 import type { Muerto } from './muertos';
-import { avisar, danarObra, dePie, tiene, type Accion, type Entrada, type Jugador, type Partida } from './partida';
+import { avisar, danarObra, dePie, lastimar, tiene, type Accion, type Entrada, type Jugador, type Partida } from './partida';
 import { morir } from './partida';
 
 export const armaDe = (j: Jugador): Arma => arma(j.equipo.arma);
@@ -99,7 +99,7 @@ function barrer(p: Partida, j: { x: number; z: number; giro: number }, alcance: 
 		const k = empuja < 0 ? Math.min(1, d / 3) : 1, ux = (dx / d) * 0.6 + fx * 0.4, uz = (dz / d) * 0.6 + fz * 0.4;
 		if (raja && z.lapida > 0) { z.lapida = 0; z.aturde = Math.max(z.aturde, 40); avisar(p, 'lapida', z.id, 0, z.x, 1, z.z); }
 		if (sangra) { z.sangra = Math.max(z.sangra, sangra); z.mal = de.id; }
-		herir(p, z, dano * (raja && (z.clase === 'lapidao' || z.clase === 'toldero' || esJefe(z.clase)) ? 1.35 : 1), de, junta ? { ix: 0, iz: 0, aturde, congela, tipo } : { ix: ux * empuja * k, iz: uz * empuja * k, aturde, congela, tipo });
+		herir(p, z, dano * (raja && (z.clase === 'lapidao' || z.clase === 'toldero' || z.clase === 'tamborero' || esJefe(z.clase)) ? 1.35 : 1), de, junta ? { ix: 0, iz: 0, aturde, congela, tipo } : { ix: ux * empuja * k, iz: uz * empuja * k, aturde, congela, tipo });
 		if (junta && z.vida > 0) llevar(z, j.x + fx * 2.3, j.z + fz * 2.3, 0.75);
 	}
 	if (!p.sombra) for (const o of [...p.obras]) if (o.clase === 'barril') { const dx = o.x - j.x, dz = o.z - j.z, d = Math.hypot(dx, dz) || 1e-3; if (d < alcance + 0.4 && (d < 0.9 || (dx * fx + dz * fz) / d > Math.cos(Math.min(Math.PI, arco)))) danarObra(p, o, dano, de); }
@@ -216,8 +216,8 @@ export function tocados(p: Partida, x: number, y: number, z: number, dx: number,
 		if (q.sale > 30) continue;
 		const ox = q.x - x, oz = q.z - z, r = m.radio + extra, t = (ox * dx + oz * dz) / h, c = ox * ox + oz * oz - t * t * h;
 		if (t < 0 || c > r * r) continue;
-		const d = Math.max(0, t - Math.sqrt((r * r - c) / h)), en = y + dy * d;
-		if (d > max || en < -0.05 || en > m.alto + 0.08) continue;
+		const d = Math.max(0, t - Math.sqrt((r * r - c) / h)), en = y + dy * d - (q.globos > 0 ? GLOBOS.alto : 0), tapan = q.globos > 0 ? 1.5 : 0;
+		if (d > max || en < -0.05 || en > m.alto + 0.08 + tapan) continue;
 		l.push({ z: q, d, y: en });
 	}
 	return l.sort((a, b) => a.d - b.d);
@@ -365,18 +365,22 @@ export function saltar(p: Partida, j: Jugador, z: Muerto, saltos: number, dano: 
 }
 
 // ── Lo que queda en el piso ───────────────────────────────────────────────────────────────────────
-/** 0 humo que duerme, 1 humo que cura, 2 fuego, 3 miel, 4 piso con corriente, 5 el Corro, 6 la Cortina, 7 una Carnada. */
-export type ClaseNube = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+/** 0 humo que duerme, 1 humo que cura, 2 fuego, 3 miel, 4 piso con corriente, 5 el Corro, 6 la Cortina, 7 una Carnada, 8 candela de El Diablico, 9 candela por salir. */
+export type ClaseNube = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export interface Nube { id: number; clase: ClaseNube; x: number; z: number; r: number; t: number; dura: number; de: number; k: number }
 export function dejar(p: Partida, clase: ClaseNube, x: number, z: number, r: number, dura: number, j: Jugador, k: number) {
 	const igual = p.nubes.filter((n) => n.clase === clase && n.de === j.id); if (igual.length >= 5) p.nubes = p.nubes.filter((n) => n !== igual[0]);
 	p.nubes.push({ id: p.sigue++, clase, x, z, r, t: dura, dura, de: j.id, k }); avisar(p, 'nube', j.id, clase, x, 0, z, r);
 }
+/** Candela en el piso: a los muertos no les hace nada. La Cortina la apaga. */
+export function encender(p: Partida, x: number, z: number) { if (p.nubes.filter((n) => n.clase === 8).length > 26) return; p.nubes.push({ id: p.sigue++, clase: 8, x, z, r: CANDELA.r, t: CANDELA.dura, dura: CANDELA.dura, de: 0, k: 1 }); }
 export function nubes(p: Partida) {
 	for (const n of p.nubes) {
 		n.t--; const j = p.jugadores.find((q) => q.id === n.de) ?? null;
 		if (n.clase === 6 && j && conRama(j, 'b6') && dePie(j)) { n.x = j.x; n.z = j.z; }
 		if (n.clase === 7 && n.t === 0) { const r = n.r, k = n.k * (1 + 0.4 * (j ? tiene(j, 'hueso') : 0)); avisar(p, 'revienta', n.de, 4, n.x, 0.5, n.z, r); golpear(p, j, n.x, n.z, r, CARNADA.dano * k * (j ? fuerza(j) : 1), 7, 30, 11); if (j && n.k >= 1 && conRama(j, 'k6')) servir(p, j, n.x, n.z, 0.5); }
+		if (n.clase === 9) { if (n.t === 0) { avisar(p, 'cae', 0, 3, n.x, 0, n.z, n.r); for (const q of p.jugadores) if (Math.hypot(q.x - n.x, q.z - n.z) < n.r + 0.2) lastimar(p, q, 24, n.x, n.z, 7); for (const o of [...p.obras]) if (Math.hypot(o.x - n.x, o.z - n.z) < n.r) danarObra(p, o, 60); encender(p, n.x, n.z); } continue; }
+		if (n.clase === 8) { if (n.t % 10 === 0) for (const q of p.jugadores) if (q.esquive <= 0 && Math.hypot(q.x - n.x, q.z - n.z) < n.r) lastimar(p, q, CANDELA.dano, n.x, n.z); if (p.nubes.some((o) => o.clase === 6 && Math.hypot(o.x - n.x, o.z - n.z) < o.r)) n.t = Math.min(n.t, 1); continue; }
 		if ((n.dura - n.t) % 12 !== 1) continue;
 		const seg = (n.dura - n.t) % 36 === 1;
 		if (n.clase === 1 || n.clase === 5) { for (const q of p.jugadores) if (Math.hypot(q.x - n.x, q.z - n.z) < n.r + 0.3) { q.firme = n.clase === 5 && j && conRama(j, 'c3') ? 14 : q.firme; curar(p, q, (n.clase === 5 ? 3.4 : 3) * n.k, j, !seg); } if (n.clase === 1) continue; }
@@ -431,6 +435,8 @@ export function herir(p: Partida, z: Muerto, dano: number, j: Jugador | null, g:
 		if (z.lapida <= 0) { z.lapida = 0; z.aturde = 50; avisar(p, 'lapida', z.id, 0, z.x, 1, z.z); }
 		return;
 	}
+	// Un tiro le revienta un globo; un estallido, todos. Sin globos cae al piso y queda viendo estrellas.
+	if (z.globos > 0) { if (g.tipo === 11 || g.tipo === 5) z.globos = 0; else if ((g.tipo === 3 || g.tipo === 4 || g.tipo === 7) && z.dolio !== p.t) z.globos--; else if (g.tipo <= 2) dano *= 0.75; if (g.tipo > 2 && g.tipo !== 9 && g.tipo !== 10 && g.tipo !== 12) avisar(p, 'globo', z.id, z.globos, z.x, 2.9, z.z); if (z.globos === 0) { z.aturde = Math.max(z.aturde, GLOBOS.cae); z.ataca = 0; } }
 	if (z.lapida > 0 && (g.tipo <= 2 || g.tipo === 6 || g.tipo === 11)) { z.lapida -= dano * LAPIDA.mazo; if (z.lapida <= 0) { z.lapida = 0; z.aturde = 50; avisar(p, 'lapida', z.id, 0, z.x, 1, z.z); } dano *= 0.6; }
 	if (esJefe(z.clase) && z.rendido > 0) dano *= 1.4;
 	if (z.dormido > 0 && p.jugadores.some((q) => conRama(q, 'c5'))) dano *= 1.4;
