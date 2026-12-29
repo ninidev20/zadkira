@@ -73,11 +73,11 @@ describe('Carnada y Sazón', () => {
 	});
 });
 describe('el Sancocho y la Trampa', () => {
-	test('el Sancocho cura a quien se arrime hasta que se acaba, y al Cocinero le sale barato', () => {
-		const l = lab('sarten'), otra = meter(l.p, 'H', 'herrera'); expect(precio(l.j, 'puchero')).toBeLessThan(precio(otra, 'puchero')); otra.fuera = true; l.j.clavos = 500; expect(poner(l.p, l.j, 'puchero', 0, 12, 0)).toBe(true); l.j.z = 13.4; l.j.vida = 20; l.corre(200); expect(l.j.vida).toBeGreaterThan(35); const o = l.p.obras.find((q) => q.clase === 'puchero')!; expect(o.vida).toBeLessThan(o.vidaMax); for (let i = 0; i < 6000 && l.p.obras.includes(o); i += 50) { l.j.vida = 20; l.corre(50); } expect(l.p.obras.includes(o)).toBe(false); expect(PUCHERO.radio).toBeGreaterThan(2);
+	test('el Sancocho cura a quien se arrime hasta que se acaba', () => {
+		const l = lab('sarten'); l.j.clavos = 500; expect(poner(l.p, l.j, 'puchero', 0, 12, 0)).toBe(true); l.j.z = 13.4; l.j.vida = 20; l.corre(200); expect(l.j.vida).toBeGreaterThan(35); const o = l.p.obras.find((q) => q.clase === 'puchero')!; expect(o.vida).toBeLessThan(o.vidaMax); for (let i = 0; i < 6000 && l.p.obras.includes(o); i += 50) { l.j.vida = 20; l.corre(50); } expect(l.p.obras.includes(o)).toBe(false); expect(PUCHERO.radio).toBeGreaterThan(2);
 	});
 	test('la Trampa amarra a los que la pisan, se vuelve a armar y se gasta; no estorba el paso', () => {
-		const l = lab('hacha'); l.j.clavos = 500; expect(poner(l.p, l.j, 'trampa', 0, 9, 0)).toBe(true); const o = l.p.obras[0], vio = [] as number[]; for (let k = 0; k < 6 && l.p.obras.length; k++) { const z = l.z(0, 5), w = l.z(1.4, 5); l.corre(3); if (z.red > 0) vio.push(w.red); l.p.muertos = []; if (k === 0) { const q = l.z(0, 5); l.corre(3); expect(q.red).toBe(0); l.p.muertos = []; } l.corre(TRAMPA.vuelve); } expect(vio.length).toBe(4); expect(vio.every((r) => r > 0)).toBe(true); expect(l.p.obras.includes(o)).toBe(false);
+		const l = lab('hacha'); l.j.clavos = 500; expect(poner(l.p, l.j, 'trampa', 0, 9, 0)).toBe(true); const o = l.p.obras[0], vio = [] as number[]; for (let k = 0; k < 12 && l.p.obras.length; k++) { const z = l.z(0, 5), w = l.z(1.4, 5); l.corre(3); if (z.red > 0) vio.push(w.red); l.p.muertos = []; if (k === 0) { const q = l.z(0, 5); l.corre(3); expect(q.red).toBe(0); l.p.muertos = []; } l.corre(TRAMPA.vuelve); } expect(vio.length).toBe(8); expect(vio.every((r) => r > 0)).toBe(true); expect(l.p.obras.includes(o)).toBe(false);
 		const m = lab('hacha'); m.j.clavos = 500; poner(m.p, m.j, 'trampa', 0, 9, 0); m.corre(90, { z: -1 }); expect(m.j.z).toBeLessThan(8.5);
 	});
 	test('se dejan romper', () => { const l = lab('hacha'); l.j.clavos = 500; poner(l.p, l.j, 'puchero', 0, 9, 0); danarObra(l.p, l.p.obras[0], 999); expect(l.p.obras.length).toBe(0); });

@@ -3,12 +3,13 @@
 import { Azar } from './azar';
 import { Campo } from './caminos';
 import { equipoBase, type Equipo } from './armas';
-import { ABROJOS, CLAVOS, CUERPO, cuantos, DT, ESQUIVE, FAROL, HERRADURA, LISTA_MUERTOS, LISTA_OBRAS, TODAS_OBRAS, BARRIL, esJefe, MUERTOS, OBRAS, OFICIOS, OLLA, PREPARA, PUCHERO, REFLECTOR, SAZON, SIRENA, TRAMPA, TORRETA, TUMBADO, VIVOS, type ClaseMuerto, type ClaseObra, type Oficio } from './datos';
+import { CATRE, CLAVOS, CUERPO, cuantos, DT, ESQUIVE, FAROL, HERRADURA, LISTA_MUERTOS, OBRAS_DE, RECOGE, esJefe, MUERTOS, OBRAS, OFICIOS, OLLA, PREPARA, SAZON, SIRENA, TUMBADO, VIVOS, type ClaseMuerto, type ClaseObra, type Oficio } from './datos';
 import { sortear, type ClaveMejora } from './mejoras';
 import { CADA_JEFE, desvelar, DUREZAS, furiaDe, REGLAS, type OleadaDe, type Reglas } from './modos';
 import { moverMuerto, sacarMuerto, separar, type Muerto } from './muertos';
 import { abrirJuegos, correrJuegos, prender, type JuegoFeria } from './juegos';
 import { celda, Mundo, N, sacar } from './mundo';
+import { chica, danarObra, obras, poner, precio, recoger, taparObras } from './obras';
 import { alzar, carga, chocarAltares, colocar, conManos, enProcesion, enSuSitio, MARCHA, marchar, oleadaMarcha, otroMas, pasarFarol, type Farol } from './procesion';
 import { amarrar, armaDe, cargador, conRama, correrFilo, correrOla, curar, dejar, empezar2, empezar3, fuerza, golpear, golpesDe, habilidad, herir, llevar, males, nubes, saltar, segundo, usarArma, volarFrasco, type Nube } from './pelea';
 
@@ -21,7 +22,7 @@ export interface Entrada {
 	atacar: boolean; segundo: boolean; habilidad: boolean; esquivar: boolean; recargar: boolean;
 	/** En Procesión: tomar el farol o devolverlo. */
 	cargar?: boolean;
-	/** 0 nada; 1, 2 o 3 la obra que se pone, en `ox`, `oz`, volteada o no. */
+	/** 0 nada; de 1 a 4, la obra de su clase que pone en `ox`, `oz`, volteada o no; 5, recoger lo que haya ahí. */
 	obra: number; ox: number; oz: number; og: number;
 	/** Mejora que escoge, o -1. */
 	elige: number;
@@ -62,7 +63,7 @@ export interface Vuelo { id: number; clase: 0 | 1 | 2 | 3 | 4 | 5; x: number; y:
 export interface Aviso { clase: 0 | 1 | 2 | 3; x: number; z: number; giro: number; r: number; ancho: number; t: number; dura: number }
 export interface Olla { id: number; x: number; z: number; t: number }
 
-export const QUE = ['pega', 'muere', 'clavo', 'rayo', 'yunque', 'corriente', 'duele', 'tumba', 'levanta', 'pone', 'rota', 'arregla', 'farol', 'oleada', 'campana', 'olla', 'lapida', 'ruge', 'cae', 'torreta', 'mejora', 'vacio', 'recarga', 'fin', 'zumba', 'esquiva', 'sale', 'nope', 'zarpa', 'sopla', 'suena', 'clan', 'herradura', 'aturdido', 'golpeobra', 'nube', 'frasco', 'revienta', 'cura', 'brinca', 'eco', 'aviva', 'terca', 'altar', 'toma', 'fogon', 'red', 'ola', 'llora', 'sirena', 'sazon', 'hielo', 'globo', 'prende', 'apaga', 'juegolisto', 'corcho'] as const;
+export const QUE = ['pega', 'muere', 'clavo', 'rayo', 'yunque', 'corriente', 'duele', 'tumba', 'levanta', 'pone', 'rota', 'arregla', 'farol', 'oleada', 'campana', 'olla', 'lapida', 'ruge', 'cae', 'torreta', 'mejora', 'vacio', 'recarga', 'fin', 'zumba', 'esquiva', 'sale', 'nope', 'recoge', 'martinete', 'pica', 'gancho', 'patina', 'zarpa', 'sopla', 'suena', 'clan', 'herradura', 'aturdido', 'golpeobra', 'nube', 'frasco', 'revienta', 'cura', 'brinca', 'eco', 'aviva', 'terca', 'altar', 'toma', 'fogon', 'red', 'ola', 'llora', 'sirena', 'sazon', 'hielo', 'globo', 'prende', 'apaga', 'juegolisto', 'corcho'] as const;
 export type Que = (typeof QUE)[number];
 /** Algo que pasó en este tic, para verlo y oírlo. Los números cambian de sentido según `q`. */
 export interface Evento { q: Que; a: number; b: number; x: number; y: number; z: number; u: number; w: number }
@@ -91,9 +92,7 @@ export const dePie = (j: Jugador) => j.derribo <= 0 && !j.fuera;
 export const tiene = (j: Jugador, k: ClaveMejora) => j.mejoras[k] ?? 0;
 export { armaDe, cubierto, cargador, conMod, conRama, enAbanico, espera2, espera3, golpear, golpesDe, herir, recarga, tocados, type ClaseNube, type Golpe, type Nube } from './pelea';
 export const cargas = (j: Jugador) => ESQUIVE.cargas + tiene(j, 'saque');
-/** Lo que le cuesta una obra a este oficio. */
-export const precio = (j: Jugador, c: ClaseObra) => Math.round(OBRAS[c].precio * (c === 'barricada' && j.oficio === 'herrera' ? 0.5 : (c === 'torreta' || c === 'reflector') && j.oficio === 'electricista' ? 0.7 : (c === 'puchero' && j.oficio === 'cocinero') || (c === 'trampa' && j.oficio === 'pescador') ? 0.6 : 1));
-export const topeObra = (p: Partida, c: ClaseObra) => Math.round(OBRAS[c].tope * (c === 'torreta' ? p.jugadores.length : 0.75 + 0.25 * p.jugadores.length)) + (c === 'torreta' ? p.jugadores.filter((j) => conRama(j, 'e8')).length : 0);
+export { chica, cuadrar, celdasDe, danarObra, estalla, miraObra, noPone, plana, poner, precio, recoger, topeObra } from './obras';
 /** Cuántas campanadas tiene la noche; 0 si no se acaba. */
 export const total = (p: Partida) => (p.reglas.modo === 'desvelo' ? 0 : p.mundo.datos.oleadas.length);
 /** Lo que trae una campanada, la que se diga o la que toca. */
@@ -187,7 +186,7 @@ function terminar(p: Partida) {
 	const fin = total(p); if (fin && p.oleada >= fin) { p.fase = 'gana'; avisar(p, 'fin', 1); return; }
 	// En Desvelo cada jefe devuelve la vela: sin eso, un tropiezo del principio pesaría toda la noche.
 	if (!fin && p.oleada % CADA_JEFE === 0) for (const j of p.jugadores) j.velas = Math.max(j.velas, 1 + (conRama(j, 'h6') ? 1 : 0));
-	p.oleada++; p.fase = 'prepara'; p.reloj = enProcesion(p) ? PREPARA.marcha : fin ? PREPARA.otras : PREPARA.desvelo; p.avisos = []; if (enProcesion(p)) recoger(p); colocar(p); ponerBarriles(p);
+	p.oleada++; p.fase = 'prepara'; p.reloj = enProcesion(p) ? PREPARA.marcha : fin ? PREPARA.otras : PREPARA.desvelo; p.avisos = []; if (enProcesion(p)) recogerTodo(p); colocar(p); ponerBarriles(p);
 	p.farol.vida = Math.min(p.farol.max, p.farol.vida + p.farol.max * FAROL.sana);
 	for (const j of p.jugadores) {
 		if (j.fuera || j.derribo > 0) { Object.assign(j, { fuera: false, derribo: 0, ayuda: 0, vida: j.vidaMax * 0.5 }); const s = enProcesion(p) ? p.farol : p.mundo.datos.salida[0]; j.x = s.x; j.z = s.z; p.mundo.empujar(j, CUERPO.radio, true); avisar(p, 'levanta', j.id, 0, j.x, 0, j.z); }
@@ -198,7 +197,7 @@ function terminar(p: Partida) {
 	}
 }
 /** La marcha sigue a otro lado: lo que pusieron se recoge y devuelve buena parte de los clavos. */
-function recoger(p: Partida) {
+function recogerTodo(p: Partida) {
 	for (const o of p.obras) { const j = p.jugadores.find((q) => q.id === o.de); if (j && o.clase !== 'barril') j.clavos += Math.round(precio(j, o.clase) * MARCHA.devuelve * (o.vida / o.vidaMax)); }
 	p.obras = p.obras.filter((o) => o.clase === 'barril'); p.sucio = true;
 }
@@ -228,7 +227,7 @@ export function mandar(p: Partida, j: Jugador, e: Entrada) {
 	if (ocupa) { if (e.habilidad && !p.sombra) alzar(p, j); e = conManos(e); }
 	// Los clavos se recargan aunque esquives.
 	if (j.recarga > 0 && --j.recarga === 0) j.balas = cargador(j);
-	if (e.obra && !p.sombra) poner(p, j, LISTA_OBRAS[e.obra - 1], e.ox, e.oz, e.og);
+	if (e.obra && !p.sombra) { if (e.obra === RECOGE) recoger(p, j, e.ox, e.oz); else { const c = OBRAS_DE[j.oficio][e.obra - 1]; if (c) poner(p, j, c, e.ox, e.oz, e.og); } }
 
 	if (e.esquivar && j.cargas > 0 && j.esquive <= 0 && j.accion !== 5) {
 		const l = Math.hypot(e.x, e.z);
@@ -297,105 +296,21 @@ function tumbados(p: Partida) {
 		const o = p.jugadores.find((q) => q !== j && dePie(q) && Math.hypot(q.x - j.x, q.z - j.z) < TUMBADO.cerca * (conRama(q, 'c2') ? 1.8 : 1)), nadie = !p.jugadores.some((q) => q !== j && dePie(q));
 		// Dentro de un Corro se levanta de una vez, sin gastar la vela.
 		const corro = p.nubes.some((n) => n.clase === 5 && Math.hypot(n.x - j.x, n.z - j.z) < n.r + 0.3);
+		const catre = corro || o ? undefined : p.obras.find((q) => q.clase === 'catre' && Math.hypot(q.x - j.x, q.z - j.z) < CATRE.radio);
 		if (corro) j.ayuda = 1;
+		else if (catre) j.ayuda += catre.rapida / CATRE.levanta;
 		else if (o) j.ayuda += (conRama(o, 'c2') ? 2 : 1) / TUMBADO.levanta;
 		// La vela: solo se gasta si no hay quien te levante.
 		else if ((nadie || j.velas > 1) && j.velas > 0) j.ayuda += 1 / TUMBADO.vela;
 		else { j.ayuda = Math.max(0, j.ayuda - 0.004); if (--j.derribo <= 0) { j.fuera = true; j.derribo = 0; } }
 		if (j.ayuda < 1) continue;
-		if (!o && !corro) { j.velas--; golpear(p, j, j.x, j.z, 5.5, 30, 14, 80, 2); }
+		if (catre) { catre.vida -= CATRE.gasta; if (catre.vida <= 0) { p.obras = p.obras.filter((q) => q !== catre); p.sucio = true; } }
+		if (!o && !corro && !catre) { j.velas--; golpear(p, j, j.x, j.z, 5.5, 30, 14, 80, 2); }
 		Object.assign(j, { derribo: 0, ayuda: 0, vida: Math.round(j.vidaMax * (o && conRama(o, 'b2') ? 1 : TUMBADO.vida)), limpio: 90, balas: cargador(j) });
-		avisar(p, 'levanta', j.id, o || corro ? 0 : 1, j.x, 0, j.z);
+		avisar(p, 'levanta', j.id, o || corro || catre ? 0 : 1, j.x, 0, j.z);
 	}
 }
 
-// ── Lo que se construye ───────────────────────────────────────────────────────────────────────────
-/** Las que ocupan un solo cuadro. */
-export const chica = (c: ClaseObra) => c === 'torreta' || c === 'barril' || c === 'reflector' || c === 'puchero';
-/** Las que van en el piso y no estorban. */
-export const plana = (c: ClaseObra) => c === 'abrojos' || c === 'trampa';
-/** La acomoda en la cuadrícula. */
-export function cuadrar(c: ClaseObra, x: number, z: number, g: number): [number, number] {
-	const medio = (v: number) => Math.floor(v) + 0.5, entero = (v: number) => Math.round(v);
-	return chica(c) ? [medio(x), medio(z)] : plana(c) ? [entero(x), entero(z)] : g ? [medio(x), entero(z)] : [entero(x), medio(z)];
-}
-export function celdasDe(c: ClaseObra, x: number, z: number, g: number): number[] {
-	return chica(c) ? [celda(x, z)] : plana(c) ? [celda(x - 0.5, z - 0.5), celda(x + 0.5, z - 0.5), celda(x - 0.5, z + 0.5), celda(x + 0.5, z + 0.5)] : g ? [celda(x, z - 0.5), celda(x, z + 0.5)] : [celda(x - 0.5, z), celda(x + 0.5, z)];
-}
-/** Por qué no se puede poner, o vacío si sí. */
-export function noPone(p: Partida, j: Jugador, c: ClaseObra, x: number, z: number, g: number): string {
-	const L = p.mundo.datos.lado - 0.4;
-	if (j.clavos < precio(j, c)) return 'Te faltan clavos';
-	if (p.obras.filter((o) => o.clase === c).length >= topeObra(p, c)) return 'Ya no caben más';
-	if (Math.abs(x) > L || Math.abs(z) > L || Math.hypot(x - j.x, z - j.z) > 5.5) return 'Ahí no';
-	const l = celdasDe(c, x, z, g);
-	if (l.some((q) => p.mundo.tapada[q]) || p.obras.some((o) => celdasDe(o.clase, o.x, o.z, o.g).some((q) => l.includes(q)))) return 'Ahí no cabe';
-	if (!plana(c) && p.muertos.some((q) => Math.abs(q.x - x) < 1.3 && Math.abs(q.z - z) < 1.3)) return 'Hay alguien ahí';
-	return '';
-}
-export function poner(p: Partida, j: Jugador, c: ClaseObra, x: number, z: number, g: number): boolean {
-	g = g ? 1 : 0; [x, z] = cuadrar(c, x, z, g);
-	if (noPone(p, j, c, x, z, g)) { avisar(p, 'nope', j.id); return false; }
-	j.clavos -= precio(j, c);
-	const v = Math.round(OBRAS[c].vida * (1 + 0.4 * tiene(j, 'carpinteria')) * (c === 'barricada' && j.oficio === 'herrera' ? 1.25 : 1) * (c === 'barricada' && conRama(j, 'h7') ? 1.5 : 1));
-	p.obras.push({ id: p.sigue++, clase: c, x, z, g, vida: v, vidaMax: v, de: j.id, enfria: 20, giro: j.giro, carga: 0, pua: tiene(j, 'pua') + (conRama(j, 'h8') ? 1 : 0), rapida: 1 + 0.35 * tiene(j, 'aceite') });
-	p.sucio = true;
-	avisar(p, 'pone', p.sigue - 1, LISTA_OBRAS.indexOf(c), x, 0, z);
-	return true;
-}
-function taparObras(p: Partida) { p.tapa.fill(0); for (const o of p.obras) if (!plana(o.clase)) for (const c of celdasDe(o.clase, o.x, o.z, o.g)) p.tapa[c] = 1; }
-export function danarObra(p: Partida, o: Obra, dano: number, j: Jugador | null = null) {
-	o.vida -= dano; avisar(p, 'golpeobra', o.id, 0, o.x, 0.7, o.z);
-	if (o.vida > 0) return;
-	p.obras = p.obras.filter((q) => q !== o); p.sucio = true;
-	avisar(p, 'rota', o.id, TODAS_OBRAS.indexOf(o.clase), o.x, 0, o.z);
-	if (o.clase !== 'barril') return;
-	// Se lleva a los que tenga cerca, prende el piso y enciende a los otros barriles.
-	const de = j ?? p.jugadores[0], r = BARRIL.radio; avisar(p, 'revienta', de?.id ?? 0, 3, o.x, 0.6, o.z, r);
-	for (const z of p.muertos) if (Math.hypot(z.x - o.x, z.z - o.z) < r) { z.quema = Math.max(z.quema, BARRIL.quema); z.mal = de?.id ?? 0; }
-	if (de) dejar(p, 2, o.x, o.z, 2, 200, de, 0.8);
-	golpear(p, j, o.x, o.z, r, BARRIL.dano, 12, 40, 2);
-	for (const q of p.jugadores) if (Math.hypot(q.x - o.x, q.z - o.z) < 2.4) lastimar(p, q, BARRIL.duele, o.x, o.z, 8);
-}
-function obras(p: Partida) {
-	for (const o of [...p.obras]) {
-		if (o.carga > 0) o.carga--;
-		if (o.enfria > 0) o.enfria--;
-		if (o.clase === 'abrojos') {
-			if (o.enfria > 0) { for (const z of p.muertos) if (Math.abs(z.x - o.x) < 1.15 && Math.abs(z.z - o.z) < 1.15) z.lento = 6; continue; }
-			const j = p.jugadores.find((q) => q.id === o.de) ?? null;
-			let n = 0;
-			for (const z of [...p.muertos]) if (Math.abs(z.x - o.x) < 1.15 && Math.abs(z.z - o.z) < 1.15) { n++; z.lento = 30; herir(p, z, ABROJOS.dano * (j ? fuerza(j) : 1), j, { ix: 0, iz: 0, aturde: 0, congela: 0, tipo: 8, y: 0.3 }); }
-			if (n) { o.enfria = ABROJOS.cada; o.vida -= n; if (o.vida <= 0) { p.obras = p.obras.filter((q) => q !== o); avisar(p, 'rota', o.id, 1, o.x, 0, o.z); } }
-		} else if (o.clase === 'puchero') {
-			if ((p.t + o.id) % PUCHERO.cada) continue; const de = p.jugadores.find((q) => q.id === o.de) ?? null; let n = 0;
-			for (const q of p.jugadores) if (dePie(q) && q.vida < q.vidaMax && Math.hypot(q.x - o.x, q.z - o.z) < PUCHERO.radio) { n++; curar(p, q, PUCHERO.cura, de, (p.t + o.id) % 60 !== 0); }
-			if (n) { o.vida -= n * PUCHERO.gasta; if (o.vida <= 0) { p.obras = p.obras.filter((q) => q !== o); p.sucio = true; avisar(p, 'rota', o.id, TODAS_OBRAS.indexOf(o.clase), o.x, 0, o.z); } }
-		} else if (o.clase === 'trampa') {
-			const de = p.jugadores.find((q) => q.id === o.de) ?? p.jugadores[0]; if (o.enfria > 0 || !de) continue;
-			const l = p.muertos.filter((z) => z.sale <= 0 && z.red <= 0 && Math.hypot(z.x - o.x, z.z - o.z) < TRAMPA.radio); if (!l.some((z) => Math.abs(z.x - o.x) < 0.95 && Math.abs(z.z - o.z) < 0.95)) continue;
-			avisar(p, 'red', de.id, 0, o.x, 0, o.z, TRAMPA.radio); for (const z of l) { llevar(z, o.x, o.z, 0.6); amarrar(p, z, TRAMPA.amarra, de); }
-			o.enfria = TRAMPA.vuelve; o.vida -= 10; if (o.vida <= 0) { p.obras = p.obras.filter((q) => q !== o); avisar(p, 'rota', o.id, TODAS_OBRAS.indexOf(o.clase), o.x, 0, o.z); }
-		} else if (o.clase === 'reflector') {
-			if ((p.t + o.id) % 6) continue; const fx = -Math.sin(o.giro), fz = -Math.cos(o.giro);
-			for (const z of p.muertos) { const dx = z.x - o.x, dz = z.z - o.z, d = Math.hypot(dx, dz) || 1; if (d < REFLECTOR.largo && (d < 1.4 || (dx * fx + dz * fz) / d > Math.cos(REFLECTOR.arco)) && p.mundo.rayo(o.x, 1.5, o.z, dx / d, 0, dz / d, d).caja === null) z.alumbra = 12; }
-		} else if (o.clase === 'torreta') {
-			const j = p.jugadores.find((q) => q.id === o.de) ?? null;
-			let m: Muerto | null = null, d: number = TORRETA.alcance * (j && conRama(j, 'e7') ? 1.3 : 1);
-			for (const z of p.muertos) { const l = Math.hypot(z.x - o.x, z.z - o.z); if (l < d && z.sale <= 20 && p.mundo.ve(o.x, o.z, z.x, z.z, 1.1)) { d = l; m = z; } }
-			if (!m) { o.giro += 0.004; continue; }
-			const meta = Math.atan2(-(m.x - o.x), -(m.z - o.z)), dg = Math.atan2(Math.sin(meta - o.giro), Math.cos(meta - o.giro));
-			o.giro += Math.max(-TORRETA.gira, Math.min(TORRETA.gira, dg));
-			if (o.enfria > 0 || Math.abs(dg) > 0.2) continue;
-			const elec = j?.oficio === 'electricista'; o.tiros = (o.tiros ?? 0) + 1;
-			o.enfria = Math.round(TORRETA.cada / o.rapida / (o.carga > 0 ? 2.2 : 1));
-			const l = d || 1, dx = (m.x - o.x) / l, dz = (m.z - o.z) / l;
-			herir(p, m, TORRETA.dano * (elec ? 1.3 : 1) * (j ? 1 + 0.1 * tiene(j, 'filo') : 1), j, { ix: dx * 0.8, iz: dz * 0.8, aturde: 2, congela: 0, tipo: 7, dx, dz });
-			avisar(p, 'torreta', o.id, o.carga > 0 ? 1 : 0, m.x, MUERTOS[m.clase].alto * 0.6, m.z);
-			if (j && conRama(j, 'e9') && o.tiros % 12 === 0) saltar(p, j, m, 4, 20, 20, o.x, o.z);
-		}
-	}
-}
 function vuelos(p: Partida) {
 	for (const v of [...p.vuelos]) {
 		v.vive--; v.x += v.vx * DT; v.y += v.vy * DT; v.z += v.vz * DT;

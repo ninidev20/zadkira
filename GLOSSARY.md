@@ -23,7 +23,8 @@
 - **Juego:** uno de los tres de la Feria (Sillas voladoras, Tagadá, Tiro al blanco). Se **prende** con clavos, corre un rato y se **enfría**. En el código están en `juegos.ts`; lo que se ve, en `ruedo.ts`.
 - **Candela:** el fuego que deja El Diablico. Quema a la gente, no a los muertos; la Cortina la apaga.
 - **A ritmo:** un muerto que oye a un Tamborero: corre y pega más rápido.
-- **Obra:** lo que se construye: barricada, abrojos, torreta, reflector, Sancocho o Trampa. En el código, el Sancocho es `puchero`.
+- **Obra:** lo que se construye. La Barricada es de todos y cada clase tiene tres suyas (`OBRAS_DE`). En el código, el Sancocho es `puchero`. **Tope:** cuántas de esa obra puedes tener a la vez. **Recoger:** quitar lo puesto y recuperar sus clavos.
+- **Cuerpo:** mujer u hombre; se escoge por clase y viaja con la ropa. **Natural:** el que sale si no escoges.
 - **Clavos:** lo que se gana y se gasta en obras.
 - **Mejora:** una de tres al acabar cada campanada; dura la noche.
 - **Muerto:** el enemigo. Clases: Tieso, Apurao, Soplón, Lapidao, Matojo, Toldero, Globero, Tamborero y los jefes Don Pala, El Capitán, La Tulivieja y El Diablico.

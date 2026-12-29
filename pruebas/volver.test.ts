@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import { equipoSano } from '../src/nucleo/armas';
 import { CUADERNO } from '../src/nucleo/cuaderno';
-import { LISTA_MUERTOS, LISTA_OBRAS, LISTA_OFICIOS } from '../src/nucleo/datos';
+import { LISTA_MUERTOS, TODAS_OBRAS, LISTA_OFICIOS } from '../src/nucleo/datos';
 import { cerca, fechaDe, LISTA_LOGROS, LOGROS, logro, nocheDelDia, nocheNueva, ropero, type Noche } from '../src/nucleo/logros';
 import { LISTA_MAPAS } from '../src/nucleo/mundo';
 import { anotar, cerrarNoche, equipoDe, llevaDe, marcaDe, progresoNuevo, progresoSano, tocaFinal, vestirse, type Progreso } from '../src/nucleo/progreso';
@@ -25,7 +25,7 @@ describe('logros', () => {
 	});
 	test('todos se pueden lograr', () => {
 		const p = progresoNuevo(); for (const o of LISTA_OFICIOS) p.xp[o] = 99999; p.armas.mazo = 5; const todos = Object.fromEntries(LISTA_MUERTOS.map((c) => [c, 90]));
-		for (const [i, mapa] of LISTA_MAPAS.entries()) for (const modo of ['noche', 'procesion', 'desvelo'] as const) juega(p, { mapa, reglas: { modo, dureza: i % 2 ? 'normal' : 'brava' }, oficio: LISTA_OFICIOS[i], gana: modo !== 'desvelo', llego: modo === 'desvelo' ? 30 : 8, bajas: 100, cayeron: todos, obras: [...LISTA_OBRAS], levanto: 3, juegos: [0, 1, 2], gente: 3, dia: `2026-12-${10 + i * 3 + ['noche', 'procesion', 'desvelo'].indexOf(modo)}` });
+		for (const [i, mapa] of LISTA_MAPAS.entries()) for (const modo of ['noche', 'procesion', 'desvelo'] as const) juega(p, { mapa, reglas: { modo, dureza: i % 2 ? 'normal' : 'brava' }, oficio: LISTA_OFICIOS[i], gana: modo !== 'desvelo', llego: modo === 'desvelo' ? 30 : 8, bajas: 100, cayeron: todos, obras: [...TODAS_OBRAS], levanto: 3, juegos: [0, 1, 2], gente: 3, dia: `2026-12-${10 + i * 3 + ['noche', 'procesion', 'desvelo'].indexOf(modo)}` });
 		for (const [i, mapa] of LISTA_MAPAS.entries()) juega(p, { mapa, reglas: { modo: 'noche', dureza: 'brava' }, oficio: LISTA_OFICIOS[2 + i], gana: true, llego: 8 }); expect(LISTA_LOGROS.filter((k) => !p.hoja.logros.includes(k))).toEqual([]);
 		expect(cerca(llevaDe(p), nocheNueva('plaza', { modo: 'noche', dureza: 'normal' }, 'herrera'))).toBeNull();
 	});
@@ -59,7 +59,7 @@ describe('el que anota', () => {
 	test('cuenta lo que hiciste tú y no lo de los demás', () => {
 		const p = crearPartida(new Mundo(MAPAS.feria()), 3), yo = meter(p, 'Yo', 'curandera'), otro = meter(p, 'Otro', 'herrera'), a = new Anota(); a.empieza(p, yo); yo.x = yo.z = 0;
 		a.evento(p, yo, e('muere', 1, LISTA_MUERTOS.indexOf('globero'))); a.evento(p, yo, e('prende', yo.id, 1)); a.evento(p, yo, e('prende', otro.id, 2)); a.evento(p, yo, e('pone', 0, 0, 1, 1)); a.evento(p, yo, e('pone', 0, 1, 30, 1)); a.evento(p, yo, e('tumba', otro.id)); a.evento(p, yo, e('levanta', otro.id, 0, 1, 0)); a.evento(p, yo, e('tumba', yo.id));
-		p.fase = 'pelea'; p.farol.vida = p.farol.max * 0.4; a.tic(p); p.farol.vida = p.farol.max; a.tic(p); const n = a.cierra(p, yo); expect(n).toMatchObject({ cayeron: { globero: 1 }, juegos: [1], levanto: 1, caidas: 1, gente: 1, gana: false }); expect(n.obras).toEqual([LISTA_OBRAS[0]]); expect(n.farol).toBeCloseTo(0.4);
+		p.fase = 'pelea'; p.farol.vida = p.farol.max * 0.4; a.tic(p); p.farol.vida = p.farol.max; a.tic(p); const n = a.cierra(p, yo); expect(n).toMatchObject({ cayeron: { globero: 1 }, juegos: [1], levanto: 1, caidas: 1, gente: 1, gana: false }); expect(n.obras).toEqual([TODAS_OBRAS[0]]); expect(n.farol).toBeCloseTo(0.4);
 	});
 	test('una noche seguida a medias no da los que piden la noche entera', () => { const p = crearPartida(new Mundo(MAPAS.plaza()), 3), yo = meter(p, 'Yo', 'herrera'), a = new Anota(); a.empieza(p, yo, '', true); p.fase = 'gana'; const l = cerrarNoche(progresoNuevo(), a.cierra(p, yo)); expect(l).not.toContain('depie'); expect(l).not.toContain('intacto'); });
 });

@@ -2,7 +2,7 @@ import { ARMAS, armasDe } from '../src/nucleo/armas';
 // Las reglas: lo que tiene que pasar siempre, sin pantalla.
 import { describe, expect, test } from 'bun:test';
 import { Bot, MANOS } from '../src/nucleo/bot';
-import { CLAVOS, FAROL, LISTA_OBRAS, MUERTOS, OBRAS, OFICIOS, OLEADAS, PREPARA, TICS, TORRETA, TUMBADO, VIVOS, type Oficio, LISTA_OFICIOS } from '../src/nucleo/datos';
+import { CLAVOS, FAROL, MUERTOS, OBRAS, OFICIOS, OLEADAS, PREPARA, TICS, TORRETA, TUMBADO, VIVOS, type Oficio, LISTA_OFICIOS, OBRAS_DE } from '../src/nucleo/datos';
 import { LISTA_MEJORAS, mejora, sortear } from '../src/nucleo/mejoras';
 import { Azar } from '../src/nucleo/azar';
 import { Mundo, plaza } from '../src/nucleo/mundo';
@@ -30,7 +30,7 @@ describe('obras', () => {
 	});
 	test('sin clavos no se puede', () => { const { p, j } = nueva(); j.clavos = 0; j.x = 0; j.z = 8; const [x, z] = cuadrar('torreta', 0, 6, 0); expect(noPone(p, j, 'torreta', x, z, 0)).not.toBe(''); });
 	test('la torreta dispara sola', () => { const { p, j } = nueva('electricista'); j.clavos = 999; j.x = 6; j.z = 10; const [x, z] = cuadrar('torreta', 6, 8, 0); poner(p, j, 'torreta', x, z, 0); pelea(p); p.muertos.length = 1; j.x = -15; j.z = 15; const m = plantar(p, 6, 8 - TORRETA.alcance * 0.6), v = m.vida; tics(p, 120); expect(m.vida).toBeLessThan(v); });
-	test('al electricista la torreta le sale más barata', () => { const a = nueva('herrera').j, b = nueva('electricista').j; expect(precio(b, 'torreta')).toBeLessThan(precio(a, 'torreta')); });
+	test('a la herrera la barricada le sale a mitad de precio', () => { expect(precio(nueva('herrera').j, 'barricada') * 2).toBe(precio(nueva('electricista').j, 'barricada')); });
 });
 describe('la noche', () => {
 	test('ocho campanadas y Don Pala solo en la última', () => { expect(OLEADAS.length).toBe(8); expect(OLEADAS.filter((o) => o.muertos.pala).length).toBe(1); expect(OLEADAS[7].muertos.pala).toBe(1); });
@@ -47,4 +47,4 @@ describe('mejoras', () => {
 	test('siempre salen del oficio o de todos, y no pasan del tope', () => { const z = new Azar(5); for (const o of LISTA_OFICIOS) for (let i = 0; i < 200; i++) { const l = sortear(z, o, { filo: mejora('filo').max }, ARMAS[armasDe(o)[0]].tipo); expect(l).not.toContain('filo'); expect(l.some((k) => mejora(k).de === o || mejora(k).arma)).toBe(true); for (const k of l) expect([undefined, o]).toContain(mejora(k).de as never); } });
 	test('los textos caben en su carta', () => { for (const k of LISTA_MEJORAS) { expect(mejora(k).nombre.length).toBeLessThanOrEqual(24); expect(mejora(k).que.length).toBeLessThanOrEqual(40); } });
 });
-test('los números no se contradicen', () => { for (const c of LISTA_OBRAS) expect(OBRAS[c].precio).toBeGreaterThan(0); for (const m of Object.values(MUERTOS)) expect(m.avisa).toBeGreaterThanOrEqual(12); expect(OFICIOS.herrera.vida).toBeGreaterThan(OFICIOS.electricista.vida); expect(FAROL.vida).toBeGreaterThan(100); expect(TICS).toBe(60); });
+test('los números no se contradicen', () => { for (const c of LISTA_OFICIOS.flatMap((o) => OBRAS_DE[o])) expect(OBRAS[c].precio).toBeGreaterThan(0); for (const m of Object.values(MUERTOS)) expect(m.avisa).toBeGreaterThanOrEqual(12); expect(OFICIOS.herrera.vida).toBeGreaterThan(OFICIOS.electricista.vida); expect(FAROL.vida).toBeGreaterThan(100); expect(TICS).toBe(60); });

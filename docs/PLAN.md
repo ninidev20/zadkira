@@ -9,7 +9,7 @@ Se paga una vez y te llevas esto:
 
 | Qué | La demo gratis ° | El juego completo | Ya se juega |
 | --- | --- | --- | --- |
-| Clases, cada una con su papel | 2 | 6 ° | 6 |
+| Clases, cada una con su papel, de mujer o de hombre | 2 | 6 ° | 6 |
 | Armas, cada una pelea distinto | 6 | 18 ° | 18 |
 | Modificaciones que cambian el arma | 8 | 20 ° | 20 |
 | Mejoras del árbol de clase | 18 | 54 ° | 54 |
@@ -18,7 +18,7 @@ Se paga una vez y te llevas esto:
 | Muertos distintos, sin contar jefes | 4 | 8 ° | 8 |
 | Modos | Noche | 3 °: Noche, Desvelo y Procesión | 3 |
 | Dificultades | 2 | 3 ° | 3 |
-| Obras para defenderte | 3 | 6 ° | 6 |
+| Obras para defenderte | 7 | 19 ° | 19 |
 | Mejoras que salen en la noche | todas las de sus clases | 40 ° | 40 |
 | Con quién | solo, con amigos o con gente al azar, hasta 4 | lo mismo, y tus amigos juegan contigo cualquier mapa sin comprarlo | encendido, en pruebas |
 
@@ -48,7 +48,7 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 
 ### ✓ 0.4 · El primer rato
 - **Entra:** la primera campanada como maestra: enseña a caminar, construir, pegar, usar los poderes y esquivar jugando, sin reloj, y se puede saltar; cambiar las teclas y el lado de los botones; guardar una noche a medias; llevarse una copia de lo ganado a otro navegador.
-- **Lista cuando:** la guía se termina de principio a fin haciendo cada cosa, y cerrar la pestaña no quita la noche. Que alguien nuevo la entienda sin preguntar se comprueba con gente en la 0.15.
+- **Lista cuando:** la guía se termina de principio a fin haciendo cada cosa, y cerrar la pestaña no quita la noche. Que alguien nuevo la entienda sin preguntar se comprueba con gente en la 0.16.
 
 ### ✓ 0.5 · Procesión
 - **Entra:** el farol sale de su pedestal a prender siete altares y vuelve con el jefe del mapa encima. Lo lleva un vecino, despacio y solo si lo acompañan, o alguien del grupo, más rápido pero sin poder pelear: solo alzarlo para apartarlos °. Lo construido se recoge en cada altar y devuelve casi todos los clavos °. La ruta cambia cada noche. En los dos mapas.
@@ -56,7 +56,7 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 
 ### ✓ 0.6 · Que suene
 - **Entra:** una música por mapa que crece con el peligro, otra para la Procesión, un tema para cada jefe, voces de los muertos por clase, ambiente (grillos, mar, viento y cosas lejos) y volumen aparte para música, efectos y ambiente. Todo fabricado por código, sin descargas.
-- **Lista cuando:** cada voz es distinta al medirla, lo de atrás suena tapado, el farol se oye sufrir y nada satura. Que guste se comprueba oyéndolo: el dueño primero, y gente en la 0.15.
+- **Lista cuando:** cada voz es distinta al medirla, lo de atrás suena tapado, el farol se oye sufrir y nada satura. Que guste se comprueba oyéndolo: el dueño primero, y gente en la 0.16.
 
 ### ✓ 0.7 · El Pescador
 - **Entra:** la cuarta clase. Amarra y junta: Arpón, Remo y Atarraya; Red y Ola; nueve mejoras en tres ramas; cuatro modificaciones nuevas, solo para él.
@@ -103,7 +103,14 @@ Lo pidió el dueño el 28 dic 2026: que se pueda jugar solo, con amigos o con ge
 - **Lista cuando:** se puede jugar la demo, comprar de prueba y seguir la misma partida sin recargar.
 - **Espera el sí del dueño:** encender el cobro.
 
-### 0.15 · Prueba abierta
+### ✓ 0.15 · Cada quien con lo suyo
+- **Entra:** lo que pidió el dueño al jugarla el 29 dic 2026: más mujeres, más defensas, poder recogerlas y moverlas, y que cada clase construya cosas distintas.
+- **Quedó así °:** cada clase se juega de mujer o de hombre, y su nombre concuerda. Son doce figuras que se distinguen de lejos y de espaldas por el pelo, la barba, el cuerpo o la ropa. Los compañeros del juego también son de los dos. Todos construyen Barricadas, y cada clase suma tres obras que solo ella hace: dieciocho distintas. Caben hasta 20 barricadas jugando solo y de dos a diez de cada una de las demás; con más gente se reparten, para que la noche no se gane sola. Lo puesto se recoge y devuelve sus clavos: todos antes de la campana, tres cuartos en plena pelea, según lo sano que esté. El contador dice cuántas llevas y por qué no puedes poner más.
+- **Medido:** solo y con el arma sin mejorar, cada clase gana entre 5 y 8 de cada 10 noches en Normal, con jugadores simulados.
+- **Falta:** saber con gente si alguna clase se siente más débil.
+- **Lista cuando:** cualquier clase puede defender sola el farol, y de lejos sabes quién es quién.
+
+### 0.16 · Prueba abierta
 - **Entra:** gente de verdad jugando la demo: dificultad, precios del taller y dónde se aburren o se van, contado sin guardar quién es nadie.
 - **Lista cuando:** la mayoría termina la primera noche y vuelve a jugar.
 
@@ -121,6 +128,18 @@ Lo pidió el dueño el 28 dic 2026: que se pueda jugar solo, con amigos o con ge
 | Pescador ✓ | Amarra y junta | Arpón, Remo, Atarraya | Red y Ola | Nudos, Marea, Faena |
 | Bombera ✓ | Provoca y protege | Hacha, Manguera, Extintor | Sirena y Cortina | Rescate, Agua, Hacha |
 | Cocinero ✓ | Alimenta y distrae | Sartén, Cuchillos, Paila | Carnada y Sazón | Sazón, Carnada, Cuchillo |
+
+## Lo que construye cada quien
+Todos ponen Barricadas. Lo demás es de cada clase °:
+
+| Clase | Sus tres obras |
+| --- | --- |
+| Herrera o Herrero | Reja (corta a quien le pega), Abrojos, Martinete (un mazo que cae solo) |
+| Electricista | Torreta, Bobina (rayos a su alrededor), Reflector |
+| Curandera o Curandero | Panal (avispas que envenenan), Incensario (duerme), Catre (cura) |
+| Pescadora o Pescador | Garfio (los jala), Trampa, Jabón (resbalan) |
+| Bombera o Bombero | Hidrante (los empuja), Muñeco (los distrae), Espuma (los congela) |
+| Cocinera o Cocinero | Tanque de gas (explota), Aceite (arde), Sancocho (cura) |
 
 ## Modos
 1. **Noche:** ocho campanadas y un jefe. De 5 a 8 minutos.

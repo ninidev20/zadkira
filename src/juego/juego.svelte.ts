@@ -1,7 +1,8 @@
 // Junta todo: lee los controles, avanza la partida, mueve la cámara, dibuja, suena y le cuenta a la interfaz.
 import { empezoPartida } from './latido';
 import { huesosNuevos, enArma, enHueso, posarMuerto, posarPersona } from '../motor/animar';
-import { altar, ancla, escudo, farolito, frasco, H, herradura, malla, matojo, MOLDES, muerto, obra as moldeObra, ola, pala, plato, paletaMuerto, persona, piedra, vecino } from '../motor/figuras';
+import { altar, ancla, escudo, farolito, frasco, H, herradura, malla, matojo, MOLDES, muerto, ola, pala, plato, paletaMuerto, persona, piedra, vecino } from '../motor/figuras';
+import { obra as moldeObra } from '../motor/obras';
 import { escala, giroXYZ, hacia, mezclar, topar } from '../motor/mates';
 import { HUESOS, Pintor, Quads, type Escena, type Figura, type Finura, type Luz, type Malla } from '../motor/pintor';
 import { DIBUJO } from '../motor/pixeles';
@@ -12,15 +13,16 @@ import { vestirFeria } from '../motor/feria';
 import { espalda, paletaDe } from '../motor/ropa';
 import { LISTA_ESPALDAS, type ClaveEspalda, type Ropa } from '../nucleo/ropa';
 import { LISTA_ARMAS, type ClaveArma, type Equipo } from '../nucleo/armas';
-import { Bot, completar, MANOS, nombreBot } from '../nucleo/bot';
-import { CUERPO, ESQUIVE, GLOBOS, PREPARA, PUCHERO, REFLECTOR, TOLDO, LISTA_MUERTOS, LISTA_OBRAS, LISTA_OFICIOS, OFICIOS, MUERTOS, OBRAS, TODAS_OBRAS, esJefe, TICS, TUMBADO, type ClaseMuerto, type Oficio } from '../nucleo/datos';
+import { Bot, completar, equipoBot, MANOS, nombreBot } from '../nucleo/bot';
+import { CUERPO, ESQUIVE, GLOBOS, PREPARA, PUCHERO, REFLECTOR, TOLDO, LISTA_MUERTOS, OBRAS_DE, GARFIO, BOBINA, HIDRANTE, MARTINETE, MUNECO, PANAL, TANQUE, TORRETA, RECOGE, INCENSARIO, CATRE, LISTA_OFICIOS, OFICIOS, MUERTOS, OBRAS, TODAS_OBRAS, esJefe, TICS, TUMBADO, GENEROS, generoDe, nombreDe, type ClaseMuerto, type ClaseObra, type Genero, type Oficio } from '../nucleo/datos';
 import { mejora, type ClaveMejora } from '../nucleo/mejoras';
 import { MAPAS, Mundo, type ClaveMapa, type DatosMapa } from '../nucleo/mundo';
 import { SENAS, type ClaveModo, type Dureza, type Reglas } from '../nucleo/modos';
 import { carga, enProcesion } from '../nucleo/procesion';
 import { cerca, fechaDe, nocheDelDia, type ClaveLogro } from '../nucleo/logros';
-import { llevaDe, tocaFinal, anotar, cerrarNoche, equipoDe, marcaDe, nivelClase, paga, progresoLleno, progresoNuevo, type Marca, type Progreso } from '../nucleo/progreso';
-import { armaDe, avanzar, cargador, cargas, crearPartida, cuadrar, dePie, enAbanico, espera2, espera3, golpesDe, jefeDeOleada, meter, noPone, oleadaDe, precio, puertasDe, quedan, QUIETO, recarga, tocados, topeObra, total, type Entrada, type Evento, type Jugador, type Nube, type Partida } from '../nucleo/partida';
+import { llevaDe, tocaFinal, anotar, cerrarNoche, equipoDe, marcaDe, nivelClase, paga, progresoLleno, progresoNuevo, vestirse, type Marca, type Progreso } from '../nucleo/progreso';
+import { armaDe, avanzar, cargador, cargas, crearPartida, dePie, enAbanico, espera2, espera3, golpesDe, jefeDeOleada, meter, oleadaDe, puertasDe, quedan, QUIETO, recarga, tocados, total, type Entrada, type Evento, type Jugador, type Nube, type Obra, type Partida } from '../nucleo/partida';
+import { cuadrar, cuantasTiene, estalla, miraObra, noPone, plana, precio, topeObra } from '../nucleo/obras';
 import { aRitmo, sacarMuerto, type Muerto } from '../nucleo/muertos';
 import { JUEGOS, LISTA_JUEGOS } from '../nucleo/juegos';
 import { SALTO } from '../nucleo/jefe';
@@ -50,11 +52,11 @@ export interface Hud {
 	farol: number; oleada: number; de: number; fase: Partida['fase']; reloj: number; quedan: number; puertas: { nombre: string; ang: number }[];
 	clavos: number; balas: number; cargador: number; recarga: number; e2: number; e3: number; cargas: number; tope: number;
 	ofrece: { k: ClaveMejora; nombre: string; que: string; tiene: number; max: number }[]; mias: { nombre: string; n: number }[];
-	obra: number; obras: { nombre: string; precio: number; hay: number; tope: number; no: boolean }[]; noObra: string;
+	obra: number; obras: { clase: Exclude<ClaseObra, 'barril'> | 'recoger'; nombre: string; precio: number; hay: number; tope: number; no: boolean }[]; noObra: string;
 	jefe: { nombre: string; vida: number; rendido: boolean } | null; peligros: number[]; mira: boolean; listo: boolean; consejo: string; /** Por cuál paso de la guía va, o -1. */ paso: number; pasos: number; sinPrisa: boolean; soplan: boolean;
 	gente: { nombre: string; oficio: Oficio; vida: number; caido: boolean; bot: boolean; /** Lo que acaba de decir. */ sena: string }[]; /** Hacia dónde está quien llama. */ llaman: number[]; /** Solo en Procesión. */ marcha: HudMarcha | null; /** Solo en la Feria, con uno al lado. */ juego: HudJuego | null;
 }
-export interface Final { gana: boolean; oleada: number; bajas: number; tiempo: number; porque: 'farol' | 'gente' | 'sueno' | ''; de: number; donde: string; como: Reglas; mejor: boolean; /** Lo que te llevas de esta noche. */ hierro: number; xp: number; nivel: number; subio: boolean; logros: ClaveLogro[]; /** El que falta más poco. */ cerca: { k: ClaveLogro; va: number; pide: number } | null; /** Acaba de completar los cuatro mapas. */ final: boolean; /** Era la noche del día. */ dia: boolean; gente: { nombre: string; oficio: Oficio; bajas: number; yo: boolean }[] }
+export interface Final { gana: boolean; oleada: number; bajas: number; tiempo: number; porque: 'farol' | 'gente' | 'sueno' | ''; de: number; donde: string; como: Reglas; mejor: boolean; /** Lo que te llevas de esta noche. */ hierro: number; xp: number; nivel: number; subio: boolean; logros: ClaveLogro[]; /** El que falta más poco. */ cerca: { k: ClaveLogro; va: number; pide: number } | null; /** Acaba de completar los cuatro mapas. */ final: boolean; /** Era la noche del día. */ dia: boolean; gente: { nombre: string; clase: string; bajas: number; yo: boolean }[] }
 interface Actor { x: number; z: number; giro: number; mira: number; fase: number; corre: number; dx: number; dz: number; b: Float32Array; arma: Float32Array; duele: number; golpe: number; tras: number; tiro: number; visto: number; tumba: number; atacando: number; paso: number }
 export const FINURAS: Record<'minima' | 'baja' | 'media' | 'alta', Finura & { dpr: number; chispas: number }> = { minima: { luces: 4, sombras: 0, dpr: 0.55, chispas: 0.3 }, baja: { luces: 4, sombras: 0, dpr: 0.85, chispas: 0.5 }, media: { luces: 8, sombras: 1024, dpr: 1.3, chispas: 0.8 }, alta: { luces: 8, sombras: 2048, dpr: 2, chispas: 1 } };
 const VACIO: Hud = { arma: 'mazo', tiro: false, vida: 1, vidaMax: 1, tumbado: 0, ayuda: 0, velas: 1, farol: 1, oleada: 1, de: 8, fase: 'prepara', reloj: 0, quedan: 0, puertas: [], clavos: 0, balas: 0, cargador: 1, recarga: 0, e2: 0, e3: 0, cargas: 2, tope: 2, ofrece: [], mias: [], obra: 0, obras: [], noObra: '', jefe: null, peligros: [], mira: false, listo: false, consejo: '', paso: -1, pasos: PASOS.length, sinPrisa: false, soplan: false, gente: [], llaman: [], marcha: null, juego: null };
@@ -110,7 +112,7 @@ export class Juego {
 	mundo = new Mundo(MAPAS.plaza());
 	private bots: Bot[] = [];
 	private pintor!: Pintor; private lienzo!: HTMLCanvasElement;
-	private mallas = {} as { plaza: Malla; persona: Record<Oficio, Malla>; espalda: Record<ClaveEspalda, Malla>; arma: Record<ClaveArma, Malla>; frasco: Malla; malla: Malla; ola: Malla; plato: Malla; muerto: Record<ClaseMuerto, Malla>; pala: Malla; ancla: Malla; mata: Malla; escudo: Malla; obra: Malla[]; herradura: Malla; piedra: Malla } & Mallas;
+	private mallas = {} as { plaza: Malla; persona: Record<Oficio, Record<Genero, Malla>>; espalda: Record<ClaveEspalda, Malla>; arma: Record<ClaveArma, Malla>; frasco: Malla; malla: Malla; ola: Malla; plato: Malla; muerto: Record<ClaseMuerto, Malla>; pala: Malla; ancla: Malla; mata: Malla; escudo: Malla; obra: Malla[]; herradura: Malla; piedra: Malla } & Mallas;
 	private faroles: { x: number; y: number; z: number }[] = [];
 	readonly efectos = new Efectos(); private marcha = new Marcha(); private anota = new Anota(); private ruedo = new Ruedo(); private carga = false;
 	private actores = new Map<number, Actor>(); private antes = new Map<number, { x: number; z: number }>();
@@ -120,7 +122,7 @@ export class Juego {
 	private cam = { x: 0, y: 2.4, z: 10, giro: 0, alza: -0.1, ladeo: 0, fov: 1.05 }; private susto = 0; private patada = 0; private lejos = 4.6;
 	private pedido: Pedido | null = null; private puntoY = 0; private apuntado: Muerto | null = null; private tarda = 0;
 	/** Obra que está por poner: 0 ninguna. */
-	private construye = 0; private volteo = 0; private plano = { x: 0, z: 0, g: 0, no: '' }; private repite = 0;
+	private construye = 0; private volteo = 0; private plano = { x: 0, z: 0, g: 0, no: '' }; /** La obra que se levantaría y los clavos que devuelve. */ private recoge = 0; private devuelve = 0; private mazos = new Map<number, number>(); private repite = 0;
 	private elige = -1; private quiereListo = false;
 	private alba = 0; private llama = 1; private sonado = new Map<string, number>(); private aviso = 0; private sopla = 0;
 	private anduvo = 0; private puso = 0; private pego = 0;
@@ -170,6 +172,10 @@ export class Juego {
 			});
 		} catch { this.red = 'No se pudo llegar al servidor'; }
 	}
+	/** Cada clase es de mujer o de hombre, y se llama así. */
+	cuerpo(o: Oficio = this.ajustes.oficio) { return generoDe(o, this.mio.hoja.ropa[o]); }
+	clase(o: Oficio = this.ajustes.oficio) { return nombreDe(o, this.mio.hoja.ropa[o]); }
+	cambiarCuerpo(g: Genero) { vestirse(this.mio, this.ajustes.oficio, { cuerpo: g }); this.vestir(); }
 	cambiarOficio(o: Oficio) { if (!this.abierto({ oficio: o })) { this.ofrece = true; return; } this.ajustes.oficio = o; this.guardar(); this.linea?.oficio(o, this.equipo(), this.ajustes.nombre); }
 	/** Cambia tu nombre estando ya en la sala. */
 	llamarse() { this.cambiarOficio(this.ajustes.oficio); }
@@ -195,7 +201,7 @@ export class Juego {
 	private cambiar(m: DeAlla & { q: 'cambia' }) {
 		const p = this.p; if (!this.enLinea) return; p.jugadores = p.jugadores.filter((j) => j === this.yo || m.gente.some((g) => g.id === j.id));
 		for (const g of m.gente) if (!p.jugadores.some((j) => j.id === g.id)) { const j = meter(p, g.nombre, g.oficio, g.bot, g.equipo); j.id = g.id; }
-		const g = m.gente.find((q) => q.id === m.llega); if (g) { this.avisarGrande(`Llegó ${g.nombre}`, OFICIOS[g.oficio].nombre); this.suena('campanita', 0.6); }
+		const g = m.gente.find((q) => q.id === m.llega); if (g) { this.avisarGrande(`Llegó ${g.nombre}`, nombreDe(g.oficio, g.equipo.ropa)); this.suena('campanita', 0.6); }
 	}
 	/** Panel de señas abierto, y lo último que dijo cada quien. */
 	senando = $state(false); private dichas = new Map<number, { n: number; hasta: number }>();
@@ -212,7 +218,7 @@ export class Juego {
 		if (!gl) throw new Error('Sin WebGL');
 		this.pintor = new Pintor(gl);
 		const p = this.pintor, m = this.mallas; this.vestido = ''; this.ponerMapa(this.mundo.datos.id);
-		m.persona = Object.fromEntries(LISTA_OFICIOS.map((o) => [o, p.malla(persona(o))])) as Record<Oficio, Malla>; m.espalda = Object.fromEntries(LISTA_ESPALDAS.map((k) => [k, p.malla(espalda(k))])) as Record<ClaveEspalda, Malla>; m.arma = Object.fromEntries(LISTA_ARMAS.map((k) => [k, p.malla(MOLDES[k]())])) as Record<ClaveArma, Malla>; m.frasco = p.malla(frasco()); m.malla = p.malla(malla()); m.plato = p.malla(plato()); m.ola = p.malla(ola());
+		m.persona = Object.fromEntries(LISTA_OFICIOS.map((o) => [o, Object.fromEntries(GENEROS.map((g) => [g, p.malla(persona(o, g))]))])) as Record<Oficio, Record<Genero, Malla>>; m.espalda = Object.fromEntries(LISTA_ESPALDAS.map((k) => [k, p.malla(espalda(k))])) as Record<ClaveEspalda, Malla>; m.arma = Object.fromEntries(LISTA_ARMAS.map((k) => [k, p.malla(MOLDES[k]())])) as Record<ClaveArma, Malla>; m.frasco = p.malla(frasco()); m.malla = p.malla(malla()); m.plato = p.malla(plato()); m.ola = p.malla(ola());
 		m.muerto = Object.fromEntries(LISTA_MUERTOS.map((c) => [c, p.malla(muerto(c))])) as Record<ClaseMuerto, Malla>;
 		m.pala = p.malla(pala()); m.ancla = p.malla(ancla()); m.mata = p.malla(matojo()); m.escudo = p.malla(escudo()); m.obra = TODAS_OBRAS.map((c) => p.malla(moldeObra(c))); m.herradura = p.malla(herradura()); m.piedra = p.malla(piedra()); m.vecino = p.malla(vecino()); m.farolito = p.malla(farolito()); m.altar = p.malla(altar());
 		this.ruedo.armar((f) => p.malla(f)); this.medida.nivel = this.ajustes.calidad === 'auto' ? (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'media' : 'alta') : this.ajustes.calidad;
@@ -284,7 +290,7 @@ export class Juego {
 		despertar(); this.acomodarDemo(); this.guardar();
 		this.ponerMapa(this.ajustes.mapa); const o = this.ajustes.oficio, p = (this.p = crearPartida(this.mundo, semilla, this.reglas)); this.limpiar();
 		this.yo = meter(p, this.ajustes.nombre || 'Tú', o, false, this.equipo(o)); this.bots = [];
-		completar([o], 1 + this.ajustes.companeros, semilla % 4).forEach((q, i) => this.bots.push(new Bot(meter(p, nombreBot(q, i), q, true).id, MANOS.normal, semilla + i)));
+		completar([o], 1 + this.ajustes.companeros, semilla % 4).forEach((q, i) => this.bots.push(new Bot(meter(p, nombreBot(q, i), q, true, equipoBot(q, i)).id, MANOS.normal, semilla + i)));
 		this.linea?.cerrar(); this.linea = null; this.enLinea = false; this.entrarAPlaza(); this.anota.empieza(p, this.yo, this.dia);
 		if (!this.ajustes.guiada) { this.guia = 0; this.hecho = { ...NADA }; }
 	}
@@ -323,9 +329,20 @@ export class Juego {
 	salir() { this.dejarDia(); this.linea?.cerrar(); this.linea = null; this.enLinea = false; this.sala = null; this.red = ''; this.pantalla = 'menu'; this.controles.activo = false; this.controles.soltar(); this.acomodarDemo(); this.vitrina(); despertar(); }
 	escoger(i: number) { this.elige = i; }
 	sonarCampana() { this.quiereListo = true; }
-	/** Las obras que se pueden poner: en la demo, las tres primeras. */
-	get cuantasObras() { return this.demo && !this.linea ? DEMO.obras : LISTA_OBRAS.length; }
-	obrar(n: number) { if (n > this.cuantasObras) return; this.construye = this.construye === n ? 0 : n; this.volteo = 0; sonar('boton', 0.5); }
+	/** El humo, las abejas, el agua y lo que haga ver que una obra está trabajando. */
+	private animarObra(o: Obra) {
+		const f = this.efectos, c = this.cuadro + o.id, z = () => Math.random() - 0.5, aro = (r: number, k: [number, number, number]) => plano(this.piso, o.x, 0.024, o.z, r, r, this.t * 0.25, DIBUJO.aro, k, 0.3, 0.8);
+		if (o.clase === 'puchero') { if (c % 9 === 0) f.chispa(o.x + z() * 0.4, 0.95, o.z + z() * 0.4, 0, 0.7, 0, [0.95, 0.9, 0.8], { dib: DIBUJO.humo, a: 0.2, b: 0.7, cae: -0.5, vive: 1.1, fuerza: 0.35 }); aro(PUCHERO.radio, COLOR.verde); }
+		else if (o.clase === 'catre') aro(CATRE.radio, COLOR.verde);
+		else if (o.clase === 'incensario') { if (c % 11 === 0) f.chispa(o.x + z() * 0.3, 1.15, o.z + z() * 0.3, z() * 0.3, 0.6, z() * 0.3, [0.78, 0.6, 1], { dib: DIBUJO.humo, a: 0.18, b: 0.8, cae: -0.4, vive: 1.4, fuerza: 0.4 }); aro(INCENSARIO.radio, COLOR.violeta); }
+		else if (o.clase === 'panal') for (let i = 0; i < 3; i++) { const a = this.t * (2.4 + i * 0.7) + i * 2 + o.id, r = 0.5 + 0.12 * Math.sin(this.t * 3 + i); sprite(this.chispas, o.x + Math.cos(a) * r, 0.95 + 0.25 * Math.sin(this.t * 4 + i * 2), o.z + Math.sin(a) * r, 0.07, DIBUJO.bola, this.cam, [1, 0.78, 0.2], 1, 0.3); }
+		else if (o.clase === 'aceite') { if (c % 14 === 0) f.chispa(o.x + z() * 1.3, 0.12, o.z + z() * 1.3, 0, 0.8, 0, COLOR.naranja, { dib: DIBUJO.llama, a: 0.17, b: 0.04, cae: -1.4, suma: 0.8, vive: 0.5, gira: 0 }); }
+		else if (o.clase === 'espuma') { if (c % 26 === 0) f.chispa(o.x + z() * 1.3, 0.2, o.z + z() * 1.3, 0, 0.3, 0, [0.9, 0.97, 1], { dib: DIBUJO.humo, a: 0.16, b: 0.5, cae: -0.2, vive: 0.9, fuerza: 0.35 }); }
+		else if (o.clase === 'bobina') { if (c % 40 === 0) f.chispa(o.x, 1.66, o.z, 0, 0, 0, COLOR.cian, { dib: DIBUJO.estrella, a: 0.4, b: 0.1, suma: 1, vive: 0.12, cae: 0 }); }
+		else if (o.clase === 'hidrante' && o.carga > 0) { const x = -Math.sin(o.giro), w = -Math.cos(o.giro); for (let i = 0; i < 2; i++) f.chispa(o.x + x * 0.55, 0.95, o.z + w * 0.55, x * 11 + z() * 3, 1.6 + z(), w * 11 + z() * 3, i ? [0.85, 0.96, 1] : [0.5, 0.82, 1], { dib: i ? DIBUJO.humo : DIBUJO.bola, a: 0.2, b: 0.5, cae: 4, vive: 0.55, fuerza: 0.6 }); if (c % 14 === 0) this.suena('chorro', 0.3, o.x, o.z, 0.8, 0.12); }
+	}
+	/** Del 1 al 4, lo que construye su clase; el 5 es recoger. */
+	obrar(n: number) { if (n > RECOGE) return; this.construye = this.construye === n ? 0 : n; this.volteo = 0; sonar('boton', 0.5); }
 	voltear() { this.volteo ^= 1; }
 	/** Tomar el farol o devolvérselo al vecino. */
 	cargar() { this.carga = true; }
@@ -340,7 +357,7 @@ export class Juego {
 		a.jugadas++; if (g) a.ganadas++; a.mejor = Math.max(a.mejor, llego); this.guardar();
 		// Lo ganado se guarda siempre en lo de verdad, no en lo de prueba.
 		const o = this.yo.oficio, w = this.progreso, d = paga(llego, g, this.yo.bajas, p.reglas), mejor = anotar(w, marcaDe(this.mundo.datos.id, p.reglas), llego, g), era = nivelClase(w.xp[o]).nivel; w.hierro += d.hierro; w.xp[o] += d.xp; const n = this.anota.cierra(p, this.yo), logros = cerrarNoche(w, n), final = tocaFinal(w); if (final) w.hoja.final = true; const nivel = nivelClase(w.xp[o]).nivel; guardarProgreso($state.snapshot(w) as Progreso);
-		this.fin = { gana: g, oleada: llego, bajas: this.yo.bajas, tiempo: Math.round(p.t / TICS), porque: g ? '' : sueno ? 'sueno' : p.farol.vida <= 0 ? 'farol' : 'gente', de: total(p), donde: this.mundo.datos.nombre, como: p.reglas, mejor, ...d, nivel, subio: nivel > era, logros, cerca: cerca(llevaDe(w), n), final, dia: !!this.dia, gente: p.jugadores.map((j) => ({ nombre: j.nombre, oficio: j.oficio, bajas: j.bajas, yo: j === this.yo })) };
+		this.fin = { gana: g, oleada: llego, bajas: this.yo.bajas, tiempo: Math.round(p.t / TICS), porque: g ? '' : sueno ? 'sueno' : p.farol.vida <= 0 ? 'farol' : 'gente', de: total(p), donde: this.mundo.datos.nombre, como: p.reglas, mejor, ...d, nivel, subio: nivel > era, logros, cerca: cerca(llevaDe(w), n), final, dia: !!this.dia, gente: p.jugadores.map((j) => ({ nombre: j.nombre, clase: nombreDe(j.oficio, j.equipo.ropa), bajas: j.bajas, yo: j === this.yo })) };
 		sonar(g || sueno ? 'gana' : 'pierde', 0.9);
 		this.cierra = g ? 4.2 : 2.6;
 	}
@@ -403,10 +420,10 @@ export class Juego {
 	private leer(dt: number) {
 		const e = this.controles.leer(dt), h = this.hud;
 		if (e.senas) this.abrirSenas(); if (this.senando && this.t > this.senaHasta) this.senando = false;
-		if (e.numero && this.senando) this.hacerSena(e.numero - 1); else if (e.numero && !(this.aparato === 'control' && e.numero > 3)) { if (this.yo.ofrece.length) { if (e.numero < 4) this.elige = e.numero - 1; } else this.obrar(e.numero); }
-		if (e.construir) this.obrar(this.construye || 1); if (e.voltear) this.voltear(); if (e.cargar && !this.construye) this.cargar(); if (e.listo) this.quiereListo = true;
+		if (e.numero && this.senando) this.hacerSena(e.numero - 1); else if (e.numero) { if (this.yo.ofrece.length) { if (e.numero < 4) this.elige = e.numero - 1; } else this.obrar(e.numero); }
+		if (e.construir) this.obrar(this.construye || 1); else if (this.construye && e.recargar && this.aparato === 'control') { e.recargar = false; this.obrar(RECOGE); } if (e.voltear) this.voltear(); if (e.cargar && !this.construye) this.cargar(); if (e.listo) this.quiereListo = true;
 		if (this.construye && (e.cancelar || (e.segundo && this.aparato === 'teclado'))) { this.construye = 0; e.segundo = false; this.repite = 12; }
-		if (this.construye && h.obras[this.construye - 1]?.no && this.repite <= 0 && this.puso > 0 && this.yo.clavos < h.obras[this.construye - 1].precio) this.construye = 0;
+		if (this.construye && this.construye < RECOGE && h.obras[this.construye - 1]?.no && this.repite <= 0 && this.puso > 0 && this.yo.clavos < h.obras[this.construye - 1].precio) this.construye = 0;
 		if (this.ajustes.unaMano && !this.construye && !carga(this.p, this.yo) && dePie(this.yo)) { const q = unaMano(this.p, this.yo, this.controles.giro, e.mx, dt); this.controles.giro = q.giro; e.atacar ||= q.ataca; this.controles.alza = hacia(this.controles.alza, -0.14, 1.5, dt); }
 		this.pedido = e; this.apuntar();
 	}
@@ -428,8 +445,9 @@ export class Juego {
 		this.puntoY = r < 1.1 ? a : Math.atan2(py - CUERPO.hombro, r); this.miraA = r < 1.1 ? g : Math.atan2(-ux, -uz);
 		if (this.construye) {
 			// El plano va donde mira la cruz, sin alejarse de la mano.
-			const f = Math.min(4.4, Math.max(2, dy < -0.02 ? Math.hypot(c.x + dx * (c.y / -dy) - j.x, c.z + dz * (c.y / -dy) - j.z) : 4.4)), cl = LISTA_OBRAS[this.construye - 1], og = (Math.abs(Math.sin(g)) > Math.abs(Math.cos(g)) ? 1 : 0) ^ this.volteo, [ox, oz] = cuadrar(cl, j.x - Math.sin(g) * f, j.z - Math.cos(g) * f, og);
-			this.plano = { x: ox, z: oz, g: og, no: noPone(this.p, j, cl, ox, oz, og) };
+			const f = Math.min(4.4, Math.max(2, dy < -0.02 ? Math.hypot(c.x + dx * (c.y / -dy) - j.x, c.z + dz * (c.y / -dy) - j.z) : 4.4)), cl = OBRAS_DE[j.oficio][this.construye - 1] ?? 'barril', og = (Math.abs(Math.sin(g)) > Math.abs(Math.cos(g)) ? 1 : 0) ^ this.volteo, [ox, oz] = cuadrar(cl, j.x - Math.sin(g) * f, j.z - Math.cos(g) * f, og);
+			if (this.construye === RECOGE) { const x = j.x - Math.sin(g) * f, z = j.z - Math.cos(g) * f, q = miraObra(this.p, j, x, z); this.recoge = q.no ? 0 : q.o!.id; this.plano = { x, z, g: 0, no: q.no }; this.devuelve = q.da; }
+			else this.plano = { x: ox, z: oz, g: og, no: noPone(this.p, j, cl, ox, oz, og) };
 		}
 	}
 	private miraA = 0; private giroAntes = 0; private pide2 = 0; private pide3 = 0;
@@ -440,7 +458,7 @@ export class Juego {
 		// Con el farol en las manos, cualquier golpe es alzarlo.
 		if (carga(this.p, this.yo)) { this.construye = 0; e.habilidad = q.atacar || q.segundo || q.habilidad; return e; }
 		if (this.repite > 0) this.repite--;
-		if (this.construye) { if (q.atacar && this.repite <= 0) { this.repite = 14; e.obra = this.construye; e.ox = this.plano.x; e.oz = this.plano.z; e.og = this.plano.g; if (!this.plano.no) this.puso++; } }
+		if (this.construye) { if (q.atacar && this.repite <= 0) { this.repite = 14; e.obra = this.construye; e.ox = this.plano.x; e.oz = this.plano.z; e.og = this.plano.g; if (!this.plano.no && e.obra !== RECOGE) this.puso++; } }
 		else if (this.repite <= 0 || this.puso === 0) { e.atacar = q.atacar; if (q.atacar) this.pego++; if (q.segundo) this.pide2 = 16; if (q.habilidad) this.pide3 = 16; }
 		// Un toque corto a un poder se recuerda un momento, por si el cuerpo iba a medio golpe.
 		if (this.yo.e2 > 0) this.pide2 = 0; if (this.yo.e3 > 0) this.pide3 = 0; e.segundo = this.pide2 > 0 && this.pide2-- > 0; e.habilidad = this.pide3 > 0 && this.pide3-- > 0;
@@ -506,8 +524,13 @@ export class Juego {
 			case 'tumba': this.suena('tumba', yo ? 1 : 0.6, yo ? undefined : e.x, e.z); if (yo) { this.sacudir(0.6); this.construye = 0; this.avisarGrande('Te tumbaron', this.p.jugadores.length < 2 ? (this.yo.velas > 0 ? 'La vela te levanta: solo tienes una' : '') : 'Aguanta, que vienen por ti'); } break;
 			case 'levanta': f.onda(e.x, e.z, e.b ? 6 : 2.4, COLOR.violeta, 0.7); f.luz(e.x, 1, e.z, COLOR.violeta, 10, 0.6); f.estallar(18, e.x, 0.6, e.z, 5, COLOR.violeta, { dib: DIBUJO.llama, a: 0.22, b: 0.05, cae: -2.5, suma: 0.9, vive: 0.8, gira: 0 }); this.suena('levanta', 0.9, e.x, e.z); break;
 			case 'pone': f.estallar(10, e.x, 0.2, e.z, 2.8, COLOR.polvo, { dib: DIBUJO.humo, a: 0.3, b: 0.6, cae: -0.3, roce: 4, vive: 0.45, fuerza: 0.5 }); this.suena('pone', 0.8, e.x, e.z, 1, 0.02); break;
+			case 'recoge': f.estallar(8, e.x, 0.4, e.z, 2.6, COLOR.polvo, { dib: DIBUJO.humo, a: 0.3, b: 0.6, cae: -0.4, roce: 4, vive: 0.4, fuerza: 0.45 }); f.estallar(5, e.x, 0.7, e.z, 3, COLOR.oro, { a: 0.08, suma: 0.9, dib: DIBUJO.estrella, vive: 0.35 }); if (yo && e.b) f.numero(e.x, 1.2, e.z, e.b, COLOR.oro, 1); this.suena('recarga', 0.7, e.x, e.z, 1.1, 0.03); break;
+			case 'martinete': this.mazos.set(e.a, this.t); f.onda(e.x, e.z, e.u, COLOR.oro, 0.35); f.estallar(12, e.x, 0.2, e.z, 5.5, COLOR.piedra, { a: 0.13, dib: DIBUJO.tierra, vive: 0.6, cae: 14 }, 0, 0, 0.6); this.suena('mazote', 0.7, e.x, e.z, 0.85); this.sacudir(0.18, e.x, e.z); break;
+			case 'pica': { const o = this.p.obras.find((q) => q.id === e.a); if (o) { f.trazo([o.x, 0.75, o.z], [e.x, e.y, e.z], 0.03, [1, 0.8, 0.25], 0.16); for (let i = 0; i < 3; i++) { const k = Math.random(); f.chispa(o.x + (e.x - o.x) * k, 0.8 + (e.y - 0.8) * k + Math.random() * 0.2, o.z + (e.z - o.z) * k, 0, 0.4, 0, [1, 0.75, 0.2], { a: 0.08, vive: 0.3, cae: 0 }); } this.suena('dardo', 0.22, o.x, o.z, 1.7, 0.08); } break; }
+			case 'gancho': { const o = this.p.obras.find((q) => q.id === e.a); if (o) { f.trazo([o.x - Math.sin(o.giro) * 0.8, 0.98, o.z - Math.cos(o.giro) * 0.8], [e.x, e.y, e.z], 0.05, [0.93, 0.87, 0.7], 0.3); f.estallar(4, e.x, e.y, e.z, 3, COLOR.polvo, { a: 0.07, vive: 0.3 }); this.suena('arponazo', 0.5, o.x, o.z); } break; }
+			case 'patina': f.estallar(7, e.x, 0.1, e.z, 3, [0.85, 0.96, 1], { dib: DIBUJO.bola, a: 0.14, b: 0.05, vive: 0.6, cae: 5, suma: 0.4 }); this.suena('esquiva', 0.6, e.x, e.z, 1.3, 0.05); break;
 			case 'golpeobra': f.estallar(3, e.x, e.y, e.z, 3, COLOR.madera, { a: 0.09, vive: 0.4, cae: 12 }); this.suena('madera', 0.5, e.x, e.z); break;
-			case 'rota': f.estallar(e.b === 1 ? 8 : 18, e.x, 0.6, e.z, 5, e.b === 0 ? COLOR.madera : e.b === 3 ? COLOR.rojo : COLOR.piedra, { a: 0.17, vive: 0.8, cae: 14 }); this.suena('rota', 0.9, e.x, e.z); this.sacudir(0.12, e.x, e.z); break;
+			case 'rota': f.estallar(plana(TODAS_OBRAS[e.b]) ? 8 : 18, e.x, 0.6, e.z, 5, e.b === 0 ? COLOR.madera : estalla(TODAS_OBRAS[e.b]) ? COLOR.rojo : COLOR.piedra, { a: 0.17, vive: 0.8, cae: 14 }); this.suena('rota', 0.9, e.x, e.z); this.sacudir(0.12, e.x, e.z); break;
 			case 'arregla': f.estallar(7, e.x, e.y, e.z, 3.4, COLOR.oro, { a: 0.07, suma: 0.9, dib: DIBUJO.estrella, vive: 0.35 }); this.suena('arregla', 0.8, e.x, e.z); break;
 			case 'farol': this.llama = 0.45; f.estallar(8, (e.x + this.p.farol.x) / 2, 1.2, (e.z + this.p.farol.z) / 2, 4, COLOR.violeta, { a: 0.09, suma: 0.9, vive: 0.4 }); this.suena('farol', 0.8, this.p.farol.x, this.p.farol.z, 1, 0.12); this.sacudir(0.1, this.p.farol.x, this.p.farol.z); this.alarma(); break;
 			case 'sopla': { this.sopla = 50; this.llama = Math.min(this.llama, 0.6); const dx = e.u - e.x, dz = e.w - e.z, l = Math.hypot(dx, dz) || 1; for (let i = 0; i < 5; i++) f.chispa(e.x + (dx / l) * 0.5, 1.5 + Math.random() * 0.2, e.z + (dz / l) * 0.5, (dx / l) * (6 + Math.random() * 3), 0.5 + Math.random(), (dz / l) * (6 + Math.random() * 3), [0.7, 0.95, 1], { dib: DIBUJO.humo, a: 0.16, b: 0.6, cae: 0, roce: 1.2, vive: 0.55, fuerza: 0.4 }); if (z && a) a.tras = 0; this.suena('sopla', 0.6, e.x, e.z, 1, 0.3); this.alarma(); break; }
@@ -616,8 +639,8 @@ export class Juego {
 			const g = j.accion >= 1 && j.accion <= 3 ? golpesDe(j)[Math.min(j.accion, golpesDe(j).length) - 1] : null;
 			posarPersona({ oficio: j.oficio, lleva: j.equipo.arma, x: a.x, y: 0, z: a.z, giro: a.giro, alza: menu ? 0 : j.alza, t: this.t + j.id * 3, fase: a.fase, corre: a.corre, dx: a.dx, dz: a.dz, accion: j.accion, at: j.at + (j.congela ? 0 : k), pega: g?.pega ?? 0, dura: g?.dura ?? 0, esquive: j.esquive / ESQUIVE.dura, ex: j.ex, ez: j.ez, tumbado: a.tumba > 0.02 ? a.tumba : 0, tiro: a.tiro, recarga: j.recarga > 0 ? 1 - j.recarga / recarga(j) : 0, duele: a.duele, arma: a.arma, dt, vitrina: menu, carga: carga(p, j) ? this.marcha.alto() : undefined }, a.b);
 			const cerca = j === this.yo && !menu && this.lejos < 1.5 ? 0.35 : 1;
-			const fig = { huesos: a.b, paleta: paletaDe(j.oficio, j.equipo.ropa?.traje), x: a.x, z: a.z, golpe: a.golpe, entera: cerca, tinte: menu && !this.muestra && j.oficio !== this.ajustes.oficio ? ([0.02, 0.015, 0.06, 0.62] as const) : undefined };
-			l.push({ malla: m.persona[j.oficio], ...fig }); if (j.equipo.ropa?.espalda) l.push({ malla: m.espalda[j.equipo.ropa.espalda], ...fig }); if (!carga(p, j)) l.push({ malla: m.arma[j.equipo.arma], ...fig }); plano(this.piso, a.x, 0.02, a.z, 0.62, 0.62, 0, DIBUJO.sombra, NEGRO, 0.55, 0);
+			const cuerpo = generoDe(j.oficio, j.equipo.ropa), fig = { huesos: a.b, paleta: paletaDe(j.oficio, cuerpo, j.equipo.ropa?.traje), x: a.x, z: a.z, golpe: a.golpe, entera: cerca, tinte: menu && !this.muestra && j.oficio !== this.ajustes.oficio ? ([0.02, 0.015, 0.06, 0.62] as const) : undefined };
+			l.push({ malla: m.persona[j.oficio][cuerpo], ...fig }); if (j.equipo.ropa?.espalda) l.push({ malla: m.espalda[j.equipo.ropa.espalda], ...fig }); if (!carga(p, j)) l.push({ malla: m.arma[j.equipo.arma], ...fig }); plano(this.piso, a.x, 0.02, a.z, 0.62, 0.62, 0, DIBUJO.sombra, NEGRO, 0.55, 0);
 			if (!menu) { this.estela(j, a); if (a.corre > 0.5 && j.esquive <= 0) { const n = Math.floor(a.fase / Math.PI); if (n !== a.paso) { a.paso = n; sonar('paso', j === this.yo ? 0.16 : 0.1, j === this.yo ? undefined : { x: a.x, y: 0, z: a.z }); } } if (j !== this.yo) plano(this.piso, a.x, 0.025, a.z, 0.7, 0.7, this.t, DIBUJO.aro, j.oficio === 'herrera' ? COLOR.oro : j.oficio === 'curandera' ? COLOR.verde : j.oficio === 'pescador' ? AGUA : j.oficio === 'bombera' ? COLOR.rojo : j.oficio === 'cocinero' ? COLOR.naranja : COLOR.cian, 0.4, 1); if (j.escudo > 0) { plano(this.piso, a.x, 0.03, a.z, 1.15, 1.15, -this.t * 3, DIBUJO.aro, COLOR.rojo, 0.75, 1); if (this.cuadro % 26 === 0) f.onda(a.x, a.z, 3, COLOR.rojo, 0.55); } if (j.sazon > 0 && this.cuadro % 5 === 0) f.chispa(a.x + (Math.random() - 0.5) * 0.7, 0.4 + Math.random() * 1.2, a.z + (Math.random() - 0.5) * 0.7, 0, 0.8, 0, COLOR.naranja, { a: 0.1, b: 0.03, suma: 0.9, cae: -0.8, vive: 0.6 }); if (j.derribo > 0) plano(this.piso, a.x, 0.03, a.z, 1.9, 1.9, this.t * 0.5, DIBUJO.aro, COLOR.violeta, 0.4 + 0.3 * Math.sin(this.t * 6), 1); }
 		}
 		for (const z of p.muertos) {
@@ -654,13 +677,15 @@ export class Juego {
 		}
 		this.marcha.dibujar(p, l, m, { cam: this.cam, t: this.t, piso: this.piso, chispas: this.chispas, efectos: f, blanca: BLANCA }, dt, this.actores.get(p.farol.lleva)?.b ?? null);
 		for (const o of p.obras) {
-			const b = this.suelta(sueltas++), i = TODAS_OBRAS.indexOf(o.clase), q = o.vida / o.vidaMax, r = giroXYZ(o.x, 0, o.z, q < 0.5 && i === 0 ? 0.06 : 0, o.clase === 'torreta' || o.clase === 'reflector' ? 0 : o.g ? Math.PI / 2 : 0, 0); for (let n = 0; n < HUESOS; n++) b.set(r, n * 16);
+			const b = this.suelta(sueltas++), i = TODAS_OBRAS.indexOf(o.clase), q = o.vida / o.vidaMax, gira = GIRAN.has(o.clase), alto = ALTO_OBRA[o.clase], r = giroXYZ(o.x, 0, o.z, q < 0.5 && i === 0 ? 0.06 : 0, o.g ? Math.PI / 2 : 0, 0); for (let n = 0; n < HUESOS; n++) b.set(r, n * 16);
 			if (o.clase === 'reflector') { this.haz(o.x, o.z, o.giro, 0.3); b.set(giroXYZ(o.x, 0, o.z, 0, o.giro, 0), 0); }
-			if (o.clase === 'torreta' || o.clase === 'reflector') b.set(giroXYZ(o.x, 0, o.z, 0, o.giro, 0), 16);
-			l.push({ malla: m.obra[i], huesos: b, paleta: BLANCA, x: o.x, z: o.z, tinte: o.carga > 0 ? [0.4, 0.9, 1, 0.25 + 0.15 * Math.sin(this.t * 24)] : undefined });
-			if (o.clase === 'puchero') { if (this.cuadro % 9 === 0) f.chispa(o.x + (Math.random() - 0.5) * 0.4, 0.95, o.z + (Math.random() - 0.5) * 0.4, 0, 0.7, 0, [0.95, 0.9, 0.8], { dib: DIBUJO.humo, a: 0.2, b: 0.7, cae: -0.5, vive: 1.1, fuerza: 0.35 }); plano(this.piso, o.x, 0.024, o.z, PUCHERO.radio, PUCHERO.radio, this.t * 0.25, DIBUJO.aro, COLOR.verde, 0.3, 0.8); }
-			if (o.clase === 'trampa' && o.enfria > 0) l[l.length - 1].tinte = [0.05, 0.03, 0.1, 0.6];
-			if (q < 0.98 && o.clase !== 'abrojos' && o.clase !== 'trampa' && o.clase !== 'barril') this.barrita(o.x, o.clase === 'torreta' ? 1.75 : o.clase === 'reflector' ? 2 : 1.5, o.z, q, 0.4, [0.55, 0.95, 0.7]);
+			if (gira) b.set(giroXYZ(o.x, 0, o.z, 0, o.giro, 0), 16);
+			// El mazo del Martinete cae de golpe y sube despacio.
+			if (o.clase === 'martinete') { const d = this.t - (this.mazos.get(o.id) ?? -9), k = d < 0.06 ? d / 0.06 : 1 - Math.min(1, Math.max(0, d - 0.25) / 1.1); b.set(giroXYZ(o.x, -0.82 * k, o.z, 0, 0, 0), 16); }
+			const alza = this.construye === RECOGE && o.id === this.recoge;
+			l.push({ malla: m.obra[i], huesos: b, paleta: BLANCA, x: o.x, z: o.z, tinte: alza ? [1, 0.85, 0.3, 0.45 + 0.2 * Math.sin(this.t * 9)] : o.carga > 0 && o.clase !== 'hidrante' ? [0.4, 0.9, 1, 0.25 + 0.15 * Math.sin(this.t * 24)] : o.clase === 'trampa' && o.enfria > 0 ? [0.05, 0.03, 0.1, 0.6] : undefined });
+			this.animarObra(o);
+			if (alto && (q < 0.98 || alza)) this.barrita(o.x, alto, o.z, q, 0.4, [0.55, 0.95, 0.7]);
 		}
 		this.redes = this.redes.filter((q) => (q.t += dt) < 0.5); for (const q of this.redes) { const a = q.t < 0.12 ? q.t / 0.12 : 1 - (q.t - 0.12) / 0.38, r = q.r * (0.35 + 0.65 * a); l.push({ malla: m.malla, huesos: this.poner(escala(giroXYZ(q.x, 0.02, q.z, 0, q.t * 2, 0), r, 0.35 + 1.1 * (1 - Math.min(1, q.t / 0.2)), r), sueltas++), paleta: BLANCA, x: q.x, z: q.z, r: q.r + 1, entera: Math.min(1, a * 1.6) }); }
 		for (const v of p.vuelos) if (v.clase === 5) { // El filazo: una media luna que corre.
@@ -678,7 +703,11 @@ export class Juego {
 		for (const n of p.nubes) this.nube(n);
 		this.ruedo.dibujar(p, l, { cam: this.cam, t: this.t, piso: this.piso, chispas: this.chispas, efectos: f, blanca: BLANCA, cuadro: this.cuadro }, dt);
 		if (this.mundo.datos.id === 'puerto') this.mar(); if (this.mundo.datos.id === 'cafetal') this.neblina();
-		if (this.construye && this.pantalla === 'jugando') { const q = this.plano, b = this.suelta(sueltas++), i = this.construye - 1, r = giroXYZ(q.x, 0.01, q.z, 0, i === 2 || i === 3 ? this.controles.giro : q.g ? Math.PI / 2 : 0, 0); for (let n = 0; n < HUESOS; n++) b.set(r, n * 16); if (i === 3) this.haz(q.x, q.z, this.controles.giro, 0.32); l.push({ malla: m.obra[i], huesos: b, paleta: BLANCA, x: q.x, z: q.z, entera: 0.62, tinte: q.no ? [1, 0.2, 0.2, 0.75] : [0.5, 1, 0.8, 0.6], sinSombra: true }); const w = OBRAS[LISTA_OBRAS[i]]; plano(this.piso, q.x, 0.03, q.z, (q.g ? w.d : w.w) * 0.6 + 0.1, (q.g ? w.w : w.d) * 0.6 + 0.1, 0, DIBUJO.cuadro, q.no ? COLOR.rojo : COLOR.verde, 0.22, 0.6); }
+		if (this.construye && this.construye < RECOGE && this.pantalla === 'jugando') {
+			const q = this.plano, b = this.suelta(sueltas++), c = OBRAS_DE[this.yo.oficio][this.construye - 1], w = OBRAS[c], r = giroXYZ(q.x, 0.01, q.z, 0, GIRAN.has(c) ? this.controles.giro : q.g ? Math.PI / 2 : 0, 0); for (let n = 0; n < HUESOS; n++) b.set(r, n * 16);
+			if (c === 'reflector') this.haz(q.x, q.z, this.controles.giro, 0.32); const radio = RADIO_OBRA[c]; if (radio) plano(this.piso, q.x, 0.024, q.z, radio, radio, this.t * 0.2, DIBUJO.aro, q.no ? COLOR.rojo : COLOR.verde, 0.3, 0.8);
+			l.push({ malla: m.obra[TODAS_OBRAS.indexOf(c)], huesos: b, paleta: BLANCA, x: q.x, z: q.z, entera: 0.62, tinte: q.no ? [1, 0.2, 0.2, 0.75] : [0.5, 1, 0.8, 0.6], sinSombra: true }); plano(this.piso, q.x, 0.03, q.z, (q.g ? w.d : w.w) * 0.6 + 0.1, (q.g ? w.w : w.d) * 0.6 + 0.1, 0, DIBUJO.cuadro, q.no ? COLOR.rojo : COLOR.verde, 0.22, 0.6);
+		}
 		for (const o of p.ollas) { const y = 0.5 + Math.sin(this.t * 3 + o.id) * 0.08; sprite(this.chispas, o.x, y, o.z, 0.4, DIBUJO.olla, this.cam, COLOR.blanco, o.t < 180 && o.t % 20 < 8 ? 0.35 : 1, 0); plano(this.piso, o.x, 0.03, o.z, 0.7, 0.7, this.t, DIBUJO.aro, COLOR.verde, 0.5, 1); if (this.cuadro % 14 === 0) f.chispa(o.x, y + 0.4, o.z, 0, 0.5, 0, COLOR.blanco, { dib: DIBUJO.humo, a: 0.14, b: 0.4, cae: 0, vive: 0.8, fuerza: 0.3 }); }
 		for (const a of p.avisos) if (a.t > 0) marcar(this.piso, a);
 		if (!menu && p.fase === 'prepara') this.flechas();
@@ -769,14 +798,15 @@ export class Juego {
 		if (enProcesion(p)) {
 			const q = this.marcha.hud(p, j, () => 0)!, k = this.nombreTecla('cargar');
 			if (q.llevas) return p.farol.alza > 0 ? (t ? 'Camina por los pétalos. La llama lo devuelve' : `Camina por los pétalos. ${c ? 'LB' : k} se lo devuelve al vecino`) : t ? 'El botón grande lo alza y los aparta' : c ? 'Gatillo derecho lo alza y los aparta' : 'Clic: lo alzas y los apartas';
-			if (p.fase === 'prepara') return j.ofrece.length ? '' : p.oleada === 1 ? 'El vecino lleva el farol por los pétalos. Si lo dejan solo, no camina' : p.oleada === 2 ? 'Las torretas rinden más junto al altar que viene. Al salir se recogen y devuelven clavos' : p.oleada === 3 ? (t ? 'Junto al farol, el botón de la llama lo pone en tus manos: vas más rápido' : `Junto al farol, ${c ? 'LB' : k} lo pone en tus manos: vas más rápido`) : p.oleada === 8 ? `${this.jefe} no quiere que el farol vuelva a su sitio` : '';
+			if (p.fase === 'prepara') return j.ofrece.length ? '' : p.oleada === 1 ? 'El vecino lleva el farol por los pétalos. Si lo dejan solo, no camina' : p.oleada === 2 ? 'Lo que pongas rinde más junto al altar que viene. Al salir se recoge solo y devuelve clavos' : p.oleada === 3 ? (t ? 'Junto al farol, el botón de la llama lo pone en tus manos: vas más rápido' : `Junto al farol, ${c ? 'LB' : k} lo pone en tus manos: vas más rápido`) : p.oleada === 8 ? `${this.jefe} no quiere que el farol vuelva a su sitio` : '';
 			if (q.paso === 'miedo') return 'Tiene miedo: quítale de encima a los que lo rodean'; if (q.paso === 'espera') return 'El vecino no camina solo: acércate'; if (q.paso === 'prende' && p.oleada < 3) return 'Que no se acerquen: con tres encima el altar no prende';
 			if (p.oleada > 1) return '';
 		}
 		else if (p.fase === 'prepara' && p.oleada === 1) {
 			if (this.anduvo < 3) return t ? 'Pulgar izquierdo camina, pulgar derecho mira' : c ? 'Palanca izquierda camina, derecha mira' : `${this.paso4} para caminar, ratón para mirar`;
 			if (!this.puso && !this.construye) return t ? 'Toca el martillo y pon una barricada en la entrada marcada' : c ? 'Y para poner una barricada en la entrada marcada' : 'Tecla 1 y clic: pon una barricada en la entrada marcada';
-			if (this.construye) return t ? 'Mira dónde la quieres y toca el botón grande' : c ? 'Gatillo derecho la pone, botón izquierdo la voltea' : `Clic la pone, ${this.nombreTecla('voltear')} la voltea, clic derecho la suelta`;
+			if (this.construye === RECOGE) return 'Apunta a algo que hayas puesto: te devuelve los clavos y lo pones en otro lado';
+			if (this.construye) return t ? 'Mira dónde la quieres y toca el botón grande' : c ? 'Gatillo derecho la pone, LB la voltea y X la recoge' : `Clic la pone, ${this.nombreTecla('voltear')} la voltea, clic derecho la suelta`;
 			return t ? 'Cuando quieras, toca la campana' : `Cuando quieras, ${this.nombreTecla('listo')} para que suene la campana`;
 		}
 		if (p.fase === 'prepara' && !j.ofrece.length) { const o = oleadaDe(p), m = o.muertos, antes = total(p) ? this.mundo.datos.oleadas.slice(0, p.oleada - 1) : [], nuevo = (c: ClaseMuerto) => m[c] && (total(p) ? !antes.some((o) => o.muertos[c]) : p.oleada === (c === 'soplon' || c === 'matojo' ? 3 : 4)); if (o.sena) return `${SENAS[o.sena].nombre}. ${SENAS[o.sena].que}`; if (m.tuli) return 'Cuando La Tulivieja llore, métete en el aro verde: pegado a ella no te hace nada'; if (m.diablico) return 'El Diablico gira y deja candela por donde pasa: quítate de la raya naranja y no pises el fuego'; if (m.pala || m.capitan) return `${this.jefe} pinta el piso de naranja antes de pegar: quítate de ahí`; if (nuevo('matojo')) return 'Los Matojos se hacen mata cuando los miras. Un Reflector no los deja esconderse'; if (nuevo('globero')) return 'Los Globeros pasan volando sobre tus obras: reviéntales los globos y se caen'; if (nuevo('tamborero')) return 'Mientras suena el tambor, todos corren y pegan más rápido: tumba primero al que lo toca'; if (nuevo('toldero')) return 'Bajo el toldo les duele la mitad: tumba primero al que lo carga'; if (nuevo('lapidao')) return 'Los de la lápida paran los clavos por delante: pégales por la espalda o rómpela'; if (nuevo('soplon')) return 'Los azules soplan el farol desde lejos: ve por ellos primero'; if (p.oleada === 2 && p.juegos.length) return `Donde veas una estrella hay un juego: arrímate y ${t ? 'toca el boleto' : `préndelo con ${c ? 'LB' : this.nombreTecla('cargar')}`}. Pelea solo un rato`; if (p.oleada === 2 && p.mundo.datos.barriles.length) return 'Pégale a un barril rojo cuando estén cerca: explota y prende a los que toque'; if (p.oleada === 2) return her ? 'Tus golpes también arreglan las barricadas' : j.oficio === 'curandera' ? (p.jugadores.length > 1 ? 'Tu Corro cura a los tuyos y levanta a los caídos' : 'Tu Corro te cura mientras estés adentro') : j.oficio === 'pescador' ? 'A los que amarres les duele más, pegue quien pegue' : j.oficio === 'bombera' ? 'Mientras suena tu Sirena van por ti y te duele menos. Tu Cortina tapa el farol' : j.oficio === 'cocinero' ? 'Tira la Carnada lejos del farol: se van a comer y luego revienta' : 'Una torreta te cuida la espalda'; }
@@ -793,7 +823,7 @@ export class Juego {
 			vida: Math.max(0, Math.ceil(j.vida)), vidaMax: j.vidaMax, tumbado: j.fuera ? -1 : j.derribo / TUMBADO.aguanta, ayuda: j.ayuda, velas: j.velas, farol: Math.max(0, p.farol.vida / p.farol.max), oleada: p.oleada, de: total(p), fase: p.fase, reloj: Math.max(0, Math.ceil(p.reloj / TICS)), quedan: quedan(p),
 			puertas: p.fase === 'prepara' ? puertasDe(p).map((n) => { const q = this.mundo.datos.puertas[n]; return { nombre: q.nombre, ang: ang(q.x, q.z) }; }) : [], clavos: j.clavos, balas: j.balas, cargador: cargador(j), recarga: j.recarga > 0 ? 1 - j.recarga / recarga(j) : 0, e2: j.e2 / espera2(j), e3: j.e3 / espera3(j), cargas: j.cargas, tope: cargas(j),
 			ofrece: p.fase === 'prepara' ? j.ofrece.map((k) => ({ k, nombre: mejora(k).nombre, que: mejora(k).que, tiene: j.mejoras[k] ?? 0, max: mejora(k).max })) : [], mias: Object.entries(j.mejoras).map(([k, n]) => ({ nombre: mejora(k as ClaveMejora).nombre, n: n! })),
-			obra: this.construye, obras: LISTA_OBRAS.slice(0, this.cuantasObras).map((c) => { const q = precio(j, c), hay = p.obras.filter((o) => o.clase === c).length, tope = topeObra(p, c); return { nombre: OBRAS[c].nombre, precio: q, hay, tope, no: j.clavos < q || hay >= tope }; }), noObra: this.construye ? this.plano.no : '',
+			obra: this.construye, obras: OBRAS_DE[j.oficio].map((c) => { const q = precio(j, c), hay = cuantasTiene(p, j, c), tope = topeObra(p, j, c); return { clase: c as Hud['obras'][number]['clase'], nombre: OBRAS[c].nombre, precio: q, hay, tope, no: j.clavos < q || hay >= tope }; }).concat({ clase: 'recoger', nombre: 'Recoger', precio: this.construye === RECOGE && !this.plano.no ? this.devuelve : 0, hay: 0, tope: 0, no: false }), noObra: this.construye ? this.plano.no : '',
 			jefe: z ? { nombre: MUERTOS[z.clase].nombre, vida: z.vida / z.vidaMax, rendido: z.rendido > 0 } : null, peligros: p.fase === 'pelea' ? p.muertos.filter((q) => q.sale <= 0 && Math.hypot(q.x - j.x, q.z - j.z) < 4.2).map((q) => ang(q.x, q.z)).filter((a) => Math.abs(a) > 0.9).slice(0, 5) : [], mira: !!this.apuntado, listo: j.listo, consejo: this.consejo(), paso: this.guia, pasos: PASOS.length, sinPrisa: this.guia >= 0 && this.guia < SIN_PRISA && p.fase === 'prepara' && p.reloj > PREPARA.antes, soplan: this.sopla > 0,
 			gente: p.jugadores.filter((q) => q !== j).map((q) => ({ nombre: q.nombre, oficio: q.oficio, vida: q.vida / q.vidaMax, caido: !dePie(q), bot: q.bot, sena: SENAS_RAPIDAS[this.dicha(q.id)] ?? '' })), llaman: p.jugadores.filter((q) => q !== j && [0, 1].includes(this.dicha(q.id))).map((q) => ang(q.x, q.z)), marcha: this.marcha.hud(p, j, ang), juego: this.ruedo.hud(p, j)
 		};
@@ -809,6 +839,10 @@ const VOCES: Record<ClaseMuerto, [string, number, number]> = { tieso: ['gemido',
 /** Color, sonido, volumen y tono de lo que queda en el piso. */
 const NUBES: [readonly [number, number, number], string, number, number][] = [[[0.56, 0.46, 1], 'sopla', 0.7, 0.8], [COLOR.verde, 'sopla', 0.35, 1.3], [COLOR.naranja, 'fuego', 0.6, 1], [[0.95, 0.62, 0.12], 'olla', 0.35, 0.6], [COLOR.cian, 'corriente', 0.5, 1.2], [[0.55, 1, 0.72], 'corro', 0.8, 1], [AGUA, 'ola', 0.9, 1.1], [[1, 0.62, 0.24], 'sarten', 0.35, 1.7], [[1, 0.36, 0.1], 'fuego', 0.5, 1.1], [COLOR.naranja, 'fuego', 0.3, 1.4]];
 const VESTIR: Record<ClaveMapa, (m: DatosMapa) => Vestido> = { plaza: vestirPlaza, puerto: vestirPuerto, cafetal: vestirCafetal, feria: vestirFeria };
+/** Las que giran la cabeza, el alto de su barra de vida y hasta dónde llega lo que hacen. */
+const GIRAN = new Set<ClaseObra>(['torreta', 'reflector', 'garfio', 'hidrante']);
+const ALTO_OBRA: Partial<Record<ClaseObra, number>> = { barricada: 1.5, reja: 1.8, martinete: 2.35, torreta: 1.75, bobina: 2, reflector: 2, panal: 1.7, incensario: 2, catre: 1.3, garfio: 1.6, hidrante: 1.5, muneco: 2.3, tanque: 1.5, puchero: 1.5 };
+const RADIO_OBRA: Partial<Record<ClaseObra, number>> = { torreta: TORRETA.alcance, bobina: BOBINA.alcance, martinete: MARTINETE.radio, panal: PANAL.alcance, incensario: INCENSARIO.radio, catre: CATRE.radio, garfio: GARFIO.alcance, hidrante: HIDRANTE.alcance, muneco: MUNECO.llama, puchero: PUCHERO.radio, tanque: TANQUE.radio };
 const BLANCA = new Float32Array(24).fill(1), NEGRO = [0, 0, 0.02] as const;
 const bajar = (s: string) => { const q = t(s); return q[0].toLowerCase() + q.slice(1); };
 export const lista = (l: string[]) => (l.length < 2 ? t(l[0] ?? '') : l.slice(0, -1).map(t).join(', ') + t(' y ') + t(l[l.length - 1]));

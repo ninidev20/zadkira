@@ -19,7 +19,7 @@ export interface Muerto {
 	brinca: number; atasco: number; ax: number; az: number;
 	ultimo: number; dolio: number;
 	/** Tics que le quedan ardiendo, envenenado, sangrando y dormido; de quién vienen, y clavos cargados que lleva encima. */
-	quema: number; veneno: number; sangra: number; dormido: number; mal: number; clavos: number; /** Tics amarrado en una red, y mojado: la corriente le duele más. */ red: number; moja: number; /** Tics que le queda la luz de un Reflector encima. */ alumbra: number; /** Del Matojo: si ahora mismo es una mata, y cuánto lleva así. */ oculto: boolean; quieto: number; /** Del Globero: los que le quedan. Con uno basta para flotar. */ globos: number; /** Polvo helado que lleva encima, y tics que le quedan congelado. */ frio: number; hielo: number; /** A quién sigue por la fuerza y por cuántos tics: el id de alguien, o el de una Carnada en negativo. */ tras: number; llama: number;
+	quema: number; veneno: number; sangra: number; dormido: number; mal: number; clavos: number; /** Tics amarrado en una red, y mojado: la corriente le duele más. */ red: number; moja: number; /** Tics que le queda la luz de un Reflector encima. */ alumbra: number; /** Del Matojo: si ahora mismo es una mata, y cuánto lleva así. */ oculto: boolean; quieto: number; /** Del Globero: los que le quedan. Con uno basta para flotar. */ globos: number; /** Polvo helado que lleva encima, y tics que le quedan congelado. */ frio: number; hielo: number; /** A quién sigue por la fuerza y por cuántos tics: el id de alguien, o el de una Carnada en negativo. */ tras: number; llama: number; /** Tics para poder volver a resbalarse. */ patina: number;
 	/** De Don Pala: qué está haciendo, cuánto lleva, cuánto aguanta antes de rendirse y si está furioso. */
 	plan: 0 | 1 | 2 | 3 | 4; pt: number; aguante: number; rendido: number; furia: boolean; descansa: number; vueltas: number;
 }
@@ -28,7 +28,7 @@ export function sacarMuerto(p: Partida, clase: ClaseMuerto, puerta: number, x?: 
 	const g = p.mundo.datos.puertas[puerta], a = p.azar, lado = a.entre(-2, 2), q = DUREZAS[p.reglas.dureza], corren = oleadaDe(p).sena === 'carrera', v = Math.round(vidaDe(clase, p.oleada, p.jugadores.length) * q.vida * (corren ? 0.75 : 1) * (esJefe(clase) && p.reglas.modo === 'desvelo' ? jefeDe(p.oleada) : 1));
 	const m: Muerto = {
 		id: p.sigue++, clase, x: x ?? g.x + (g.dz ? lado : a.entre(-1, 1)), z: z ?? g.z + (g.dx ? lado : a.entre(-1, 1)), vx: 0, vz: 0, ix: 0, iz: 0, giro: x === undefined ? Math.atan2(-g.dx, -g.dz) : a.entre(0, 6), vida: v, vidaMax: v, lapida: clase === 'lapidao' ? LAPIDA.vida : 0,
-		sale: esJefe(clase) ? 110 : 42, ataca: 0, contra: 0, obra: 0, enfria: 20, aturde: 0, lento: 0, congela: 0, aire: a.entre(0.86, 1.16) * (1 + 0.022 * Math.min(14, p.oleada - 1)) * q.paso * (corren ? 1.25 : 1), brinca: a.entero(60), atasco: 0, ax: 0, az: 0, ultimo: 0, dolio: -99, quema: 0, veneno: 0, sangra: 0, dormido: 0, mal: 0, clavos: 0, red: 0, moja: 0, alumbra: 0, oculto: false, quieto: 0, globos: clase === 'globero' ? GLOBOS.trae : 0, frio: 0, hielo: 0, tras: 0, llama: 0, plan: 0, pt: 0, aguante: 520, rendido: 0, furia: false, descansa: 90, vueltas: 0
+		sale: esJefe(clase) ? 110 : 42, ataca: 0, contra: 0, obra: 0, enfria: 20, aturde: 0, lento: 0, congela: 0, aire: a.entre(0.86, 1.16) * (1 + 0.022 * Math.min(14, p.oleada - 1)) * q.paso * (corren ? 1.25 : 1), brinca: a.entero(60), atasco: 0, ax: 0, az: 0, ultimo: 0, dolio: -99, quema: 0, veneno: 0, sangra: 0, dormido: 0, mal: 0, clavos: 0, red: 0, moja: 0, alumbra: 0, oculto: false, quieto: 0, globos: clase === 'globero' ? GLOBOS.trae : 0, frio: 0, hielo: 0, tras: 0, llama: 0, patina: 0, plan: 0, pt: 0, aguante: 520, rendido: 0, furia: false, descansa: 90, vueltas: 0
 	};
 	p.muertos.push(m);
 	avisar(p, 'sale', m.id, 0, m.x, 0, m.z);
@@ -48,7 +48,7 @@ export function cuerpo(p: Partida, z: Muerto): boolean {
 	if (z.sale > 0) { z.sale--; return true; }
 	if (z.congela > 0) { z.congela--; return true; }
 	if (z.alumbra > 0) z.alumbra--; if (z.hielo > 0) z.hielo--; if (z.llama > 0 && --z.llama === 0) z.tras = 0; if (z.frio > 0 && p.t % 20 === 0) z.frio--;
-	if (z.enfria > 0) z.enfria--; if (z.lento > 0) z.lento--;
+	if (z.enfria > 0) z.enfria--; if (z.lento > 0) z.lento--; if (z.patina > 0) z.patina--;
 	const k = Math.exp(-6.5 * DT);
 	z.x += z.ix * DT; z.z += z.iz * DT; z.ix *= k; z.iz *= k;
 	if (z.aturde > 0) { z.aturde--; z.vx *= 0.8; z.vz *= 0.8; p.mundo.empujar(z, m.radio, false); chocarObras(p, z, m.radio); return true; }
@@ -87,6 +87,12 @@ export function moverMuerto(p: Partida, z: Muerto) {
 			const dx = n.x - z.x, dz = n.z - z.z, l = Math.hypot(dx, dz) || 1, v = l < 0.75 + (z.id % 4) * 0.22 ? 0 : m.paso * z.aire * (z.lento > 0 ? ABROJOS.lento : 1);
 			z.vx += ((dx / l) * v - z.vx) * 0.14; z.vz += ((dz / l) * v - z.vz) * 0.14; z.x += z.vx * DT; z.z += z.vz * DT; p.mundo.empujar(z, m.radio, false); chocarAltares(p, z, m.radio); const o = chocarObras(p, z, m.radio); if (o && p.t % 40 === 0) danarObra(p, o, m.rompe * 0.5); girar(z, Math.atan2(-dx, -dz), 0.16); return;
 		}
+	}
+	// Un Muñeco los llama igual que una Sirena, pero lo que hacen al llegar es golpearlo.
+	const muneco = z.llama > 0 && z.tras > 0 ? p.obras.find((q) => q.id === z.tras) : undefined;
+	if (muneco) {
+		const dx = muneco.x - z.x, dz = muneco.z - z.z, l = Math.hypot(dx, dz) || 1, v = m.paso * z.aire * (z.lento > 0 ? ABROJOS.lento : 1); z.vx += ((dx / l) * v - z.vx) * 0.14; z.vz += ((dz / l) * v - z.vz) * 0.14; z.x += z.vx * DT; z.z += z.vz * DT; p.mundo.empujar(z, m.radio, false); chocarAltares(p, z, m.radio); girar(z, Math.atan2(-dx, -dz), 0.16);
+		const o = chocarObras(p, z, m.radio); if ((o || l < m.alcance + 0.5) && z.enfria <= 0) { z.contra = 2; z.obra = (o ?? muneco).id; z.ataca = m.avisa; avisar(p, 'zarpa', z.id, 0, z.x, 1, z.z); } return;
 	}
 	const sigue = z.llama > 0 ? p.jugadores.find((q) => q.id === z.tras && dePie(q)) : undefined, f = p.farol, [j, d] = sigue ? [sigue, Math.hypot(sigue.x - z.x, sigue.z - z.z)] as const : presa(p, z.x, z.z), df = Math.hypot(f.x - z.x, f.z - z.z) - radioFarol(p), torre = enSuSitio(p) ? 1.02 : 0, marcha = enProcesion(p);
 	// El Soplón solo piensa en el farol. Uno de cada cuatro también, mientras nadie se le ponga enfrente.

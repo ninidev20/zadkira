@@ -2,7 +2,7 @@
 // la tenga abierta se quedan con el arrastre. Es el mismo camino que ya funcionó en un Android de verdad.
 import type { Controles } from './controles';
 
-export type Boton = 'atacar' | 'segundo' | 'habilidad' | 'esquivar' | 'recargar' | 'obras' | 'listo' | 'pausa' | 'voltear' | 'cargar' | 'senas' | `sena${1 | 2 | 3 | 4}` | `obra${1 | 2 | 3 | 4 | 5 | 6}` | `carta${1 | 2 | 3}`;
+export type Boton = 'atacar' | 'segundo' | 'habilidad' | 'esquivar' | 'recargar' | 'obras' | 'listo' | 'pausa' | 'voltear' | 'cargar' | 'senas' | `sena${1 | 2 | 3 | 4}` | `obra${1 | 2 | 3 | 4 | 5}` | `carta${1 | 2 | 3}`;
 interface Dedo { que: 'palanca' | 'mira' | Boton; x: number; y: number; t: number }
 export interface Palanca { x: number; y: number; dx: number; dy: number }
 export const RADIO = 52;

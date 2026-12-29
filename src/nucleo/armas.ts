@@ -85,8 +85,8 @@ export const RAMAS = {
 	h4: r('herrera', 1, 0, 'Cuero curtido', 'Te duele 15 % menos.'),
 	h5: r('herrera', 1, 1, 'Terca', 'Si quedas con poca vida, los empujas a todos. Una vez cada 20 s.'),
 	h6: r('herrera', 1, 2, 'Otra vela', 'Te levantas sola una vez más, también acompañada.'),
-	h7: r('herrera', 2, 0, 'Madera real', 'Tus barricadas aguantan 50 % más.'),
-	h8: r('herrera', 2, 1, 'Con púas', 'Tus barricadas cortan a quien les pega.'),
+	h7: r('herrera', 2, 0, 'Madera real', 'Tus barricadas y rejas aguantan 50 % más.'),
+	h8: r('herrera', 2, 1, 'Con púas', 'Tus barricadas y rejas cortan a quien les pega.'),
 	h9: r('herrera', 2, 2, 'Aviva la llama', 'Pegar junto al farol le devuelve vida.'),
 	e1: r('electricista', 0, 0, 'Cable largo', 'El Cortocircuito salta a tres más.'),
 	e2: r('electricista', 0, 1, 'Piso vivo', 'El Corrientazo deja el piso echando chispas.'),
@@ -147,5 +147,5 @@ export const equipoBase = (o: Oficio): Equipo => ({ arma: armasDe(o)[0], nivel: 
 export function equipoSano(o: Oficio, e: unknown): Equipo {
 	const q = (e && typeof e === 'object' ? e : {}) as Partial<Record<keyof Equipo, unknown>>, k = armasDe(o).find((a) => a === q.arma) ?? armasDe(o)[0], nivel = Math.max(1, Math.min(NIVEL_ARMA, Math.round(Number(q.nivel)) || 1));
 	const lista = <T extends string>(l: unknown, vale: T[]) => (Array.isArray(l) ? vale.filter((x) => l.includes(x)) : []), ramas = lista(q.ramas, ramasDe(o)), ropa = ropaSana(q.ropa);
-	return { arma: k, nivel, mods: lista(q.mods, modsDe(k)).slice(0, puestos(nivel)), ramas: ramas.filter((x) => ramas.filter((y) => RAMAS[y].rama === RAMAS[x].rama && RAMAS[y].paso < RAMAS[x].paso).length === RAMAS[x].paso), ...(ropa.traje || ropa.espalda ? { ropa } : {}) };
+	return { arma: k, nivel, mods: lista(q.mods, modsDe(k)).slice(0, puestos(nivel)), ramas: ramas.filter((x) => ramas.filter((y) => RAMAS[y].rama === RAMAS[x].rama && RAMAS[y].paso < RAMAS[x].paso).length === RAMAS[x].paso), ...(ropa.traje || ropa.espalda || ropa.cuerpo ? { ropa } : {}) };
 }

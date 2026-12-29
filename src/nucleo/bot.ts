@@ -1,12 +1,14 @@
 // El compañero automático. Mira lo mismo que cualquiera y pide lo mismo que cualquiera: sirve para
 // jugar acompañado sin internet y para medir si las oleadas están parejas.
 import { Azar } from './azar';
-import { esJefe, LISTA_OBRAS, MUERTOS, PREPARA, type Oficio } from './datos';
+import { esJefe, MUERTOS, OBRAS_DE, PREPARA, type ClaseObra, type Genero, type Oficio } from './datos';
 import type { Muerto } from './muertos';
 import { juegoCerca, JUEGOS, PRENDER } from './juegos';
 import { centro } from './mundo';
 import { campoA, enProcesion, metaDe, pasoDe } from './procesion';
-import { armaDe, cuadrar, dePie, noPone, precio, puertasDe, QUIETO, type Entrada, type Jugador, type Partida } from './partida';
+import { cuantasTiene, cuadrar, noPone, plana, precio, topeObra } from './obras';
+import { equipoSano } from './armas';
+import { armaDe, dePie, puertasDe, QUIETO, type Entrada, type Jugador, type Partida } from './partida';
 
 /** Qué tan buena mano tiene: 1 es alguien que ya jugó varias veces. */
 export interface Mano { punteria: number; reflejo: number }
@@ -37,27 +39,33 @@ export class Bot {
 		const f = p.farol, d = Math.hypot(f.x - j.x, f.z - j.z); if (d < cerca) return true; if (d < 4) return this.ir(j, e, f.x, f.z, cerca);
 		const n = p.luz.baja(p.mundo, j.x, j.z, p.tapa); if (n < 0) return this.ir(j, e, f.x, f.z, cerca); const [a, b] = centro(n); return this.ir(j, e, a, b, 0.05);
 	}
+	/** De lo suyo, lo que menos tenga puesto y pueda pagar. */
+	private queFalta(p: Partida, j: Jugador, guarda: number): ClaseObra | null {
+		const l = OBRAS_DE[j.oficio].filter((c) => c !== 'barricada' && c !== 'reja' && c !== 'reflector' && cuantasTiene(p, j, c) < topeObra(p, j, c)).sort((a, b) => cuantasTiene(p, j, a) - cuantasTiene(p, j, b));
+		return l[0] && j.clavos >= precio(j, l[0]) + guarda ? l[0] : null;
+	}
 	private preparar(p: Partida, j: Jugador, e: Entrada) {
 		if (enProcesion(p)) {
-			// Adelantarse a dejar una torreta junto al altar que viene, si hay con qué y da tiempo.
-			const m = metaDe(p), s = [[1.6, 1.6], [-1.6, 1.6], [1.6, -1.6], [-1.6, -1.6]].map(([a, b]) => ({ x: m.x + a, z: m.z + b })).find((q) => Math.abs(q.x) < 19.5 && Math.abs(q.z) < 19.5 && noPone(p, { ...j, x: q.x, z: q.z } as Jugador, 'torreta', ...cuadrar('torreta', q.x, q.z, 0), 0) === '');
-			if (s && j.clavos >= precio(j, 'torreta') + 10 && p.reloj > PREPARA.antes) {
-				if (Math.hypot(s.x - j.x, s.z - j.z) < 4) { if (p.t % 14 === 0) { e.obra = 3; e.ox = s.x; e.oz = s.z; } return; }
+			// Adelantarse a dejar algo suyo junto al altar que viene, si hay con qué y da tiempo.
+			const m = metaDe(p), c = this.queFalta(p, j, 10), s = c && [[1.6, 1.6], [-1.6, 1.6], [1.6, -1.6], [-1.6, -1.6]].map(([a, b]) => ({ x: m.x + a, z: m.z + b })).find((q) => Math.abs(q.x) < 19.5 && Math.abs(q.z) < 19.5 && noPone(p, { ...j, x: q.x, z: q.z } as Jugador, c, ...cuadrar(c, q.x, q.z, 0), 0) === '');
+			if (c && s && p.reloj > PREPARA.antes) {
+				if (Math.hypot(s.x - j.x, s.z - j.z) < 4) { if (p.t % 14 === 0) { e.obra = OBRAS_DE[j.oficio].indexOf(c) + 1; e.ox = s.x; e.oz = s.z; } return; }
 				const n = campoA(p.mundo, m).baja(p.mundo, j.x, j.z, p.tapa), [a, b] = n < 0 ? [m.x, m.z] : centro(n); this.ir(j, e, a, b, 0.05); return;
 			}
 			if (this.alFarol(p, j, e, 2.4)) e.listo = true; this.apuntar(j, m.x, 1, m.z, 0.2); e.giro = this.giro; return;
 		}
-		// Torreta junto al farol y barricadas en la puerta que viene.
-		const puertas = puertasDe(p), g = p.mundo.datos.puertas[puertas[(this.puso + j.id) % puertas.length]], reserva = j.oficio === 'electricista' ? 0 : 10;
-		const quiere = (c: 1 | 2 | 3, x: number, z: number, og: number) => {
-			const [a, b] = cuadrar(LISTA_OBRAS[c - 1], x, z, og), no = noPone(p, { ...j, x: a, z: b } as Jugador, LISTA_OBRAS[c - 1], a, b, og);
+		// Lo que pelea solo va junto al farol; lo del piso y las barricadas, en la puerta que viene.
+		const puertas = puertasDe(p), g = p.mundo.datos.puertas[puertas[(this.puso + j.id) % puertas.length]], og = g.dx ? 1 : 0, en = (k: number, f: number): [number, number] => [g.dx ? -g.dx * f : k * 2, g.dx ? k * 2 : -g.dz * f];
+		const quiere = (c: ClaseObra, x: number, z: number, v: number) => {
+			const [a, b] = cuadrar(c, x, z, v), no = noPone(p, { ...j, x: a, z: b } as Jugador, c, a, b, v);
 			if (no) return false;
 			if (Math.hypot(a - j.x, b - j.z) > 4.5) { this.ir(j, e, a - Math.sign(a) * 2, b - Math.sign(b) * 2, 0.4); return true; }
-			if (p.t % 14 === 0) { e.obra = c; e.ox = a; e.oz = b; e.og = og; this.puso++; }
+			if (p.t % 14 === 0) { e.obra = OBRAS_DE[j.oficio].indexOf(c) + 1; e.ox = a; e.oz = b; e.og = v; this.puso++; }
 			return true;
 		};
-		if (j.clavos >= precio(j, 'torreta') + reserva) for (const [x, z] of [[3, -3], [-3, 3], [3, 3], [-3, -3]]) if (quiere(3, x + g.dx * -2, z + g.dz * -2, 0)) return;
-		if (j.clavos >= precio(j, 'barricada')) for (const k of [0, -1, 1]) for (const f of [13, 9]) { const og = g.dx ? 1 : 0; if (quiere(1, g.dx ? -g.dx * f : k * 2, g.dx ? k * 2 : -g.dz * f, og)) return; }
+		const c = this.queFalta(p, j, j.oficio === 'electricista' ? 0 : 10);
+		if (c && (plana(c) || c === 'tanque')) { for (const f of [8, 6, 10]) for (const k of [0, 1, -1]) if (quiere(c, ...en(k, f), 0)) return; } else if (c) for (const [x, z] of [[3, -3], [-3, 3], [3, 3], [-3, -3], [5, 0], [-5, 0]]) if (quiere(c, x + g.dx * -2, z + g.dz * -2, 0)) return;
+		if (j.clavos >= precio(j, 'barricada')) for (const k of [0, -1, 1]) for (const f of [13, 9]) if (quiere('barricada', ...en(k, f), og)) return;
 		if (this.ir(j, e, p.mundo.datos.farol.x - g.dx * 4, p.mundo.datos.farol.z - g.dz * 4, 1.5) || p.reloj < PREPARA.antes) e.listo = true;
 		this.apuntar(j, g.x, 1, g.z, 0.2); e.giro = this.giro;
 	}
@@ -130,8 +138,10 @@ export class Bot {
 		if (cerca >= 4 && j.cargas > 0 && this.z.n() < 0.03 * m.reflejo) { e.esquivar = true; e.x = ex; e.z = ez; }
 	}
 }
-export const nombreBot = (o: Oficio, i: number) => ({ herrera: ['Chela', 'Fragua', 'Nita'], electricista: ['Voltio', 'Cusín', 'Tito'], curandera: ['Doña Mica', 'Altagracia', 'Yeya'], pescador: ['Don Chelo', 'Toño', 'Beto'], bombera: ['Sirena', 'Capi', 'Ximena'], cocinero: ['Don Sazón', 'Pipo', 'Güicho'] }[o])[i % 3];
-/** Las clases que mejor completan un equipo: primero las que faltan. */
+/** Nombre y cuerpo de los compañeros del juego: cada clase tiene de los dos. */
+const VECINOS: Record<Oficio, [string, Genero][]> = { herrera: [['Chela', 'mujer'], ['Fragua', 'hombre'], ['Nita', 'mujer']], electricista: [['Voltio', 'hombre'], ['Chispa', 'mujer'], ['Tito', 'hombre']], curandera: [['Doña Mica', 'mujer'], ['Don Yeyo', 'hombre'], ['Altagracia', 'mujer']], pescador: [['Marea', 'mujer'], ['Don Chelo', 'hombre'], ['Beto', 'hombre']], bombera: [['Capi', 'hombre'], ['Ximena', 'mujer'], ['Sirena', 'mujer']], cocinero: [['Don Sazón', 'hombre'], ['Yuya', 'mujer'], ['Güicho', 'hombre']] };
+export const nombreBot = (o: Oficio, i: number) => VECINOS[o][i % 3][0];
+export const equipoBot = (o: Oficio, i: number) => equipoSano(o, { ropa: { cuerpo: VECINOS[o][i % 3][1] } });
 /** Con quién se llenan los puestos: primero quien aguanta y quien cura, y los demás se turnan según `s`. */
 export function completar(hay: Oficio[], n: number, s = 0): Oficio[] {
 	const otros: Oficio[] = ['electricista', 'bombera', 'cocinero', 'pescador'], giran = otros.map((_, i) => otros[(i + s) % 4]);

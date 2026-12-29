@@ -1,14 +1,14 @@
 // Lo que se ve de la ropa: el uniforme con otros colores y lo que va en la espalda (la espalda es +Z).
-import type { Oficio } from '../nucleo/datos';
+import type { Genero, Oficio } from '../nucleo/datos';
 import { TRAJES, type ClaveEspalda, type ClaveTraje } from '../nucleo/ropa';
 import { Forma, P } from './forma';
 import { H, PALETAS } from './figuras';
 
 const hechas = new Map<string, Float32Array>(), rgb = (n: number) => [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 /** Los colores de una clase con un traje puesto. La piel, el pelo y el casco son los suyos. */
-export function paletaDe(o: Oficio, t: ClaveTraje | '' = ''): Float32Array {
-	if (!t) return PALETAS[o]; const k = o + t; let p = hechas.get(k); if (p) return p;
-	const [cam, pan, ace, , met] = TRAJES[t].tela, cue = TRAJES[t].tela[3]; p = PALETAS[o].slice(); for (const [i, c] of [[1, cam], [2, pan], [3, ace], [5, cue], [7, met]]) p.set(rgb(c), i * 3); hechas.set(k, p); return p;
+export function paletaDe(o: Oficio, g: Genero, t: ClaveTraje | '' = ''): Float32Array {
+	const suya = PALETAS[o][g]; if (!t) return suya; const k = o + g + t; let p = hechas.get(k); if (p) return p;
+	const [cam, pan, ace, , met] = TRAJES[t].tela, cue = TRAJES[t].tela[3]; p = suya.slice(); for (const [i, c] of [[1, cam], [2, pan], [3, ace], [5, cue], [7, met]]) p.set(rgb(c), i * 3); hechas.set(k, p); return p;
 }
 const ORO = 0xe0b75c, HILO = [0xd8434f, 0xffc23d, 0x2aa7a0, 0x5a34b8];
 const FORMAS: Record<ClaveEspalda, (f: Forma) => void> = {

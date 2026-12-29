@@ -1,8 +1,9 @@
 # Cómo está Zadkira · 29 dic 2026
 
-**Versión 0.14.** En español e inglés. Tiene treinta logros, ropa, la noche del día, el cuaderno, un final, y ayudas para jugar en cualquier aparato (letra grande, colores, una mano, menús con control, menos batería). Se juega solo, con amigos o con gente al azar, y se escoge en el menú; las salas están encendidas. Cuatro mapas, seis clases con tres armas cada una, taller, tres modos (Noche, Desvelo y Procesión), tres dificultades, guía de la primera campanada, teclas a gusto, noche a medias y copia de lo ganado. Se publica en ninidev20.dev/zadkira, en pruebas.
+**Versión 0.15.** Cada clase se juega de mujer o de hombre y construye tres cosas que solo ella hace; lo puesto se recoge y se mueve. En español e inglés. Tiene treinta logros, ropa, la noche del día, el cuaderno, un final, y ayudas para jugar en cualquier aparato (letra grande, colores, una mano, menús con control, menos batería). Se juega solo, con amigos o con gente al azar, y se escoge en el menú; las salas están encendidas. Cuatro mapas, seis clases con tres armas cada una, taller, tres modos (Noche, Desvelo y Procesión), tres dificultades, guía de la primera campanada, teclas a gusto, noche a medias y copia de lo ganado. Se publica en ninidev20.dev/zadkira, en pruebas.
 
 ## Dónde está cada cosa
+- `src/nucleo/obras.ts` poner, recoger, topes y lo que hace cada obra; sus números, en `datos.ts` · `src/motor/obras.ts` cómo se ven · `herramientas/obras.mts` y `herramientas/doce.mts` les toman fotos (las obras; las doce figuras a distancia de juego), después de `bun run build`.
 - `src/nucleo/armas.ts` armas, modificaciones y árbol, en datos · `pelea.ts` cómo se usan · `progreso.ts` hierro, experiencia y taller · `jefe.ts` los cuatro jefes · `juegos.ts` los de la Feria · `mundo.ts` los cuatro mapas y `MAPAS` · `modos.ts` modos, dificultades y las campanadas de Desvelo · `procesion.ts` la ruta, el vecino, cargar y alzar el farol, los altares. `p.farol` dice dónde está el farol en todos los modos.
 - `src/juego/musica.ts` los temas, en datos · `sonido.ts` fabrica y toca todo · `herramientas/oir.ts` mide la mezcla o la guarda en un WAV · `herramientas/toma.mts` graba video del juego sin navegador, para reels y clips.
 - `src/juego/guia.ts` pasos de la guía · `noche.ts` guardar y seguir · `marcha.ts` lo que se ve de la Procesión · `ruedo.ts` lo que se mueve en la Feria · `teclas.ts` teclas · `ajustes.ts` lo guardado y la copia.
@@ -11,13 +12,13 @@
 - `src/interfaz/Taller.svelte` el taller. «Abrir todo para probar» usa un progreso aparte (`ajustes.prueba`): quitarlo antes de publicar.
 
 ## Probado
-- 365 pruebas: reglas, cada arma, cada modificación, cada rama del árbol, los cuatro mapas, los cuatro jefes, los juegos de la Feria, las cuatro noches seguidas, taller, guardado roto, acomodo de 320 px a 4K, red y salas.
+- 396 pruebas: reglas, cada arma, cada modificación, cada rama del árbol, los cuatro mapas, los cuatro jefes, los juegos de la Feria, las cuatro noches seguidas, taller, guardado roto, acomodo de 320 px a 4K, red y salas.
 - El juego compilado sin navegador, en catorce partes: noche completa, Don Pala, taller más Puerto más El Capitán, Desvelo, la guía con la noche guardada, la Procesión, el Pescador, el Cafetal, la Bombera con el Cocinero, la Feria, y la noche del día con los logros, la ropa y el cierre. las ayudas para cada aparato, todo en inglés sin una palabra en español, y la demo con la compra y la cuenta contra un sitio de mentira. También con toques de mentira en 360×640.
 - Lo que iría al sitio, compilado (`bun run build:cf`) y corriendo sobre el motor de Cloudflare en una máquina local (`bun run sitio`): la página en /zadkira/, la fila, la sala por código y llegar a mitad de la noche, con dos juegos a la vez.
 - Dos juegos compilados contra el servidor local: mapa escogido, arma y modificaciones de cada quien, sala por código, fila, llegar tarde y señas; en Procesión, uno carga el farol y el otro lo ve en sus manos.
 - Red mala simulada (más de 200 ms de ida y vuelta, con tembleque): sin brincos, 2 cm de corrección media.
 - En navegadores de verdad (GitHub, sin tarjeta gráfica): Chromium, Firefox y WebKit abren en menos de 1,3 s, todo cabe de 320 a 1280 px, se camina y se pelea.
-- Peso: 228 KB comprimidos, una sola página.
+- Peso: 239 KB comprimidos, una sola página.
 
 ## Sin probar
 - Un teléfono de verdad y la fluidez con tarjeta gráfica. Los toques en WebKit: ese navegador de prueba no los fabrica.

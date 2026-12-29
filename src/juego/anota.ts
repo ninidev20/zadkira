@@ -1,5 +1,5 @@
 // Va anotando lo que pasa en la noche, para los logros y el cuaderno. Mira y cuenta; no cambia nada.
-import { LISTA_MUERTOS, LISTA_OBRAS } from '../nucleo/datos';
+import { LISTA_MUERTOS, TODAS_OBRAS } from '../nucleo/datos';
 import { nocheNueva, type Noche } from '../nucleo/logros';
 import { dePie, type Evento, type Jugador, type Partida } from '../nucleo/partida';
 
@@ -10,7 +10,7 @@ export class Anota {
 	evento(p: Partida, yo: Jugador, e: Evento) {
 		const n = this.n, lejos = Math.hypot(e.x - yo.x, e.z - yo.z);
 		if (e.q === 'muere') { const c = LISTA_MUERTOS[e.b]; if (c) n.cayeron[c] = (n.cayeron[c] ?? 0) + 1; }
-		else if (e.q === 'pone') { const c = LISTA_OBRAS[e.b]; if (c && lejos < 6 && !n.obras.includes(c)) n.obras.push(c); }
+		else if (e.q === 'pone') { const c = TODAS_OBRAS[e.b]; if (c && lejos < 6 && !n.obras.includes(c)) n.obras.push(c); }
 		else if (e.q === 'tumba') { if (e.a === yo.id) n.caidas++; else this.abajo.add(e.a); }
 		else if (e.q === 'levanta') { if (e.a !== yo.id && this.abajo.has(e.a) && !e.b && dePie(yo) && lejos < 3.2) n.levanto++; this.abajo.delete(e.a); }
 		else if (e.q === 'prende') { if (e.a === yo.id && !n.juegos.includes(e.b)) n.juegos.push(e.b); }

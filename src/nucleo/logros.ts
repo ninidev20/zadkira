@@ -1,6 +1,6 @@
 // Los logros, el cuaderno y la noche del día. Aquí solo hay datos y cuentas: qué pasó en la noche y qué se cumple con eso.
 import { NIVEL_ARMA } from './armas';
-import { LISTA_MUERTOS, LISTA_OBRAS, LISTA_OFICIOS, type ClaseMuerto, type ClaseObra, type Oficio } from './datos';
+import { LISTA_MUERTOS, OBRAS_DE, LISTA_OFICIOS, type ClaseMuerto, type ClaseObra, type Oficio } from './datos';
 import { LISTA_MAPAS, type ClaveMapa } from './mundo';
 import type { Reglas } from './modos';
 import { LISTA_ESPALDAS, LISTA_TRAJES, SIN_ROPA, type ClaveEspalda, type ClaveTraje, type Ropa } from './ropa';
@@ -45,7 +45,7 @@ export const LOGROS = {
 	arma: { nombre: 'La de siempre', que: 'Sube un arma al máximo', da: { hierro: 80 }, va: (l) => [l.nivelArma, NIVEL_ARMA] },
 	cien: { nombre: 'Cien en una noche', que: 'Tumba a cien tú, en una sola noche', da: { espalda: 'tambor' }, va: (_, n) => [n.bajas, 100] },
 	mil: { nombre: 'Mil descansos', que: 'Mil muertos que ya descansan', da: { hierro: 120 }, va: (l) => [suma(l.visto), 1000] },
-	obras: { nombre: 'Maestro de obras', que: 'Pon las seis obras en una noche', da: { hierro: 60 }, va: (_, n) => [n.obras.length, LISTA_OBRAS.length] },
+	obras: { nombre: 'Maestro de obras', que: 'Pon en una noche las cuatro cosas que construye tu clase', da: { hierro: 60 }, va: (_, n) => [n.obras.filter((c) => OBRAS_DE[n.oficio].includes(c)).length, OBRAS_DE[n.oficio].length] },
 	mano: { nombre: 'Arriba, vecino', que: 'Levanta a tres en una noche', da: { traje: 'hierba' }, va: (_, n) => [n.levanto, 3] },
 	juegos: { nombre: 'Una vuelta más', que: 'Prende los tres juegos de La Feria en una noche', da: { espalda: 'globos' }, va: (_, n) => [new Set(n.juegos).size, 3] },
 	amigo: { nombre: 'En compañía', que: 'Termina una noche con otra persona', da: { espalda: 'chacara' }, va: (_, n) => si(n.gente > 0 && (n.gana || n.llego > 3)) },
