@@ -107,7 +107,8 @@ for (const idioma of ['es-PA', 'en-US']) {
 	const { c, p } = await abre(1280, 720, '', idioma);
 	for (const suyas of [false, true]) {
 		if (suyas) await j(p, "j.tecla('segundo', 'KeyZ'); j.tecla('habilidad', 'KeyR'); j.tecla('esquiva', 'KeyV');");
-		await j(p, "j.salir(); j.ajustes.guiada = true; j.ajustes.oficio = 'herrera'; j.elegir({ mapa: 'plaza' }); j.jugar(5); j.yo.vida = j.yo.vidaMax = 9999;"); await p.locator('.habiles kbd').first().waitFor();
+		// Al salir el navegador suelta el ratón un momento después: si ya se está jugando de nuevo, eso pone la pausa.
+		await j(p, 'j.salir()'); await p.waitForFunction('!document.pointerLockElement'); await p.waitForTimeout(900); await j(p, "j.ajustes.guiada = true; j.ajustes.oficio = 'herrera'; j.elegir({ mapa: 'plaza' }); j.jugar(5); j.yo.vida = j.yo.vidaMax = 9999;"); await p.locator('.habiles kbd').first().waitFor().catch(async () => { throw new Error(`no salieron los letreros en ${idioma}: pantalla ${await j(p, 'return j.pantalla')}`); });
 		const letreros = await p.locator('.habiles kbd').allTextContents(), usado = ['j.yo.e2 > 0', 'j.yo.e3 > 0', 'j.yo.esquive > 0 || j.hud.cargas < j.hud.tope'];
 		for (const [i, q] of letreros.entries()) {
 			const code = /^[A-Z]$/.test(q) ? `Key${q}` : /^(Espacio|Space)$/.test(q) ? 'Space' : ''; let ya = false;
