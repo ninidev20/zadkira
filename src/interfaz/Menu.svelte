@@ -2,6 +2,8 @@
 	import type { Juego } from '../juego/juego.svelte';
 	import { NOMBRE } from '../nombre';
 	import { LISTA_OFICIOS, OFICIOS, type Oficio } from '../nucleo/datos';
+	import type { Con } from '../juego/ajustes';
+	import { esCodigo } from '../red/cable';
 	import Ajustes from './Ajustes.svelte';
 	import Elegir from './Elegir.svelte';
 	import Icono from './Icono.svelte';
@@ -11,16 +13,18 @@
 	import { nivelClase, puntos } from '../nucleo/progreso';
 	import { IR, PODERES } from './iconos';
 	let { j }: { j: Juego } = $props();
-	let hoja = $state<'' | 'ajustes' | 'como' | 'gente' | 'noche'>('');
+	let hoja = $state<'' | 'ajustes' | 'como' | 'noche'>(''), codigo = $state('');
 	const o = $derived(OFICIOS[j.ajustes.oficio]);
-	const donde = $derived(MAPAS[j.ajustes.mapa]().nombre), junta = $derived(j.ajustes.companeros ? (j.ajustes.companeros === 1 ? 'con un compañero' : 'con tres compañeros') : 'solo');
-	const TITULOS = { '': '', ajustes: 'Ajustes', como: 'Cómo se juega', gente: 'Con amigos', noche: 'Tu noche' };
+	const donde = $derived(MAPAS[j.ajustes.mapa]().nombre), junta = $derived(j.ajustes.companeros ? (j.ajustes.companeros === 1 ? 'con un compañero' : 'con tres compañeros') : 'sin compañeros');
+	const con = $derived(j.ajustes.con), limpio = $derived(codigo.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6));
+	const CON: [Con, string][] = [['solo', 'Solo'], ['amigos', 'Con amigos'], ['gente', 'Con gente']];
+	const TITULOS = { '': '', ajustes: 'Ajustes', como: 'Cómo se juega', noche: 'Tu noche' };
 	const lleva = $derived(j.mio.lleva[j.ajustes.oficio]), sobra = $derived(puntos(j.mio, j.ajustes.oficio));
 	const pone = (k: Oficio) => { j.ajustes.oficio = k; j.guardar(); };
 </script>
 
 <svelte:window onkeydown={(e) => { if (e.key === 'Escape') hoja = ''; }} />
-<main>
+<main class={{ junta: con !== 'solo', sigueotra: con === 'solo' && !!j.guardada }}>
 	<header>
 		<h1>{NOMBRE}</h1>
 		<p>{j.ajustes.modo === 'desvelo' ? 'Esta noche no amanece. Que no se apague el farol.' : j.ajustes.modo === 'procesion' ? 'Siete altares y de vuelta. Que no se apague el farol.' : 'Ocho campanadas hasta que amanezca. Que no se apague el farol.'}</p>
@@ -33,12 +37,22 @@
 			<p><b>{o.rol}.</b> <span>{o.que}</span></p>
 			<ul>{#each [ARMAS[lleva].nombre, o.segundo, o.habilidad] as n, i (n)}<li><Icono n={i ? PODERES[j.ajustes.oficio][i - 1] : lleva} t={18} />{n}</li>{/each}</ul>
 		</div>
+		<div class="con" role="group" aria-label="Con quién juegas">{#each CON as [k, t] (k)}<button class={{ va: con === k }} aria-pressed={con === k} onclick={() => { j.ajustes.con = k; j.guardar(); }}>{t}</button>{/each}</div>
+		{#if con === 'solo'}
 		<button class="noche" onclick={() => (hoja = 'noche')}><span><b>{MODOS[j.ajustes.modo].nombre} en {donde}</b><small>{DUREZAS[j.ajustes.dureza].nombre}, {junta}</small></span><i>Cambiar</i></button>
 		{#if j.guardada}<button class="noche sigue" onclick={() => j.seguirNoche()}><span><b>Sigue tu noche</b><small>{MODOS[j.guardada.reglas.modo].nombre} en {MAPAS[j.guardada.mapa]().nombre}, campanada {j.guardada.oleada}</small></span><i>Seguir</i></button>{/if}
-		<div class="salir"><button class="gordo jugar" onclick={() => j.jugar()}>{IR[j.ajustes.mapa]}</button>
+		{:else if !j.servidor}<p class="apagado">Las salas {con === 'amigos' ? 'para amigos' : 'con desconocidos'} todavía no están encendidas. Por ahora sales con tres compañeros del juego.</p>
+		{:else}
+			<div class="datos"><label><span>Tu nombre</span><input maxlength="14" bind:value={j.ajustes.nombre} placeholder="Tu nombre" autocomplete="off" /></label>
+			{#if con === 'amigos'}<label><span>Código, si tienes</span><input maxlength="7" bind:value={codigo} placeholder="Código" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>{/if}</div>
+			<p class={['explica', con]}>{con === 'amigos' ? 'Hasta cuatro. Haces una sala y mandas el enlace o el código.' : 'Hasta cuatro, en un mapa al azar. Si falta gente, completa el juego.'}</p>
+		{/if}
+		<div class="salir">{#if con === 'solo'}<button class="gordo jugar" onclick={() => j.jugar()}>{IR[j.ajustes.mapa]}</button>
+			{:else if !j.servidor}<button class="gordo jugar" onclick={() => j.conCompaneros()}>Salir con tres</button>
+			{:else if con === 'gente'}<button class="gordo jugar" onclick={() => j.entrar('gente')}>Buscar gente</button>
+			{:else}<button class="gordo jugar" disabled={!!limpio && !esCodigo(limpio)} onclick={() => j.entrar(limpio)}>{limpio ? 'Entrar a la sala' : 'Hacer una sala'}</button>{/if}
 		<button class="flaco taller" onclick={() => (j.taller = true)}>Taller<small>{sobra ? `${sobra} ${sobra === 1 ? 'punto' : 'puntos'} por usar` : `Nivel ${nivelClase(j.mio.xp[j.ajustes.oficio]).nivel}`}</small></button></div>
 		<nav>
-			<button onclick={() => (hoja = 'gente')}>Con amigos</button>
 			<button onclick={() => (hoja = 'como')}>Cómo se juega</button>
 			<button onclick={() => (hoja = 'ajustes')}>Ajustes</button>
 		</nav>
@@ -51,17 +65,10 @@
 		<div>
 			{#if hoja === 'ajustes'}<h2>Ajustes</h2><Ajustes {j} />
 			{:else if hoja === 'noche'}<h2>Tu noche</h2><Elegir {j} mapa={j.ajustes.mapa} reglas={j.reglas} />
-				<div class="grupo" role="group" aria-label="Con cuántos juegas">
-					{#each [[0, 'Solo'], [1, 'Con uno'], [3, 'Con tres']] as [n, t] (n)}<button class={{ va: j.ajustes.companeros === n }} aria-pressed={j.ajustes.companeros === n} onclick={() => { j.ajustes.companeros = n as 0 | 1 | 3; j.guardar(); }}>{t}</button>{/each}
+				<div class="grupo" role="group" aria-label="Quién te acompaña">
+					{#each [[0, 'Nadie más'], [1, 'Uno más'], [3, 'Tres más']] as [n, t] (n)}<button class={{ va: j.ajustes.companeros === n }} aria-pressed={j.ajustes.companeros === n} onclick={() => { j.ajustes.companeros = n as 0 | 1 | 3; j.guardar(); }}>{t}</button>{/each}
 				</div>
-				<p class="nota">Los compañeros los maneja el juego y completan las clases que falten.</p>
-			{:else if hoja === 'gente'}<h2>Con amigos y con gente</h2>
-				<p>Hasta cuatro en la misma plaza: con un enlace para tus amigos, o en la fila para jugar con quien esté conectado.</p>
-				{#if j.servidor}
-					<label>Tu nombre <input maxlength="14" bind:value={j.ajustes.nombre} placeholder="Vecino" autocomplete="off" /></label>
-					<button class="gordo" onclick={() => j.entrar('')}>Hacer una sala para mis amigos</button>
-					<button class="flaco" onclick={() => j.entrar('gente')}>Jugar con quien esté</button>
-				{:else}<p>Las salas ya están hechas, pero el servidor sigue apagado. Mientras tanto puedes salir con compañeros que maneja el juego.</p>{/if}
+				<p class="nota">A los compañeros los maneja el juego, y completan las clases que falten.</p>
 			{:else}<h2>Cómo se juega</h2>
 				<p>Los muertos vienen a apagar el farol: si se apaga, se pierde. Entre campanadas pones obras con los clavos que ganas y escoges una mejora.</p>
 				<p>En Procesión el farol camina: un vecino lo lleva de altar en altar mientras lo acompañen. {j.aparato === 'tactil' ? 'Junto a él, el botón de la llama lo pone en tus manos' : `Junto a él, ${j.aparato === 'control' ? 'LB' : j.nombreTecla('cargar')} lo pone en tus manos`}: vas más rápido, pero no puedes pelear.</p>
@@ -69,7 +76,7 @@
 				{:else}<dl><dt>{j.paso4} y ratón</dt><dd>Caminar y mirar</dd><dt>Clic</dt><dd>Pegar o tirar. Dejado apretado, sigue</dd><dt>Clic derecho</dt><dd>El poder corto de tu clase</dd><dt>{j.nombreTecla('habilidad')}</dt><dd>El poder grande de tu clase</dd><dt>{j.nombreTecla('esquiva')}</dt><dd>Esquivar. Mientras dura no te pegan</dd><dt>1 a 6</dt><dd>Las obras, de la barricada a la trampa. {j.nombreTecla('voltear')} la voltea</dd><dt>{j.nombreTecla('recarga')}</dt><dd>Recargar</dd><dt>{j.nombreTecla('listo')}</dt><dd>Que suene la campana ya</dd></dl>{/if}
 				<button class="flaco" onclick={() => { hoja = ''; j.repetirGuia(); }}>Jugar la guía</button>
 			{/if}
-			<button class="gordo" onclick={() => (hoja = '')}>{hoja === 'gente' ? 'Volver' : 'Listo'}</button>
+			<button class="gordo" onclick={() => (hoja = '')}>Listo</button>
 		</div>
 	</div>
 {/if}
@@ -90,15 +97,17 @@
 	.ficha b { color: var(--flor); }
 	nav { display: flex; justify-content: space-between; } nav button { min-height: 44px; padding: 4px 6px; font-weight: 600; text-shadow: 0 1px 4px #000; } nav button:hover { color: var(--flor); }
 	.mejor { text-align: center; color: var(--humo); font-size: 14px; }
-	label { display: grid; gap: 4px; } input { font: inherit; color: inherit; background: #ffffff14; border: 0; padding: 10px; min-height: 46px; width: 100%; }
+	.con { display: grid; grid-template-columns: 2fr 3fr 3fr; gap: 4px; } .con button { min-height: 46px; padding: 4px 2px; font-weight: 700; font-size: 17px; background: #1b1130d9; color: var(--humo); } .con .va { background: var(--flor); color: #1d0b38; }
+	.datos { display: flex; gap: 8px; } .datos label { flex: 1 1 0; min-width: 0; font-size: 14px; color: var(--humo); gap: 2px; } .explica, .apagado { font-size: 15px; background: #1b1130d9; padding: 7px 12px; } .jugar:disabled { opacity: .5; }
+	label { display: grid; gap: 4px; } .datos input { background: #1b1130e6; color: var(--hueso); } input { font: inherit; color: inherit; background: #ffffff14; border: 0; padding: 10px; min-height: 46px; width: 100%; }
 	dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; } dt { color: var(--flor); font-weight: 700; }
 	@media (min-aspect-ratio: 1/1) {
 		main { justify-content: center; gap: clamp(8px, 3vh, 30px); padding-left: max(5vw, env(safe-area-inset-left)); }
 		header { text-align: left; } header p { margin-left: 0; max-width: 40ch; } h1 { font-size: clamp(54px, 19vh, 170px); } section { margin: 0; width: min(420px, 46vw); }
 	}
-	@media (min-aspect-ratio: 1/1) and (max-height: 470px) { main { gap: 4px; padding-top: 6px; padding-bottom: 6px; } header p { display: none; } h1 { font-size: 52px; } section { gap: 5px; } .ficha p, .mejor { display: none; } .ficha { padding: 6px 10px; } .oficios button { padding: 2px 0; gap: 3px; font-size: 14px; min-height: 44px; } .jugar { min-height: 46px; } .jugar { padding: 4px; font-size: 20px; box-shadow: none; } .noche { min-height: 46px; padding: 2px 10px; } .noche b { font-size: 16px; } .noche small { font-size: 13px; } }
+	@media (min-aspect-ratio: 1/1) and (max-height: 470px) { nav { position: absolute; top: max(4px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); gap: 14px; } .con button { min-height: 44px; font-size: 16px; } .datos span, .explica { display: none; } .apagado { font-size: 13px; line-height: 1.25; padding: 4px 10px; } .sigueotra h1 { display: none; } main { gap: 4px; padding-top: 6px; padding-bottom: 6px; } header p { display: none; } h1 { font-size: 52px; } section { gap: 5px; } .ficha p, .mejor { display: none; } .ficha { padding: 6px 10px; } .oficios button { padding: 2px 0; gap: 3px; font-size: 14px; min-height: 44px; } .jugar { min-height: 46px; } .jugar { padding: 4px; font-size: 20px; box-shadow: none; } .noche { min-height: 46px; padding: 2px 10px; } .noche b { font-size: 16px; } .noche small { font-size: 13px; } }
 	@media (min-aspect-ratio: 1/1) and (max-height: 340px) { .ficha { display: none; } }
-	@media (max-aspect-ratio: 1/1) and (max-height: 640px) { h1 { font-size: 58px; } header p { margin-top: 6px; font-size: 14px; } .ficha { padding: 7px 10px; gap: 4px; } .ficha p span { display: none; } .oficios button { min-height: 44px; } section { gap: 7px; } }
+	@media (max-aspect-ratio: 1/1) and (max-height: 640px) { .junta .datos label { display: flex; align-items: center; } .junta .datos label + label span, .junta .datos label:has(+ label) span, .explica.amigos, .sigueotra header p { display: none; } .datos span { white-space: nowrap; } h1 { font-size: 58px; } header p { margin-top: 6px; font-size: 14px; } .ficha { padding: 7px 10px; gap: 4px; } .ficha p span { display: none; } .oficios button { min-height: 44px; } section { gap: 7px; } }
 	@media (max-width: 380px) { .oficios { gap: 4px; } .oficios button { font-size: 14px; padding: 4px 0; gap: 3px; } }
 	@media (max-width: 340px) { .oficios button { font-size: 13px; } }
 </style>

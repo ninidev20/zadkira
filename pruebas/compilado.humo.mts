@@ -63,7 +63,7 @@ await m.pasar(60, () => { sano(); for (const q of j.p.muertos) if (q.sale <= 0) 
 }
 // Desvelo: escoger, las señas, el jefe de la quinta, seguir de largo y terminar por hoy.
 if (parte === '4' || !parte) {
-if (parte !== '4') j.salir(); m.win.document.querySelector('button.noche').click(); await m.pasar(0.1); for (const t of ['El Puerto', 'Desvelo', 'Tranquila', 'Solo', 'Listo']) { m.boton(t); await m.pasar(0.05); } await m.pasar(0.2); assert.match(m.texto(), /Desvelo en El Puerto/); m.boton('Al puerto'); await m.pasar(0.4); yo = j.yo;
+if (parte !== '4') j.salir(); m.win.document.querySelector('button.noche').click(); await m.pasar(0.1); for (const t of ['El Puerto', 'Desvelo', 'Tranquila', 'Nadie más', 'Listo']) { m.boton(t); await m.pasar(0.05); } await m.pasar(0.2); assert.match(m.texto(), /Desvelo en El Puerto/); m.boton('Al puerto'); await m.pasar(0.4); yo = j.yo;
 assert.deepEqual({ ...j.p.reglas }, { modo: 'desvelo', dureza: 'tranquila' }); assert.match(m.texto(), /Campanada 1(?! de)/); paso('se escoge Desvelo en El Puerto, tranquila, y se entra');
 j.p.semilla = 1; j.p.arma = undefined; let n = 3; const senas = new Set<string>();
 for (let s = 1; s < 400 && senas.size < 6; s++) for (n = 3; n < 9; n++) { j.p.semilla = s; j.p.arma = undefined; j.p.oleada = n; j.contar(); const t = /(Vienen corriendo|Van por la llama|Día de losas|Se fue la luna|Cuatro vientos|Bolsillos llenos)/.exec(j.hud.consejo)?.[1]; if (t) senas.add(t); if (t === 'Se fue la luna' && senas.size > 4) break; }
@@ -91,7 +91,7 @@ yo.ofrece = []; j.p.reloj = 2; await m.pasar(0.5); j.p.farol.vida = 0; await m.p
 }
 // Procesión: el vecino, cargar el farol, alzarlo, prender un altar y la vuelta.
 if (parte === '6' || !parte) {
-if (parte !== '6') j.salir(); Object.assign(j.ajustes, { oficio: 'herrera', companeros: 0, guiada: true }); m.win.document.querySelector('button.noche').click(); await m.pasar(0.1); for (const t of ['La Plaza', 'Procesión', 'Tranquila', 'Solo', 'Listo']) { m.boton(t); await m.pasar(0.05); } await m.pasar(0.2); assert.match(m.texto(), /Procesión en La Plaza/); assert.match(m.texto(), /Siete altares/); m.boton('A la plaza'); await m.pasar(0.4); yo = j.yo;
+if (parte !== '6') j.salir(); Object.assign(j.ajustes, { oficio: 'herrera', companeros: 0, guiada: true }); m.win.document.querySelector('button.noche').click(); await m.pasar(0.1); for (const t of ['La Plaza', 'Procesión', 'Tranquila', 'Nadie más', 'Listo']) { m.boton(t); await m.pasar(0.05); } await m.pasar(0.2); assert.match(m.texto(), /Procesión en La Plaza/); assert.match(m.texto(), /Siete altares/); m.boton('A la plaza'); await m.pasar(0.4); yo = j.yo;
 const p = j.p, f = p.farol, solo = () => { sano(); p.muertos = []; p.cola = []; p.sale = 1e6; yo.x = f.x + 1; yo.z = f.z; }; assert.match(m.texto(), /Altar 1 de 7/); assert.match(m.texto(), /El vecino lleva el farol/); p.reloj = 2; await m.pasar(0.3); assert.equal(p.fase, 'pelea');
 const x = f.x, z = f.z; await m.pasar(3, solo); assert.ok(Math.hypot(f.x - x, f.z - z) > 3); assert.match(m.texto(), /Faltan \d+ m/); paso('el vecino camina si lo acompañas');
 yo.x = 19; yo.z = 19; await m.pasar(0.4, () => { sano(); p.muertos = []; p.cola = []; }); assert.match(m.texto(), /Te espera/); paso('solo, se queda esperando');

@@ -11,7 +11,7 @@ const MIOS = new Set(['clavo', 'zumba', 'esquiva', 'recarga', 'vacio', 'corrient
 /** Lo que se cuenta apenas llega, sin esperar el atraso: el golpe tiene que sentirse. */
 const YA = new Set(['pega', 'muere', 'duele', 'clan', 'arregla', 'pone', 'nope', 'mejora', 'rayo', 'lapida', 'tumba', 'cura', 'brinca', 'eco', 'terca', 'aviva', 'revienta', 'toma']);
 const mezcla = (a: number, b: number, k: number) => a + (b - a) * k;
-export interface AlOir { sala(m: DeAlla & { q: 'sala' }): void; empieza(m: DeAlla & { q: 'empieza' }): void; no(porque: string): void; cae(volviendo: boolean): void }
+export interface AlOir { sala(m: DeAlla & { q: 'sala' }): void; empieza(m: DeAlla & { q: 'empieza' }): void; cambia(m: DeAlla & { q: 'cambia' }): void; sena(de: number, n: number): void; no(porque: string): void; cae(volviendo: boolean): void }
 
 export class Linea {
 	private ws: WebSocket | null = null; private cerrada = false; private intentos = 0;
@@ -28,12 +28,12 @@ export class Linea {
 		ws.onclose = () => { if (this.ws !== ws || this.cerrada) return; this.ws = null; const sigue = this.intentos < 6; this.oye.cae(sigue); if (sigue) setTimeout(() => { if (!this.cerrada) this.abrir(); }, 400 * 1.7 ** this.intentos++); };
 	}
 	di(m: DeAqui) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); }
-	oficio(o: Oficio, equipo: Equipo) { this.yo.oficio = o; this.yo.equipo = equipo; this.di({ q: 'oficio', oficio: o, equipo }); }
+	oficio(o: Oficio, equipo: Equipo, nombre: string) { Object.assign(this.yo, { oficio: o, equipo, nombre }); this.di({ q: 'oficio', oficio: o, equipo, nombre }); }
 	cerrar() { this.cerrada = true; this.ws?.close(); this.ws = null; }
 	private llega(d: string | ArrayBuffer) {
 		if (typeof d === 'string') {
 			let m: DeAlla; try { m = JSON.parse(d) as DeAlla; } catch { return; }
-			if (m.q === 'no') { this.cerrada = true; this.oye.no(m.porque); } else if (m.q === 'sala') this.oye.sala(m); else if (m.q === 'empieza') { this.fotos = []; this.llegan = []; this.pendientes = []; this.porMandar = []; this.n = 0; this.ve = 0; this.nueva = null; this.idos.clear(); this.vistos.clear(); this.oye.empieza(m); }
+			if (m.q === 'no') { this.cerrada = true; this.oye.no(m.porque); } else if (m.q === 'sala') this.oye.sala(m); else if (m.q === 'empieza') { this.fotos = []; this.llegan = []; this.pendientes = []; this.porMandar = []; this.n = 0; this.ve = 0; this.nueva = null; this.idos.clear(); this.vistos.clear(); this.oye.empieza(m); } else if (m.q === 'cambia') this.oye.cambia(m); else if (m.q === 'sena') this.oye.sena(m.de, m.n);
 			return;
 		}
 		this.bytes += d.byteLength; const r = new Lee(d), t = r.u8();
