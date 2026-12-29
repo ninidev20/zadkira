@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Lo que trae el juego completo. Sale solo cuando alguien toca un candado o lo pide.
 	import type { Juego } from '../juego/juego.svelte';
-	import { COMPRAR, CUENTA } from '../juego/tienda';
+	import { COMPRAR } from '../juego/tienda';
 	let { j }: { j: Juego } = $props();
 	let cierra: HTMLButtonElement; $effect(() => { cierra.focus(); });
 	const cerrar = () => (j.ofrece = false);
@@ -21,7 +21,7 @@
 		{#if j.tienda?.pronto}<p class="precio">Muy pronto. Todavía no se puede comprar.</p>
 		{:else if j.tienda}<p class="precio">{j.tienda.precio}, un solo pago. Las ventas son finales, salvo lo que exija la ley de tu país.</p>{/if}
 		{#if j.tienda && !j.tienda.pronto}<a class="gordo" href={COMPRAR} target="_blank" rel="noopener">Comprar</a>{/if}
-		<a class="flaco" href={CUENTA} target="_blank" rel="noopener">Ya lo compré</a>
+		<a class="flaco" {...j.puerta}>Ya lo compré</a>
 		<button class="flaco" bind:this={cierra} onclick={cerrar}>Seguir con la demo</button>
 	</div>
 </div></div>

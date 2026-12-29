@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
-	import { CUENTA } from '../juego/tienda';
 	import Teclas from './Teclas.svelte';
 	let { j }: { j: Juego } = $props();
 	const a = $derived(j.ajustes);
@@ -30,7 +29,7 @@
 	{#if j.aparato !== 'tactil'}<button class="flaco" aria-expanded={abre === 'teclas'} onclick={() => abrir('teclas')}>Teclas</button>{/if}
 	<button class="flaco" aria-expanded={abre === 'copia'} onclick={() => abrir('copia')}>Copia de lo tuyo</button>
 </div>
-{#if j.cuenta}<p>Entraste como {j.cuenta.nombre}: lo que ganas también se guarda en tu cuenta.</p>{:else if j.hayCuenta}<p><a href={CUENTA} target="_blank" rel="noopener">Entra a tu cuenta</a> y lo que ganas te sigue a otros aparatos.</p>{/if}
+{#if j.cuenta}<p>Entraste como {j.cuenta.nombre}: lo que ganas también se guarda en tu cuenta.</p>{:else if j.hayCuenta}<p><a {...j.puerta}>Entra a tu cuenta</a> y lo que ganas te sigue a otros aparatos.</p>{/if}
 <p><a href="https://ninidev20.dev/privacidad" target="_blank">Contamos cuánta gente juega, sin saber quién eres</a></p>
 {#if abre === 'teclas'}<Teclas {j} />
 {:else if abre === 'copia'}
@@ -45,7 +44,7 @@
 	label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 12px; min-height: 44px; }
 	input[type='range'] { width: 100%; accent-color: var(--flor); height: 32px; }
 	input[type='checkbox'] { width: 24px; height: 24px; accent-color: var(--flor); justify-self: end; }
-	.mas { display: flex; gap: 8px; } .mas button { flex: 1 1 0; } p { font-size: 15px; } textarea { font: 14px/1.3 ui-monospace, monospace; color: inherit; background: #ffffff14; border: 0; padding: 10px; width: 100%; resize: vertical; user-select: text; }
+	.mas { display: flex; gap: 8px; } .mas button { flex: 1 1 0; } p { font-size: 15px; } /* Los enlaces miden lo que un dedo sin separar los renglones. */ p a { display: inline-block; padding: 13px 0; margin: -13px 0; } textarea { font: 14px/1.3 ui-monospace, monospace; color: inherit; background: #ffffff14; border: 0; padding: 10px; width: 100%; resize: vertical; user-select: text; }
 	small { display: block; font-size: 14px; color: var(--humo); } label:has([type='checkbox']) { grid-template-columns: minmax(0, 1fr) auto; }
 	select { font: inherit; color: inherit; background: #ffffff14; border: 0; padding: 10px; min-height: 44px; } option { background: var(--noche2); }
 </style>

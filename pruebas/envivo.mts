@@ -25,6 +25,17 @@ const junta = async (con: string, a: Page, b: Page) => {
 	if (!(await listo(b, 'window.zadkira.pantalla === "jugando"', `${con}: Beto no entró`)) || !(await listo(a, 'window.zadkira.p.jugadores.some((q) => q.nombre === "Beto" && !q.bot)', `${con}: Ana no vio llegar a Beto`))) return;
 	const donde = 'return (({ x, z }) => [x, z])(j.p.jugadores.find((q) => q.nombre === "Beto"))'; await b.waitForTimeout(1500); const d = await j(a, donde); let m = 0; await b.keyboard.down('KeyS'); for (let i = 0; i < 40 && m < 0.8; i++) { await a.waitForTimeout(500); const e = await j(a, donde); m = Math.hypot(e[0] - d[0], e[1] - d[1]); } await b.keyboard.up('KeyS'); if (m < 0.8) fallas.push(`${con}: Ana no vio caminar a Beto`); await retrata(a, con); dice(`${con}: se encontraron y Ana vio caminar a Beto ${m.toFixed(1)} m`);
 };
+// Con el juego en su cuenta (comprado o por invitación) se abre completo, y lo ganado en la demo sigue ahí. La cuenta es de
+// mentira: el juego es el publicado, y lo único que se le contesta a mano es lo que diría el sitio.
+{
+	const { c, p } = await abre(960, 540); await p.waitForTimeout(500); await j(p, "j.progreso.hierro = 77; j.progreso.xp.herrera = 900; j.vestir()"); let guardada: { datos: any; version: number } = { datos: null, version: 0 };
+	if (!(await j(p, 'return j.demo'))) fallas.push('cuenta: antes de entrar no era demo');
+	await c.route('**/cuenta/api/**', async (q) => { const u = q.request().url(), json = (x: unknown) => q.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(x) }); if (u.endsWith('/yo')) return json({ cuenta: { nombre: 'Prueba', correo: '', juegos: ['zadkira'], logros: {} }, ventas: {}, puertas: { google: true } }); if (u.includes('/partida')) { if (q.request().method() === 'POST') { guardada = { datos: q.request().postDataJSON().datos, version: guardada.version + 1 }; return json({ version: guardada.version }); } return json(guardada); } return q.abort(); });
+	await p.reload(); await p.waitForFunction('window.zadkira?.listo', undefined, { timeout: 60_000 }); if (await listo(p, 'window.zadkira.demo === false', 'cuenta: siguió en demo')) {
+		await boton(p, 'Cocinero'); if (await p.getByText('Muy pronto').count()) fallas.push('cuenta: el Cocinero sigue con candado'); const [h, x, o] = await j(p, 'return [j.progreso.hierro, j.progreso.xp.herrera, j.ajustes.oficio]'); if (h !== 77 || x !== 900) fallas.push(`cuenta: perdió lo ganado (${h}, ${x})`); if (o !== 'cocinero') fallas.push('cuenta: no deja escoger Cocinero'); await p.waitForTimeout(1500); if (guardada.datos?.hierro !== 77) fallas.push('cuenta: no subió lo ganado a la cuenta');
+		await j(p, "j.elegir({ mapa: 'feria', modo: 'desvelo', dureza: 'brava' }); j.jugar(3)"); if (await listo(p, 'window.zadkira.pantalla === "jugando"', 'cuenta: no entró a La Feria')) { const m = await j(p, 'return [j.p.mundo.datos.id, j.p.reglas.modo, j.yo.oficio].join(" ")'); if (m !== 'feria desvelo cocinero') fallas.push(`cuenta: salió ${m}`); await p.waitForTimeout(1200); await retrata(p, 'completa'); dice(`con el juego en su cuenta: abre completo (${m}) y conserva lo ganado`); }
+	} await c.close();
+}
 // Con amigos: Ana hace la sala y Beto entra con el código.
 {
 	const a = await abre(390, 844); await boton(a.p, 'Con amigos'); await a.p.locator('.datos input').first().fill('Ana'); await boton(a.p, 'Hacer una sala');

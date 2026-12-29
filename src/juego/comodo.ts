@@ -20,7 +20,7 @@ export function unaMano(p: Partida, j: Jugador, giro: number, mx: number, dt: nu
 }
 
 // ── Los menús con el control ──────────────────────────────────────────────────────────────────────
-const TOCABLE = 'button:not(:disabled), input:not(:disabled), select, textarea';
+const TOCABLE = 'button:not(:disabled), input:not(:disabled), select, textarea, a[href]';
 const activos = (): HTMLElement[] => { const h = [...document.querySelectorAll<HTMLElement>('[role=dialog]')].filter((e) => getComputedStyle(e).visibility !== 'hidden').at(-1) ?? document.querySelector<HTMLElement>('#app'); return h ? [...h.querySelectorAll<HTMLElement>(TOCABLE)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }) : []; };
 /** El que queda más cerca hacia ese lado, contando más lo que se aparta de la línea. */
 export function vecino<T extends { x: number; y: number }>(l: T[], de: { x: number; y: number }, dx: number, dy: number): T | null {
