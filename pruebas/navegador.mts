@@ -45,7 +45,9 @@ for (const [w, h, dedos] of [[320, 568, true], [360, 640, true], [390, 844, true
 	await j(p, 'j.p.farol.vida = 0;'); await p.waitForFunction('window.zadkira.pantalla === "fin"', undefined, { timeout: 30_000 }); await p.waitForTimeout(700); await p.screenshot({ path: `${n}-5-fin.png` }); await revisa('final'); const bajas = await j(p, 'return j.fin.bajas');
 	// La Procesión: el vecino, y el farol en tus manos.
 	await j(p, "j.ajustes.guiada = true; j.ajustes.modo = 'procesion'; j.fin = null; j.jugar(5); j.p.reloj = 2; j.yo.vida = j.yo.vidaMax = 9999;"); await p.waitForTimeout(2600); await p.screenshot({ path: `${n}-6-marcha.png` }); if (dedos) await revisa('procesión');
-	await j(p, 'j.yo.x = j.p.farol.x + 0.8; j.yo.z = j.p.farol.z + 0.5; j.cargar();'); await p.waitForTimeout(900); if (!(await j(p, 'return j.hud.marcha.llevas'))) fallas.push(`${w}×${h}: no cargó el farol`); await p.screenshot({ path: `${n}-7-lleva.png` }); if (dedos) await revisa('con el farol');
+	// Se espera a que pase, no un tiempo fijo: esta máquina dibuja sin tarjeta y puede dar dos cuadros por segundo.
+	let lleva = false; for (let i = 0; i < 4 && !lleva; i++) { await j(p, 'j.yo.x = j.p.farol.x + 0.8; j.yo.z = j.p.farol.z + 0.5; j.cargar();'); lleva = await p.waitForFunction('window.zadkira.hud.marcha?.llevas', undefined, { timeout: 6000 }).then(() => true, () => false); }
+	if (!lleva) fallas.push(`${w}×${h}: no cargó el farol`); await p.screenshot({ path: `${n}-7-lleva.png` }); if (dedos) await revisa('con el farol');
 	for (const e of errores) fallas.push(`${w}×${h}: ${e}`);
 	dice(`${w}×${h} abre en ${abre} ms, caminó ${camino.toFixed(1)} m, ${fps.toFixed(0)} cuadros por segundo sin tarjeta gráfica, bajas ${bajas}, sonido ${oye ? `${oye.estado}, medio ${oye.medio.toFixed(3)}, pico ${oye.pico.toFixed(2)}` : 'sin salida'}`);
 	await c.close();
