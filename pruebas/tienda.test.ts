@@ -7,7 +7,7 @@ import { juntar, progresoLleno, progresoNuevo, progresoSano, puntos } from '../s
 describe('demo', () => {
 	test('es una noche entera con dos clases, como dice el plan', async () => {
 		expect(DEMO).toEqual({ mapas: ['plaza'], oficios: ['herrera', 'electricista'], modos: ['noche'], durezas: ['tranquila', 'normal'] }); const abiertas = new Set(DEMO.oficios.flatMap((o) => OBRAS_DE[o])), todas = new Set(LISTA_OFICIOS.flatMap((o) => OBRAS_DE[o]));
-		const plan = await Bun.file(`${import.meta.dir}/../docs/PLAN.md`).text(); expect(plan).toMatch(/Clases, cada una con su papel \| 2 \|/); expect(plan).toMatch(/Dificultades \| 2 \|/); expect(plan).toMatch(new RegExp(`Obras para defenderte \\| ${abiertas.size} \\| ${todas.size}`));
+		const plan = await Bun.file(`${import.meta.dir}/../docs/PLAN.md`).text(); expect(plan).toMatch(/Clases, cada una con su papel, de mujer o de hombre \| 2 \|/); expect(plan).toMatch(/Dificultades \| 2 \|/); expect(plan).toMatch(new RegExp(`Obras para defenderte \\| ${abiertas.size} \\| ${todas.size}`));
 	});
 	test('fuera del sitio no hay tienda ni candados', () => { expect(enSitio()).toBe(false); expect(recordar()).toEqual({ tienda: null, cuenta: null, hay: false }); });
 });
