@@ -45,7 +45,7 @@ export class Controles {
 		});
 		en('contextmenu', (e) => { if (this.activo) e.preventDefault(); });
 		en('wheel', (e) => { if (this.activo && Math.abs(e.deltaY) > 3) this.toque.add('voltear'); }, { passive: true });
-		en('pointerlockchange' as 'blur', () => { const a = this.atrapado; this.atrapado = document.pointerLockElement === this.lienzo; if (a && !this.atrapado) { this.soltarTodo(); if (this.activo) this.avisa.pausa(); } }, undefined, document);
+		en('pointerlockchange' as 'blur', () => { const a = this.atrapado; this.atrapado = document.pointerLockElement === this.lienzo; if (this.atrapado && !this.activo) { this.soltar(); return; } if (a && !this.atrapado) { this.soltarTodo(); if (this.activo) this.avisa.pausa(); } }, undefined, document);
 	}
 	/** Las teclas cambiaron en Ajustes. */
 	aprender() { this.teclas = mapaDe(this.ajustes().teclas); }
