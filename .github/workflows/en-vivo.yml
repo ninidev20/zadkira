@@ -1,0 +1,29 @@
+# Abre el juego ya publicado en tres navegadores. Corre a mano, o con [vivo] en el mensaje del commit.
+name: En vivo
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**', '!fotos']
+permissions:
+  contents: read
+jobs:
+  vivo:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[vivo]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 1 # de a uno, para que no se encuentren entre ellos en la fila
+      matrix: { cual: [chromium, firefox, webkit] }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.4.5 }
+      - run: bun install --frozen-lockfile --ignore-scripts
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: bunx playwright install --with-deps ${{ matrix.cual }}
+      - run: sudo apt-get install -y -q xvfb libgl1-mesa-dri libegl1 libgles2
+      - run: xvfb-run -a bun pruebas/envivo.mts ${{ matrix.cual }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'vivo-${{ matrix.cual }}', path: fotos, retention-days: 7, if-no-files-found: ignore }
