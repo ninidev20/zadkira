@@ -89,8 +89,10 @@ Lo pidió el dueño el 28 dic 2026: que se pueda jugar solo, con amigos o con ge
 - **Quedó así °:** los logros se cuentan al terminar la noche, para no tapar la pelea, y debajo sale el que está más cerca. La ropa es de adorno: once trajes y seis cosas para la espalda, que los demás también ven, y ninguna cambia la pelea. Se puede probar la que todavía no es tuya. La noche del día sale en Normal, con una clase que toca y un compañero del juego, y se puede repetir. El cuaderno enseña a cada muerto en 3D; del que no conoces sale la silueta y dónde encontrarlo.
 - **Lista cuando:** siempre hay algo cerca de conseguir al terminar una noche.
 
-### 0.13 · En cualquier aparato
+### ✓ 0.13 · En cualquier aparato
 - **Entra:** repaso a fondo en teléfono barato, Firefox, Safari y control; gráficos que se ajustan solos; gasto de batería; letra grande, colores que se distingan y reducir movimiento, y jugar con una mano donde se pueda.
+- **Quedó así °:** en Ajustes se escoge letra grande, amarillo y azul en vez de rojo y verde, gastar menos batería y jugar con una mano. Con una mano tú solo caminas: la mirada busca al más cercano y pega cuando lo tiene al alcance. Con el control se recorren los menús, el taller y las salas sin tocar el ratón. Los gráficos tienen un escalón más bajo, para teléfonos muy lentos, y los menús del teléfono dibujan la mitad de los cuadros.
+- **Falta:** probarlo en un teléfono de verdad, con un control de verdad y en una computadora lenta. Hasta ahora solo lo han jugado navegadores de prueba sin tarjeta gráfica.
 - **Lista cuando:** se juega parejo en un teléfono de verdad y en la computadora más lenta que tengamos a mano.
 
 ### 0.14 · Inglés, demo y compra

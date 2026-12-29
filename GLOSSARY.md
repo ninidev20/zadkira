@@ -42,3 +42,6 @@
 - **Cuaderno:** los logros y los muertos que ya conoces.
 - **Muestra:** lo que la vitrina enseña de cerca, por una ventana de la hoja que esté abierta.
 - **Seña rápida:** una de las cuatro cosas que se le pueden decir a otro. No es la seña de Desvelo.
+- **Una mano:** ajuste para solo caminar; mirar y pegar van solos.
+- **Enfoque:** el botón marcado cuando los menús se recorren con el control.
+- **Colores claros:** peligro en amarillo y seguro en azul, en vez de rojo y verde.
