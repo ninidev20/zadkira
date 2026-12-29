@@ -39,7 +39,7 @@ import { COLOR, Efectos, marcar, plano, sprite, uv } from './efectos';
 import { Marcha, type HudMarcha, type Mallas } from './marcha';
 import { juntas, NADA, PARA, PASOS, SIN_PRISA, toca, type Hecho } from './guia';
 import { desempacar, empacar, guardarNoche, leerNoche, type Guardada } from './noche';
-import { cambiarTecla, letraDe, nombreTecla, teclaDe, type Accion } from './teclas';
+import { cambiarTecla, nombreTecla, teclaDe, type Accion } from './teclas';
 import { LLAVE } from '../nombre';
 import { queToca, type ClaveJefe } from './musica';
 import { COLORES, Ruedo, type HudJuego } from './ruedo';
@@ -142,9 +142,7 @@ export class Juego {
 		try { this.armar(); } catch (e) { this.falla = 'Este navegador no pudo abrir los gráficos 3D. Prueba con otro, o actualiza el que tienes.'; console.error(e); return () => {}; }
 		lienzo.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.perdido = true; });
 		lienzo.addEventListener('webglcontextrestored', () => { this.perdido = false; try { this.armar(); } catch (e) { console.error(e); } });
-		this.controles = new Controles(lienzo, () => this.ajustes, { pausa: () => this.pausar(), aparato: (a) => { this.aparato = a; }, tecla: (e) => this.aprenderLetra(e) });
-		// Chrome cuenta de una vez qué dice cada tecla; en los demás se aprende al apretarla.
-		const teclado = (navigator as Navigator & { keyboard?: { getLayoutMap?(): Promise<Iterable<[string, string]>> } }).keyboard; try { teclado?.getLayoutMap?.().then((m) => { for (const [code, key] of m) this.aprenderLetra({ code, key }); }, () => {}); } catch { /* se aprende al apretar */ }
+		this.controles = new Controles(lienzo, () => this.ajustes, { pausa: () => this.pausar(), aparato: (a) => { this.aparato = a; } });
 		if (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) this.controles.usa('tactil');
 		void this.enterarse();
 		const oculto = () => { if (!document.hidden) { /* Quien fue a comprar o a entrar a su cuenta vuelve por aquí. */ if (this.demo || this.cuenta || this.pantalla === 'menu') void this.enterarse(); } else { this.pausar(); if (this.p.fase === 'prepara') this.dejarGuardada(); void this.subeYa(); } };
@@ -337,9 +335,7 @@ export class Juego {
 	teclasDeFabrica() { this.ajustes.teclas = {}; this.guardar(); this.controles.aprender(); }
 	/** Las cuatro de caminar, como se leen. */
 	get paso4() { return juntas((['arriba', 'izq', 'abajo', 'der'] as Accion[]).map(this.nombreTecla)); }
-	nombreTecla = (a: Accion) => nombreTecla(teclaDe(this.ajustes.teclas, a), this.ajustes.letras);
-	/** Lo que dice la tecla en este teclado: se aprende al apretarla. */
-	aprenderLetra(e: { code: string; key: string; shiftKey?: boolean; altKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }) { const l = letraDe(e); if (l && l !== nombreTecla(e.code, this.ajustes.letras)) { this.ajustes.letras = { ...$state.snapshot(this.ajustes.letras), [e.code]: l }; this.guardar(); } }
+	nombreTecla = (a: Accion) => nombreTecla(teclaDe(this.ajustes.teclas, a));
 	otra() { if (this.linea) { this.fin = null; this.pantalla = 'sala'; this.linea.di({ q: 'otra' }); this.vitrina(); } else if (this.dia) this.jugarDia(); else this.jugar(); }
 	salir() { this.dejarDia(); this.linea?.cerrar(); this.linea = null; this.enLinea = false; this.sala = null; this.red = ''; this.pantalla = 'menu'; this.controles.activo = false; this.controles.soltar(); this.acomodarDemo(); this.vitrina(); despertar(); }
 	escoger(i: number) { this.elige = i; }

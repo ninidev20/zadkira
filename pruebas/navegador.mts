@@ -102,6 +102,7 @@ salas.kill(); await pegar(nuevas, 'juntos');
 	await pegar(volver, 'volver');
 }
 // Cada poder se usa con la tecla que dice su letrero, en los dos idiomas y con las teclas cambiadas.
+const letras: string[] = [];
 for (const idioma of ['es-PA', 'en-US']) {
 	const { c, p } = await abre(1280, 720, '', idioma);
 	for (const suyas of [false, true]) {
@@ -113,10 +114,11 @@ for (const idioma of ['es-PA', 'en-US']) {
 			if (code) for (let v = 0; v < 12 && !ya; v++) { await p.keyboard.press(code, { delay: 90 }); await p.waitForTimeout(450); ya = !!(await j(p, `return ${usado[i]}`)); }
 			if (!ya) fallas.push(`letrero ${i + 1} en ${idioma}${suyas ? ', con teclas cambiadas' : ''}: dice «${q}» y no hace nada`);
 		}
-		dice(`letreros en ${idioma}: ${letreros.join(', ')}`);
+		dice(`letreros en ${idioma}: ${letreros.join(', ')}`); const f = `letras-${idioma}-${suyas ? 'suyas' : 'base'}`; await p.screenshot({ path: `${D}/${cual}-juntos-${f}.png`, clip: { x: 980, y: 600, width: 300, height: 120 } }); letras.push(f);
 	}
 	await c.close();
 }
+await pegar(letras, 'letras');
 // En inglés las palabras miden otra cosa: las mismas hojas tienen que caber.
 {
 	const ingles: string[] = [];

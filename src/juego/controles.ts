@@ -18,7 +18,7 @@ export class Controles {
 	private abajo = new Set<string>(); private toque = new Set<string>(); private numero = 0;
 	private quita: (() => void)[] = []; private arrastra = false; private tocado = -9999; private antes: boolean[] = [];
 
-	constructor(private lienzo: HTMLElement, private ajustes: () => Ajustes, private avisa: { pausa(): void; aparato(a: Aparato): void; tecla?(e: KeyboardEvent): void }) {
+	constructor(private lienzo: HTMLElement, private ajustes: () => Ajustes, private avisa: { pausa(): void; aparato(a: Aparato): void }) {
 		this.aprender();
 		const en = <K extends keyof WindowEventMap>(t: K, f: (e: WindowEventMap[K]) => void, o?: AddEventListenerOptions, q: EventTarget = window) => { q.addEventListener(t, f as EventListener, o); this.quita.push(() => q.removeEventListener(t, f as EventListener, o)); };
 		en('keydown', (e) => {
@@ -26,7 +26,7 @@ export class Controles {
 			if (e.code === 'Escape' || e.code === 'KeyP') { if (!this.atrapado || e.code === 'KeyP') this.avisa.pausa(); return; }
 			if (/^(Digit|Numpad)[1-5]$/.test(e.code)) { this.numero = +e.code.slice(-1); this.usa('teclado'); return; }
 			const k = this.teclas[e.code]; if (!k) return;
-			e.preventDefault(); this.usa('teclado'); if (!e.repeat) this.avisa.tecla?.(e);
+			e.preventDefault(); this.usa('teclado');
 			if (!e.repeat) { this.abajo.add(k); this.toque.add(k); }
 		});
 		en('keyup', (e) => { const k = this.teclas[e.code]; if (k) this.abajo.delete(k); });
