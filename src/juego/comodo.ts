@@ -4,8 +4,8 @@ import type { Jugador, Partida } from '../nucleo/partida';
 import { armaDe, golpesDe } from '../nucleo/pelea';
 import { COLOR, PELIGRO, SALVO, type RGB } from './efectos';
 
-/** Cuánto crece todo lo que se lee, sin pasar de lo que cabe: el acomodo está revisado hasta 320 de ancho. */
-export const aumento = (letra: boolean, w: number, h: number) => (letra ? topar(Math.min(w / 340, h / (h > w ? 600 : 345)), 1, 1.25) : 1);
+/** Cuánto crece todo lo que se lee, sin pasar de lo que cabe: 320 de ancho, y de alto lo que pide el menú parado, acostado bajito (470 o menos) o de computadora. */
+export const aumento = (letra: boolean, w: number, h: number) => (letra ? topar(Math.min(w / 340, h / (h > w ? 600 : h > 470 ? 650 : 345)), 1, 1.25) : 1);
 
 const ROJO = [...COLOR.rojo], VERDE = [...COLOR.verde], AVISO = [...PELIGRO], ADENTRO = [...SALVO], pinta = (c: RGB, v: readonly number[]) => { (c as unknown as number[]).splice(0, 3, ...v); };
 /** Rojo y verde pasan a amarillo y azul, que casi todo el mundo distingue. */

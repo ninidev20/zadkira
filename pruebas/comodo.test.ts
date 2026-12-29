@@ -8,8 +8,8 @@ import { sacarMuerto } from '../src/nucleo/muertos';
 import { crearPartida, meter } from '../src/nucleo/partida';
 
 test('la letra grande nunca deja menos espacio del que ya está revisado', () => {
-	for (const [w, h] of [[320, 568], [360, 640], [390, 844], [412, 915], [568, 320], [844, 390], [768, 1024], [1280, 720], [3840, 2160]]) { const z = aumento(true, w, h); expect(aumento(false, w, h)).toBe(1); expect(z).toBeGreaterThanOrEqual(1); expect(z).toBeLessThanOrEqual(1.25); if (z > 1) { expect(w / z).toBeGreaterThanOrEqual(339.9); expect(h / z).toBeGreaterThanOrEqual(h > w ? 599.9 : 344.9); } }
-	expect(aumento(true, 1280, 720)).toBe(1.25); expect(aumento(true, 320, 568)).toBe(1);
+	for (const [w, h] of [[320, 568], [360, 640], [390, 844], [412, 915], [568, 320], [844, 390], [768, 1024], [1280, 720], [3840, 2160]]) { const z = aumento(true, w, h); expect(aumento(false, w, h)).toBe(1); expect(z).toBeGreaterThanOrEqual(1); expect(z).toBeLessThanOrEqual(1.25); if (z > 1) { expect(w / z).toBeGreaterThanOrEqual(339.9); expect(h / z).toBeGreaterThanOrEqual(h > w ? 599.9 : h > 470 ? 649.9 : 344.9); } }
+	expect(aumento(true, 1280, 720)).toBeCloseTo(1.1, 1); expect(aumento(true, 1920, 1080)).toBe(1.25); expect(aumento(true, 320, 568)).toBe(1);
 });
 test('los colores cambian y vuelven', () => {
 	const era = [...COLOR.rojo, ...COLOR.verde, ...PELIGRO, ...SALVO]; colores(true); expect([...COLOR.rojo, ...COLOR.verde, ...PELIGRO, ...SALVO]).not.toEqual(era);
