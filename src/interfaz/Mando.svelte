@@ -16,7 +16,7 @@
 	const deObra = (n: number) => u.obras[n]?.clase ?? 'obras', cuenta = (o: (typeof u.obras)[number]) => (o.clase === 'recoger' ? (o.precio ? `+${o.precio} clavos` : 'y mover') : o.hay >= o.tope ? `Ya van ${o.tope}` : `${o.precio} clavos`);
 	const iconos = $derived<[Dibujo, Dibujo, Dibujo]>([u.arma, ...PODERES[j.ajustes.oficio]]);
 	const eligiendo = $derived(u.ofrece.length > 0), sobra = $derived(u.fase === 'prepara' && !eligiendo);
-	const teclas = $derived(j.aparato === 'control' ? ['RT', 'LT', 'RB', 'A'] : ['Clic', 'Der', j.nombreTecla('habilidad'), j.nombreTecla('esquiva')]);
+	const teclas = $derived(j.aparato === 'control' ? ['RT', 'LT', 'RB', 'A'] : ['Clic', j.nombreTecla('segundo'), j.nombreTecla('habilidad'), j.nombreTecla('esquiva')]);
 	const M = $derived(u.marcha), llevas = $derived(!!M?.llevas), carga = $derived(!!M && (M.puedes || llevas)), R = $derived(carga || u.obra || u.tumbado ? null : u.juego), Q = $derived(j.aparato === 'control' ? 'LB' : j.nombreTecla('cargar'));
 	const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 	const poderes = $derived<[Dibujo, string, number, number, string][]>([...(llevas ? [['llama', 'Alzar el farol', u.marcha!.alza, 0, teclas[0]]] : [[iconos[1], of.segundo, u.e2, 0, teclas[1]], [iconos[2], of.habilidad, u.e3, 0, teclas[2]]]), ...(carga ? [[llevas ? 'abajo' : 'llama', llevas ? 'Devolver el farol' : 'Cargar el farol', 0, 0, Q]] : []), ['esquive', 'Esquivar', u.cargas ? 0 : 1, u.cargas, teclas[3]]] as [Dibujo, string, number, number, string][]);
@@ -100,8 +100,8 @@
 {:else if !eligiendo}
 	<div class={['habiles', { sube: w < ESTRECHO }]}>
 		{#if !her && !llevas}<div class={['municion', { poco: u.balas <= u.cargador * 0.25 }]}><b>{u.recarga ? '···' : u.balas}</b><small>de {u.cargador}</small></div>{/if}
-		{#each poderes as [n, t, k, c, q] (t)}
-			<div class={['habil', { ya: !k }]} style:--k={k} title={t as string}><Icono n={n as Dibujo} t={30} /><kbd>{q}</kbd>{#if c}<small>{c}</small>{/if}</div>
+		{#each poderes as [n, t, k, c, q], i (t)}
+			<div class={['habil', { ya: !k }]} style:--k={k} title={t as string}><Icono n={n as Dibujo} t={30} /><kbd>{q}{#if !i && !llevas && j.aparato === 'teclado'}<svg viewBox="0 0 10 14" aria-hidden="true"><path d="M5.5 1.2V6h3.3V4.5C8.8 2.7 7.4 1.3 5.5 1.2z" /><path class="cuerpo" d="M5 .7C2.700 .7 1 2.400 1 4.700v4.600c0 2.300 1.700 4 4 4s4-1.700 4-4V4.700C9 2.400 7.300 .7 5 .7zM1 6h8M5 .7V6" /></svg>{/if}</kbd>{#if c}<small>{c}</small>{/if}</div>
 		{/each}
 	</div>
 {/if}
@@ -145,7 +145,7 @@
 	.mano { border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#000a calc(var(--k, 0) * 360deg), transparent 0), #2a1a4bb8; box-shadow: inset 0 0 0 2px #ffffff3a; } .mano:active { background-color: #5b3a9c; } .atacar { background: #c4561bb0; box-shadow: inset 0 0 0 3px #ffb87a90; } .habil.ya { box-shadow: inset 0 0 0 3px var(--violeta); } .mano.no { opacity: .45; } .mano.va { background: #7a4fd0; }
 	.mano small { position: absolute; right: 2px; bottom: 0; font-weight: 700; font-size: 14px; background: var(--noche); padding: 0 5px; } .mano small.balas { position: static; font-size: 19px; background: none; }
 	.palanca { position: absolute; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1); border-radius: 50%; background: #ffffff14; box-shadow: inset 0 0 0 2px #ffffff40; } .palanca i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: #ffffff70; } .quieta { opacity: .45; }
-	.habiles { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; align-items: end; } .habiles.sube { bottom: 74px; } .habil:not(button) { position: relative; width: 56px; height: 56px; display: grid; place-items: center; background: conic-gradient(#000b calc(var(--k, 0) * 360deg), transparent 0), #2a1a4bc8; } .habil kbd { position: absolute; left: 50%; bottom: -5px; translate: -50% 0; font-size: 12px; } .habil small { position: absolute; right: 3px; top: 1px; font-weight: 700; }
+	.habiles { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; align-items: end; } .habiles.sube { bottom: 74px; } .habil:not(button) { position: relative; width: 56px; height: 56px; display: grid; place-items: center; background: conic-gradient(#000b calc(var(--k, 0) * 360deg), transparent 0), #2a1a4bc8; } .habil kbd { position: absolute; left: 50%; bottom: -5px; translate: -50% 0; font-size: 12px; display: flex; gap: 4px; align-items: center; } .habil kbd svg { width: 9px; height: 13px; fill: var(--noche); } .habil .cuerpo { fill: none; stroke: var(--noche); stroke-width: 1.2; } .habil small { position: absolute; right: 3px; top: 1px; font-weight: 700; }
 	.municion { text-align: right; padding-right: 6px; line-height: 1; text-shadow: 0 1px 4px #000; } .municion b { font-size: 38px; font-variant-numeric: tabular-nums; } .municion small { display: block; } .poco b { color: var(--rojo); }
 	.gente { position: absolute; list-style: none; padding: 0; display: grid; gap: 4px; width: 116px; font-size: 13px; line-height: 1.1; text-shadow: 0 1px 3px #000; } .gente i { height: 5px; } .gente em { background: var(--cian); } .gente .herrera em { background: var(--flor); } .gente .curandera em { background: var(--verde); } .caido b { color: var(--rojo); } .caido b::after { content: ' en el piso'; }
 	.gente q { display: block; width: max-content; max-width: 150px; margin: 2px 0; padding: 2px 6px; background: var(--hueso); color: var(--noche); font-size: 15px; font-weight: 700; text-shadow: none; quotes: none; animation: llega .3s; } .bot b { color: var(--humo); font-weight: 500; } .pista { margin-top: 4px; color: var(--humo); }

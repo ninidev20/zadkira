@@ -101,6 +101,25 @@ salas.kill(); await pegar(nuevas, 'juntos');
 	}
 	await pegar(volver, 'volver');
 }
+// Cada poder se usa con la tecla que dice su letrero, en los dos idiomas y con las teclas cambiadas.
+const letras: string[] = [];
+for (const idioma of ['es-PA', 'en-US']) {
+	const { c, p } = await abre(1280, 720, '', idioma);
+	for (const suyas of [false, true]) {
+		if (suyas) await j(p, "j.tecla('segundo', 'KeyZ'); j.tecla('habilidad', 'KeyR'); j.tecla('esquiva', 'KeyV');");
+		// Al salir el navegador suelta el ratón un momento después: si ya se está jugando de nuevo, eso pone la pausa.
+		await j(p, 'j.salir()'); await p.waitForFunction('!document.pointerLockElement'); await p.waitForTimeout(900); await j(p, "j.ajustes.guiada = true; j.ajustes.oficio = 'herrera'; j.elegir({ mapa: 'plaza' }); j.jugar(5); j.yo.vida = j.yo.vidaMax = 9999;"); await p.locator('.habiles kbd').first().waitFor().catch(async () => { throw new Error(`no salieron los letreros en ${idioma}: pantalla ${await j(p, 'return j.pantalla')}`); });
+		const letreros = await p.locator('.habiles kbd').allTextContents(), usado = ['j.yo.e2 > 0', 'j.yo.e3 > 0', 'j.yo.esquive > 0 || j.hud.cargas < j.hud.tope'];
+		for (const [i, q] of letreros.entries()) {
+			const code = /^[A-Z]$/.test(q) ? `Key${q}` : /^(Espacio|Space)$/.test(q) ? 'Space' : ''; let ya = false;
+			if (code) for (let v = 0; v < 12 && !ya; v++) { await p.keyboard.press(code, { delay: 90 }); await p.waitForTimeout(450); ya = !!(await j(p, `return ${usado[i]}`)); }
+			if (!ya) fallas.push(`letrero ${i + 1} en ${idioma}${suyas ? ', con teclas cambiadas' : ''}: dice «${q}» y no hace nada`);
+		}
+		dice(`letreros en ${idioma}: ${letreros.join(', ')}`); const f = `letras-${idioma}-${suyas ? 'suyas' : 'base'}`; await p.screenshot({ path: `${D}/${cual}-juntos-${f}.png`, clip: { x: 980, y: 600, width: 300, height: 120 } }); letras.push(f);
+	}
+	await c.close();
+}
+await pegar(letras, 'letras');
 // En inglés las palabras miden otra cosa: las mismas hojas tienen que caber.
 {
 	const ingles: string[] = [];
