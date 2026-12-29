@@ -19,7 +19,7 @@ describe('la guía', () => {
 describe('teclas', () => {
 	test('cambiar una que ya es de otra las intercambia', () => { let t = cambiarTecla({}, 'habilidad', 'KeyR'); expect(teclaDe(t, 'habilidad')).toBe('KeyR'); expect(teclaDe(t, 'recarga')).toBe('KeyQ'); expect(mapaDe(t).KeyR).toBe('habilidad'); t = cambiarTecla(t, 'habilidad', 'KeyQ'); expect(t).toEqual({}); });
 	test('nunca queda una acción sin tecla ni dos con la misma', () => { let t = {}; const l = ['KeyE', 'KeyW', 'Space', 'ShiftLeft', 'KeyC', 'ArrowUp', 'KeyQ']; for (let i = 0; i < 200; i++) { t = cambiarTecla(t, LISTA_ACCIONES[(i * 7) % LISTA_ACCIONES.length], l[(i * 5) % l.length]); expect(new Set(LISTA_ACCIONES.map((a) => teclaDe(t, a))).size).toBe(LISTA_ACCIONES.length); const m = mapaDe(t); for (const a of LISTA_ACCIONES) expect(m[teclaDe(t, a)]).toBe(a); } });
-	test('Escape, P y los números no se dan', () => { for (const c of ['Escape', 'KeyP', 'Digit2', 'F5']) expect(cambiarTecla({}, 'esquiva', c)).toEqual({}); expect(teclasSanas({ esquiva: 'Escape', arriba: 9, zzz: 'KeyC' })).toEqual({}); expect(teclasSanas({ esquiva: 'KeyW' })).toEqual({}); expect(teclasSanas({ esquiva: 'KeyC' })).toEqual({ esquiva: 'KeyC' }); });
+	test('Escape, P y los números no se dan', () => { for (const c of ['Escape', 'KeyP', 'Digit2', 'F5']) expect(cambiarTecla({}, 'esquiva', c)).toEqual({}); expect(teclasSanas({ esquiva: 'Escape', arriba: 9, zzz: 'KeyC' })).toEqual({}); expect(teclasSanas({ esquiva: 'KeyW' })).toEqual({}); expect(teclasSanas({ esquiva: 'KeyJ' })).toEqual({ esquiva: 'KeyJ' }); });
 	test('todas tienen nombre corto', () => { for (const a of LISTA_ACCIONES) expect(nombreTecla(ACCIONES[a].base).length).toBeLessThanOrEqual(8); });
 });
 describe('la noche a medias', () => {
