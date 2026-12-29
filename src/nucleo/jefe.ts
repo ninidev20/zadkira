@@ -4,7 +4,7 @@
 import { DT, MUERTOS } from './datos';
 import { chocarObras, cuerpo, girar, presa, sacarMuerto, type Muerto } from './muertos';
 import { centro } from './mundo';
-import { avisar, danarObra, dePie, lastimar, rigor, type Partida } from './partida';
+import { avisar, cubierto, danarObra, dePie, lastimar, rigor, type Partida } from './partida';
 
 /** Tics de aviso y de recuperación de cada ataque. De Don Pala: 1 palazo, 2 zanja, 3 lápidas, 4 desentierra.
  *  Del Capitán: 1 anclazo, 2 lanza el ancla y te jala, 3 marejada, 4 llama a los ahogados.
@@ -90,7 +90,7 @@ function atacar(p: Partida, z: Muerto, meta: number, prisa: number) {
 			// Llora: a los de lejos los tumba el grito y a la llama la encoge.
 			avisar(p, 'llora', z.id, 0, z.x, 2, z.z, LLANTO.r); const en = (x: number, w: number) => { const d = Math.hypot(x - z.x, w - z.z); return d > LLANTO.hueco && d < LLANTO.r; };
 			for (const j of p.jugadores) if (en(j.x, j.z)) lastimar(p, j, LLANTO.dano, z.x, z.z, 9);
-			if (en(p.farol.x, p.farol.z)) p.farol.vida -= LLANTO.farol * rigor(p);
+			if (en(p.farol.x, p.farol.z)) p.farol.vida -= LLANTO.farol * rigor(p) * cubierto(p);
 		} else if (z.plan === 2) {
 			// El ancla jala hacia él; la zanja empuja hacia afuera.
 			if (cap) { avisar(p, 'cae', z.id, 1, z.x + fx * ANCLA.largo * 0.92, 0, z.z + fz * ANCLA.largo * 0.92, 2); linea(p, z, z.giro, ANCLA.largo, ANCLA.ancho, ANCLA.dano, -15, 110); }

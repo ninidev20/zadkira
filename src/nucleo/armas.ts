@@ -4,9 +4,9 @@ import type { Oficio } from './datos';
 
 export type TipoArma = 'golpe' | 'tiro' | 'lanza';
 export interface Golpe3 { dura: number; pega: number; dano: number; alcance: number; arco: number; empuja: number; aturde: number; congela: number; /** Suelta una onda de este tamaño. */ onda?: number; /** En vez de botarlos, los junta enfrente. */ junta?: boolean }
-export interface Tiro { cada: number; dano: number; cabeza: number; cargador: number; recarga: number; alcance: number; abre: number; tope: number; empuja: number; /** Cuántos salen de una vez. */ salen: number; pasa: number; /** Tics de veneno que deja. */ veneno: number; /** Trae hasta tus pies a quien le dé. */ jala?: boolean }
-export interface Lanza { dura: number; suelta: number; dano: number; radio: number; cura: number; /** Tics que amarra a los que caigan adentro. */ red?: number }
-export interface Arma { oficio: Oficio; tipo: TipoArma; nombre: string; que: string; precio: number; golpes?: Golpe3[]; tiro?: Tiro; lanza?: Lanza; /** Tics de sangrado que deja. */ sangra?: number; /** Cuánto dejas de caminar mientras pegas. */ frena?: number; /** Humo que cura a los tuyos con el último golpe. */ sahuma?: number }
+export interface Tiro { cada: number; dano: number; cabeza: number; cargador: number; recarga: number; alcance: number; abre: number; tope: number; empuja: number; /** Cuántos salen de una vez. */ salen: number; pasa: number; /** Tics de veneno que deja. */ veneno: number; /** Trae hasta tus pies a quien le dé. */ jala?: boolean; /** Tics que deja mojado, y que deja sangrando. */ moja?: number; sangra?: number; /** Cada polvo que le caiga lo enfría un poco. */ frio?: boolean }
+export interface Lanza { dura: number; suelta: number; dano: number; radio: number; cura: number; /** Tics que amarra a los que caigan adentro. */ red?: number; /** Tics que queda ardiendo el piso. */ quema?: number }
+export interface Arma { oficio: Oficio; tipo: TipoArma; nombre: string; que: string; precio: number; golpes?: Golpe3[]; tiro?: Tiro; lanza?: Lanza; /** Tics de sangrado que deja. */ sangra?: number; /** Cuánto dejas de caminar mientras pegas. */ frena?: number; /** Humo que cura a los tuyos con el último golpe. */ sahuma?: number; /** Raja lápidas y toldos de un golpe. */ raja?: boolean }
 
 const T = (o: Partial<Tiro> & Pick<Tiro, 'cada' | 'dano' | 'cargador' | 'recarga' | 'alcance'>): Tiro => ({ cabeza: 1.8, abre: 0.0045, tope: 0.045, empuja: 1.1, salen: 1, pasa: 0, veneno: 0, ...o });
 export const ARMAS = {
@@ -26,7 +26,15 @@ export const ARMAS = {
 	arpon: { oficio: 'pescador', tipo: 'tiro', nombre: 'Arpón', que: 'Ensarta a dos y los trae hasta tus pies. Al Lapidao le arranca la lápida.', precio: 0, tiro: T({ cada: 31, dano: 50, cargador: 6, recarga: 66, alcance: 20, abre: 0, tope: 0.006, empuja: 0, pasa: 1, jala: true }) },
 	remo: { oficio: 'pescador', tipo: 'golpe', nombre: 'Remo', que: 'Dos barridas los juntan enfrente y la tercera los bota a todos.', precio: 90, frena: 0.6, golpes: [
 		{ dura: 25, pega: 9, dano: 27, alcance: 3.15, arco: 2, empuja: 5, aturde: 20, congela: 4, junta: true }, { dura: 25, pega: 9, dano: 27, alcance: 3.15, arco: 2, empuja: 5, aturde: 20, congela: 4, junta: true }, { dura: 36, pega: 15, dano: 62, alcance: 3.3, arco: 1.1, empuja: 12, aturde: 42, congela: 7 }] },
-	atarraya: { oficio: 'pescador', tipo: 'lanza', nombre: 'Atarraya', que: 'Se abre en el aire, cae encima de todos y los deja amarrados.', precio: 130, lanza: { dura: 38, suelta: 15, dano: 37, radio: 2.6, cura: 0, red: 56 } }
+	atarraya: { oficio: 'pescador', tipo: 'lanza', nombre: 'Atarraya', que: 'Se abre en el aire, cae encima de todos y los deja amarrados.', precio: 130, lanza: { dura: 38, suelta: 15, dano: 37, radio: 2.6, cura: 0, red: 56 } },
+	hacha: { oficio: 'bombera', tipo: 'golpe', nombre: 'Hacha', que: 'Raja lápidas y toldos de un golpe. A lo pesado le duele más.', precio: 0, raja: true, golpes: [
+		{ dura: 25, pega: 9, dano: 32, alcance: 2.5, arco: 1.25, empuja: 4, aturde: 15, congela: 4 }, { dura: 25, pega: 9, dano: 32, alcance: 2.5, arco: 1.25, empuja: 4, aturde: 15, congela: 4 }, { dura: 36, pega: 16, dano: 74, alcance: 2.9, arco: 0.8, empuja: 8, aturde: 38, congela: 7 }] },
+	manguera: { oficio: 'bombera', tipo: 'tiro', nombre: 'Manguera', que: 'Un chorro que no para: los empuja, los moja y les apaga el paso.', precio: 90, tiro: T({ cada: 4, dano: 5.6, cargador: 110, recarga: 92, alcance: 12.5, abre: 0, tope: 0.03, empuja: 1.5, cabeza: 1.2, moja: 220 }) },
+	extintor: { oficio: 'bombera', tipo: 'tiro', nombre: 'Extintor', que: 'Una nube helada, de cerca. Al rato los deja tiesos de frío.', precio: 130, tiro: T({ cada: 9, dano: 5, cargador: 30, recarga: 88, alcance: 8.5, abre: 0, tope: 0.17, empuja: 0.7, salen: 5, pasa: 1, cabeza: 1.2, frio: true }) },
+	sarten: { oficio: 'cocinero', tipo: 'golpe', nombre: 'Sartén', que: 'Suena durísimo: el tercero los deja viendo estrellas.', precio: 0, golpes: [
+		{ dura: 21, pega: 7, dano: 28, alcance: 2.4, arco: 1.35, empuja: 4.5, aturde: 20, congela: 4 }, { dura: 21, pega: 7, dano: 28, alcance: 2.4, arco: 1.35, empuja: 4.5, aturde: 20, congela: 4 }, { dura: 31, pega: 12, dano: 52, alcance: 2.7, arco: 1.6, empuja: 7, aturde: 88, congela: 7 }] },
+	cuchillos: { oficio: 'cocinero', tipo: 'tiro', nombre: 'Cuchillos', que: 'Ocho y a recoger. Donde caen, sangran.', precio: 90, tiro: T({ cada: 14, dano: 25, cargador: 8, recarga: 58, alcance: 24, abre: 0, tope: 0.012, empuja: 0.7, cabeza: 2, sangra: 170 }) },
+	paila: { oficio: 'cocinero', tipo: 'lanza', nombre: 'Paila', que: 'Aceite hirviendo por el aire. El piso queda ardiendo.', precio: 130, lanza: { dura: 42, suelta: 16, dano: 32, radio: 2.2, cura: 0, quema: 80 } }
 } satisfies Record<string, Arma>;
 export type ClaveArma = keyof typeof ARMAS;
 export const LISTA_ARMAS = Object.keys(ARMAS) as ClaveArma[];
@@ -55,7 +63,11 @@ export const MODS = {
 	cabo: { tipo: 'tiro', de: 'pescador', nombre: 'Doble cabo', que: 'El arpón también se trae al que esté al lado.', precio: 60 },
 	marejada: { tipo: 'golpe', de: 'pescador', nombre: 'Marejada', que: 'El último golpe del remo suelta una ola corta.', precio: 80 },
 	plomos: { tipo: 'lanza', de: 'pescador', nombre: 'Plomos', que: 'La atarraya cae pesada: golpea y aturde más.', precio: 70 },
-	anzuelos: { tipo: 'lanza', de: 'pescador', nombre: 'Anzuelos', que: 'Los que queden adentro de la atarraya sangran.', precio: 60 }
+	anzuelos: { tipo: 'lanza', de: 'pescador', nombre: 'Anzuelos', que: 'Los que queden adentro de la atarraya sangran.', precio: 60 },
+	filazo: { tipo: 'golpe', de: 'bombera', nombre: 'Filazo', que: 'El último hachazo sale volando hacia el frente.', precio: 70 },
+	presion: { tipo: 'tiro', de: 'bombera', nombre: 'Buena presión', que: 'Llega más lejos y empuja el doble.', precio: 60 },
+	aji: { tipo: 'golpe', de: 'cocinero', nombre: 'Ají chombo', que: 'La sartén los deja ardiendo.', precio: 60 },
+	deshuesa: { tipo: 'tiro', de: 'cocinero', nombre: 'Filo fino', que: 'A los que ya sangran les entra 45 % más.', precio: 70 }
 } satisfies Record<string, Mod>;
 export type ClaveMod = keyof typeof MODS;
 export const LISTA_MODS = Object.keys(MODS) as ClaveMod[];
@@ -101,12 +113,30 @@ export const RAMAS = {
 	p6: r('pescador', 1, 2, 'Resaca', 'Tu Ola se devuelve y los trae.'),
 	p7: r('pescador', 2, 0, 'Buena pesca', 'Los que caigan amarrados pagan el doble de clavos.'),
 	p8: r('pescador', 2, 1, 'Mano firme', 'Con alguien amarrado cerca, te duele 30 % menos.'),
-	p9: r('pescador', 2, 2, 'Lance completo', 'Con tres o más amarrados, pegas 35 % más.')
+	p9: r('pescador', 2, 2, 'Lance completo', 'Con tres o más amarrados, pegas 35 % más.'),
+	b1: r('bombera', 0, 0, 'Cuero mojado', 'Mientras suene tu Sirena, te duele otro 25 % menos.'),
+	b2: r('bombera', 0, 1, 'Escalera', 'A quien levantes se para con toda la vida.'),
+	b3: r('bombera', 0, 2, 'Nadie se queda', 'Si alguien cae, tu Sirena vuelve de una vez.'),
+	b4: r('bombera', 1, 0, 'Más presión', 'Tu Cortina abarca 25 % más.'),
+	b5: r('bombera', 1, 1, 'Agua para todos', 'Tu Cortina cura a los tuyos que estén adentro.'),
+	b6: r('bombera', 1, 2, 'Aguacero', 'Tu Cortina dura 50 % más y camina contigo.'),
+	b7: r('bombera', 2, 0, 'Vengan por mí', 'Pegas 20 % más a los que siguen tu Sirena.'),
+	b8: r('bombera', 2, 1, 'Rompepuertas', 'A Lapidaos, Tolderos y jefes les pegas 30 % más.'),
+	b9: r('bombera', 2, 2, 'Última llama', 'Con el farol a menos de la mitad, pegas 35 % más.'),
+	k1: r('cocinero', 0, 0, 'Doble porción', 'Tu Sazón dura 40 % más.'),
+	k2: r('cocinero', 0, 1, 'Con todo', 'Tu Sazón llena cargadores y esquives.'),
+	k3: r('cocinero', 0, 2, 'Buen provecho', 'Con Sazón, cada muerto que tumben los cura.'),
+	k4: r('cocinero', 1, 0, 'Huele rico', 'Tu Carnada los llama desde 35 % más lejos.'),
+	k5: r('cocinero', 1, 1, 'Condimentada', 'Tu Carnada los envenena mientras comen.'),
+	k6: r('cocinero', 1, 2, 'Segundo plato', 'Al reventar, tu Carnada deja otra más chica.'),
+	k7: r('cocinero', 2, 0, 'Buen filo', 'A los que sangran les pegas 20 % más.'),
+	k8: r('cocinero', 2, 1, 'Sobras', 'Cada diez muertos que tumbes, sale una olla.'),
+	k9: r('cocinero', 2, 2, 'Con la boca llena', 'A los que estén comiendo les duele 50 % más, pegue quien pegue.')
 } satisfies Record<string, Rama>;
 export type ClaveRama = keyof typeof RAMAS;
 export const LISTA_RAMAS = Object.keys(RAMAS) as ClaveRama[];
 export const ramasDe = (o: Oficio) => LISTA_RAMAS.filter((k) => RAMAS[k].oficio === o);
-export const NOMBRE_RAMA: Record<Oficio, [string, string, string]> = { herrera: ['Fragua', 'Aguante', 'Taller'], electricista: ['Corriente', 'Puntería', 'Torretas'], curandera: ['Manos', 'Humo', 'Olla'], pescador: ['Nudos', 'Marea', 'Faena'] };
+export const NOMBRE_RAMA: Record<Oficio, [string, string, string]> = { herrera: ['Fragua', 'Aguante', 'Taller'], electricista: ['Corriente', 'Puntería', 'Torretas'], curandera: ['Manos', 'Humo', 'Olla'], pescador: ['Nudos', 'Marea', 'Faena'], bombera: ['Rescate', 'Agua', 'Hacha'], cocinero: ['Sazón', 'Carnada', 'Cuchillo'] };
 export const costoRama = (k: ClaveRama) => (RAMAS[k].paso === 2 ? 2 : 1);
 
 // ── Con qué sales a la plaza ──────────────────────────────────────────────────────────────────────

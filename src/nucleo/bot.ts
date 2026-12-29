@@ -116,13 +116,19 @@ export class Bot {
 		if (j.oficio === 'herrera') { e.segundo = d > 3 && d < 11 && falla < 0.2; e.habilidad = (cerca >= 3 || esJefe(z.clase)) && d < 6 && falla < 0.5; }
 		else if (cura) { e.segundo = p.muertos.filter((q) => q.sale <= 0 && Math.hypot(q.x - z.x, q.z - z.z) < 3).length >= 3 && d < 10 && falla < 0.5; e.habilidad = j.vida < j.vidaMax * 0.45 || p.jugadores.some((q) => q !== j && !q.fuera && (q.derribo > 0 || q.vida < q.vidaMax * 0.4) && Math.hypot(q.x - j.x, q.z - j.z) < 4.5); }
 		else if (j.oficio === 'pescador') { const cuantos = (r: number) => p.muertos.filter((q) => q.sale <= 0 && Math.hypot(q.x - z.x, q.z - z.z) < r).length; e.segundo = d < 12 && falla < 0.5 && cuantos(3.2) >= 3; e.habilidad = d < 9 && falla < 0.35 && (cuantos(4) >= 5 || cerca >= 5 || (esJefe(z.clase) && cuantos(5) >= 3)); }
+		else if (j.oficio === 'bombera') {
+			// La Sirena sirve para quitárselos a otro o al farol; la Cortina, donde está el apuro.
+			const sobre = (x: number, w: number, r: number) => p.muertos.filter((q) => q.sale <= 0 && q.llama <= 0 && Math.hypot(q.x - x, q.z - w) < r).length, sano = j.vida > j.vidaMax * 0.45;
+			e.segundo = sano && Math.hypot(j.x - cx, j.z - cz) < 9 && (sobre(cx, cz, 4.5) >= 3 || p.jugadores.some((q) => q !== j && dePie(q) && q.vida < q.vidaMax * 0.6 && Math.hypot(q.x - j.x, q.z - j.z) < 8 && sobre(q.x, q.z, 3) >= 2));
+			e.habilidad = cerca >= 5 || (cerca >= 3 && !sano) || (Math.hypot(j.x - cx, j.z - cz) < 5 && sobre(cx, cz, 5) >= 4);
+		} else if (j.oficio === 'cocinero') { const n = p.muertos.filter((q) => q.sale <= 0 && Math.hypot(q.x - z.x, q.z - z.z) < 5).length; e.segundo = d < 12 && falla < 0.5 && n >= 4; e.habilidad = (p.muertos.length > 8 && d < 9) || (esJefe(z.clase) && d < 9); }
 		else { e.segundo = cerca >= 2; e.habilidad = p.muertos.length > 5 && d < 11 && falla < 0.3; }
 		if (cerca >= 4 && j.cargas > 0 && this.z.n() < 0.03 * m.reflejo) { e.esquivar = true; e.x = ex; e.z = ez; }
 	}
 }
-export const nombreBot = (o: Oficio, i: number) => ({ herrera: ['Chela', 'Fragua', 'Nita'], electricista: ['Voltio', 'Cusín', 'Tito'], curandera: ['Doña Mica', 'Altagracia', 'Yeya'], pescador: ['Don Chelo', 'Toño', 'Beto'] }[o])[i % 3];
+export const nombreBot = (o: Oficio, i: number) => ({ herrera: ['Chela', 'Fragua', 'Nita'], electricista: ['Voltio', 'Cusín', 'Tito'], curandera: ['Doña Mica', 'Altagracia', 'Yeya'], pescador: ['Don Chelo', 'Toño', 'Beto'], bombera: ['Sirena', 'Capi', 'Ximena'], cocinero: ['Don Sazón', 'Pipo', 'Güicho'] }[o])[i % 3];
 /** Las clases que mejor completan un equipo: primero las que faltan. */
 export function completar(hay: Oficio[], n: number): Oficio[] {
-	const r = [...hay]; while (r.length < n) r.push((['herrera', 'curandera', 'electricista', 'pescador'] as Oficio[]).sort((a, b) => r.filter((o) => o === a).length - r.filter((o) => o === b).length)[0]);
+	const r = [...hay]; while (r.length < n) r.push((['herrera', 'curandera', 'electricista', 'pescador', 'bombera', 'cocinero'] as Oficio[]).sort((a, b) => r.filter((o) => o === a).length - r.filter((o) => o === b).length)[0]);
 	return r.slice(hay.length);
 }
