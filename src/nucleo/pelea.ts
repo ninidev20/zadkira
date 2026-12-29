@@ -1,7 +1,7 @@
 // Cómo se pelea: golpes en fila, tiros y frascos, la segunda y la habilidad de cada clase, y lo que dejan
 // en el piso. En sombra (el adelanto del navegador en línea) solo se mueve el cuerpo.
 import { arma, MAS_POR_NIVEL, type Arma, type ClaveMod, type ClaveRama, type Golpe3, type Tiro, LISTA_ARMAS } from './armas';
-import { AMARRADO, CADENA, CLAVADORA, CORRIENTAZO, CORRO, CORTO, CUERPO, DT, HERRADURA, HUMO, esJefe, LAPIDA, MOJADO, MUERTOS, OFICIOS, OLA, RED, REFLECTOR, TOLDO, YUNQUE } from './datos';
+import { AMARRADO, CADENA, CARNADA, CLAVADORA, CORRIENTAZO, CORRO, CORTINA, CORTO, CUERPO, DT, HERRADURA, HIELO, HUMO, esJefe, LAPIDA, MOJADO, MUERTOS, OFICIOS, OLA, RED, REFLECTOR, SAZON, SIRENA, TOLDO, YUNQUE } from './datos';
 import type { Muerto } from './muertos';
 import { avisar, danarObra, dePie, tiene, type Accion, type Entrada, type Jugador, type Partida } from './partida';
 import { morir } from './partida';
@@ -9,7 +9,8 @@ import { morir } from './partida';
 export const armaDe = (j: Jugador): Arma => arma(j.equipo.arma);
 export const conMod = (j: Jugador, k: ClaveMod) => j.equipo.mods.includes(k);
 export const conRama = (j: Jugador, k: ClaveRama) => j.equipo.ramas.includes(k);
-export const fuerza = (j: Jugador) => (1 + 0.2 * tiene(j, 'filo')) * (1 + MAS_POR_NIVEL * (j.equipo.nivel - 1));
+/** Cuánto pega: mejoras, nivel del arma, Sazón y lo que dependa de cómo está. */
+export const fuerza = (j: Jugador) => (1 + (j.sazon > 0 ? SAZON.fuerza : 0)) * (j.salto > 0 ? 1 + 0.35 * tiene(j, 'impulso') : 1) * (j.vida > j.vidaMax * 0.9 ? 1 + 0.15 * tiene(j, 'lleno') : 1) * (1 + 0.2 * tiene(j, 'filo')) * (1 + MAS_POR_NIVEL * (j.equipo.nivel - 1));
 export const cargador = (j: Jugador) => Math.round((armaDe(j).tiro?.cargador ?? 1) * (1 + 0.45 * tiene(j, 'cargador')));
 export const recarga = (j: Jugador) => Math.round((armaDe(j).tiro?.recarga ?? CLAVADORA.recarga) * 0.85 ** tiene(j, 'cargador') * (conRama(j, 'e4') ? 0.75 : 1));
 export const espera2 = (j: Jugador) => Math.round(OFICIOS[j.oficio].enfria2 * 0.82 ** tiene(j, 'mano'));
@@ -61,7 +62,7 @@ function golpear3(p: Partida, j: Jugador, e: Entrada, a: Arma): number {
 		else {
 			const z0 = enAbanico(p, j, j.giro, g.alcance + 0.4, 1.1);
 			if (z0) j.giro = Math.atan2(-(z0.x - j.x), -(z0.z - j.z));
-			const dano = g.dano * fuerza(j) * (ultimo && conRama(j, 'h1') ? 1.25 : 1) * (j.brio ? 1.5 : 1), n = barrer(p, j, g.alcance, g.arco, dano, ultimo && conMod(j, 'gancho') ? -0.7 * g.empuja : g.empuja, g.aturde + (j.brio ? 20 : 0), g.congela, 1, a.sangra ?? 0, j, g.junta);
+			const dano = g.dano * fuerza(j) * (ultimo && conRama(j, 'h1') ? 1.25 : 1) * (j.brio ? 1.5 : 1), n = barrer(p, j, g.alcance, g.arco, dano, ultimo && conMod(j, 'gancho') ? -0.7 * g.empuja : g.empuja, g.aturde + (j.brio ? 20 : 0), g.congela, 1, a.sangra ?? 0, j, g.junta, a.raja);
 			if (n) j.congela = Math.min(7, g.congela - 1 + (n > 2 ? 2 : 0));
 			if (!p.sombra) {
 				const fx = j.x - Math.sin(j.giro) * 1.5, fz = j.z - Math.cos(j.giro) * 1.5;
@@ -69,6 +70,8 @@ function golpear3(p: Partida, j: Jugador, e: Entrada, a: Arma): number {
 				if (ultimo && tiene(j, 'onda')) { const r = 3.6 + 1.2 * tiene(j, 'onda'); avisar(p, 'yunque', j.id, 0, j.x, 0, j.z, r); golpear(p, j, j.x, j.z, r, 22 * tiene(j, 'onda') * fuerza(j), 8, 20, 2); }
 				if (ultimo && conMod(j, 'brasa')) dejar(p, 2, fx, fz, 1.9, 200, j, 1);
 				if (ultimo && conMod(j, 'marejada')) soltarOla(p, j, 0.42, 0.7, 0.6);
+				if (ultimo && conMod(j, 'filazo')) { p.vuelos.push({ id: p.sigue++, clase: 5, x: fx, y: 1, z: fz, vx: -Math.sin(j.giro) * 15, vy: 0, vz: -Math.cos(j.giro) * 15, vive: 34, rebota: 0, de: j.id, ya: [], dano: dano * 0.7 }); avisar(p, 'eco', j.id, 0, j.x, 0, j.z, j.giro); }
+				if (conMod(j, 'aji')) for (const z of p.muertos) if (z.ultimo === j.id && z.dolio === p.t) { z.quema = Math.max(z.quema, 110); z.mal = j.id; }
 				if (ultimo && a.sahuma) dejar(p, 1, j.x, j.z, 2.8, a.sahuma, j, 0.45);
 				if (conMod(j, 'eco')) p.ecos.push({ t: 14, de: j.id, x: j.x, z: j.z, giro: j.giro, alcance: g.alcance + 0.3, arco: g.arco, dano: dano * 0.5, yunque: 0 });
 				if (conRama(j, 'h9') && Math.hypot(j.x - p.farol.x, j.z - p.farol.z) < 3.4 && p.farol.vida > 0 && p.farol.vida < p.farol.max) { p.farol.vida = Math.min(p.farol.max, p.farol.vida + 5); avisar(p, 'aviva', j.id, 5, p.farol.x, 2, p.farol.z); }
@@ -84,7 +87,7 @@ function golpear3(p: Partida, j: Jugador, e: Entrada, a: Arma): number {
 	return j.at > g.pega + 6 || j.accion === 0 ? Math.max(0.72, a.frena ?? 0) : a.frena ?? (lanza ? 0.72 : 0.42);
 }
 /** Golpe en abanico. Devuelve a cuántos les dio. */
-function barrer(p: Partida, j: { x: number; z: number; giro: number }, alcance: number, arco: number, dano: number, empuja: number, aturde: number, congela: number, tipo: number, sangra = 0, de = j as Jugador, junta = false): number {
+function barrer(p: Partida, j: { x: number; z: number; giro: number }, alcance: number, arco: number, dano: number, empuja: number, aturde: number, congela: number, tipo: number, sangra = 0, de = j as Jugador, junta = false, raja = false): number {
 	const fx = -Math.sin(j.giro), fz = -Math.cos(j.giro);
 	let n = 0;
 	for (const z of [...p.muertos]) {
@@ -94,8 +97,9 @@ function barrer(p: Partida, j: { x: number; z: number; giro: number }, alcance: 
 		if (p.sombra) continue;
 		// Al jalar se queda corto: que lleguen a tus pies, no detrás de ti.
 		const k = empuja < 0 ? Math.min(1, d / 3) : 1, ux = (dx / d) * 0.6 + fx * 0.4, uz = (dz / d) * 0.6 + fz * 0.4;
+		if (raja && z.lapida > 0) { z.lapida = 0; z.aturde = Math.max(z.aturde, 40); avisar(p, 'lapida', z.id, 0, z.x, 1, z.z); }
 		if (sangra) { z.sangra = Math.max(z.sangra, sangra); z.mal = de.id; }
-		herir(p, z, dano, de, junta ? { ix: 0, iz: 0, aturde, congela, tipo } : { ix: ux * empuja * k, iz: uz * empuja * k, aturde, congela, tipo });
+		herir(p, z, dano * (raja && (z.clase === 'lapidao' || z.clase === 'toldero' || esJefe(z.clase)) ? 1.35 : 1), de, junta ? { ix: 0, iz: 0, aturde, congela, tipo } : { ix: ux * empuja * k, iz: uz * empuja * k, aturde, congela, tipo });
 		if (junta && z.vida > 0) llevar(z, j.x + fx * 2.3, j.z + fz * 2.3, 0.75);
 	}
 	if (!p.sombra) for (const o of [...p.obras]) if (o.clase === 'barril') { const dx = o.x - j.x, dz = o.z - j.z, d = Math.hypot(dx, dz) || 1e-3; if (d < alcance + 0.4 && (d < 0.9 || (dx * fx + dz * fz) / d > Math.cos(Math.min(Math.PI, arco)))) danarObra(p, o, dano, de); }
@@ -169,24 +173,28 @@ function tirar(p: Partida, j: Jugador, e: Entrada, t: Tiro): number {
 function enBarril(o: { x: number; z: number }, j: Jugador, dx: number, dy: number, dz: number) { const h = Math.hypot(dx, dz) || 1, ox = o.x - j.x, oz = o.z - j.z, t = (ox * dx + oz * dz) / (h * h), y = CUERPO.hombro + dy * t; return t > 0 && y > -0.1 && y < 1.15 && Math.abs(ox * dz - oz * dx) / h < 0.44 ? Math.max(0, t - 0.4) : Infinity; }
 /** Una bala, clavo, grapa o dardo. Devuelve si dio en una cabeza. */
 function unTiro(p: Partida, j: Jugador, t: Tiro, dano: number, g: number, b: number, i: number): boolean {
-	const dx = -Math.sin(g) * Math.cos(b), dy = Math.sin(b), dz = -Math.cos(g) * Math.cos(b), pared = p.mundo.rayo(j.x, CUERPO.hombro, j.z, dx, dy, dz, t.alcance).d, barril = p.obras.filter((o) => o.clase === 'barril').map((o) => ({ o, d: enBarril(o, j, dx, dy, dz) })).filter((q) => q.d < pared).sort((a, b) => a.d - b.d)[0], tope = barril?.d ?? pared, l = tocados(p, j.x, CUERPO.hombro, j.z, dx, dy, dz, tope);
+	const dx = -Math.sin(g) * Math.cos(b), dy = Math.sin(b), dz = -Math.cos(g) * Math.cos(b), presion = conMod(j, 'presion'), empuja = t.empuja * (presion ? 2 : 1), pared = p.mundo.rayo(j.x, CUERPO.hombro, j.z, dx, dy, dz, t.alcance * (presion ? 1.35 : 1)).d, barril = p.obras.filter((o) => o.clase === 'barril').map((o) => ({ o, d: enBarril(o, j, dx, dy, dz) })).filter((q) => q.d < pared).sort((a, b) => a.d - b.d)[0], tope = barril?.d ?? pared, l = tocados(p, j.x, CUERPO.hombro, j.z, dx, dy, dz, tope);
 	let fin = tope, quedan = 1 + t.pasa + tiene(j, 'pasa'), acabo = false; const ya: Muerto[] = [];
 	const ultimo = j.balas <= 0 && conRama(j, 'e6') && i === 0;
 	for (const q of l) {
 		if (quedan-- <= 0) break;
 		fin = q.d;
 		if (p.sombra) continue;
+		const sangraba = q.z.sangra > 0;
 		const alto = MUERTOS[q.z.clase].alto, cabeza = q.y > alto * 0.76, paro = parado(q.z, dx, dz), cae = t.salen > 1 ? Math.max(0.35, 1 - Math.max(0, q.d - 5) / 11) : 1;
 		if (cabeza) acabo = true;
 		// El arpón arranca la lápida de un tirón.
 		if (paro && t.jala) { q.z.lapida = 0; q.z.aturde = 40; avisar(p, 'lapida', q.z.id, 0, q.z.x, 1, q.z.z); llevar(q.z, j.x + dx * 2, j.z + dz * 2, 0.5); break; }
 		if (!paro) {
+			if (t.moja) { q.z.moja = Math.max(q.z.moja, t.moja); q.z.quema = 0; q.z.lento = Math.max(q.z.lento, 10); }
+			if (t.frio) enfriar(p, q.z);
+			if (t.sangra) { q.z.sangra = Math.max(q.z.sangra, t.sangra); q.z.mal = j.id; }
 			if (t.veneno) { q.z.veneno = Math.max(q.z.veneno, t.veneno); q.z.mal = j.id; }
 			if (conMod(j, 'cepo') && q.y < alto * 0.45 && !esJefe(q.z.clase)) { q.z.aturde = Math.max(q.z.aturde, 34); q.z.lento = Math.max(q.z.lento, 80); }
 			if (conMod(j, 'carga') && ++q.z.clavos >= (t.salen > 1 ? 12 : t.cada > 30 ? 2 : 6)) { q.z.clavos = 0; avisar(p, 'revienta', j.id, 2, q.z.x, 1, q.z.z, 2.4); golpear(p, j, q.z.x, q.z.z, 2.4, 42 * fuerza(j), 6, 22, 2); }
 		}
 		ya.push(q.z);
-		herir(p, q.z, dano * cae * fuerza(j) * (cabeza ? t.cabeza + 0.4 * tiene(j, 'ojo') : 1), j, { ix: dx * t.empuja, iz: dz * t.empuja, aturde: t.dano > 40 ? 20 : 3, congela: 1, tipo: cabeza ? 4 : 3, y: q.y, dx, dz });
+		herir(p, q.z, dano * cae * fuerza(j) * (sangraba && conMod(j, 'deshuesa') ? 1.45 : 1) * (cabeza ? t.cabeza + 0.4 * tiene(j, 'ojo') : 1), j, { ix: dx * empuja, iz: dz * empuja, aturde: t.dano > 40 ? 20 : 3, congela: 1, tipo: cabeza ? 4 : 3, y: q.y, dx, dz });
 		if (t.jala && q.z.vida > 0) { traer(p, j, q.z); if (conMod(j, 'cabo')) { const s = p.muertos.filter((o) => o !== q.z && !l.some((w) => w.z === o) && o.sale <= 0 && Math.hypot(o.x - q.z.x, o.z - q.z.z) < 3).sort((a, b) => Math.hypot(a.x - q.z.x, a.z - q.z.z) - Math.hypot(b.x - q.z.x, b.z - q.z.z))[0]; if (s) { avisar(p, 'brinca', j.id, 0, q.z.x, 1.2, q.z.z, s.x, s.z); herir(p, s, dano * 0.6 * fuerza(j), j, { ix: 0, iz: 0, aturde: 12, congela: 1, tipo: 3 }); if (s.vida > 0) traer(p, j, s); } } }
 		if (tiene(j, 'chispa') && i === 0 && j.cuenta % (t.cada > 30 ? 2 : 6) === 0) saltar(p, j, q.z, tiene(j, 'chispa'), 18, 14);
 		if (paro) break;
@@ -236,8 +244,9 @@ export function volarFrasco(p: Partida, v: Partida['vuelos'][number]): boolean {
 		const plomo = conMod(j, 'plomos'); caerRed(p, j, v.x, v.z, r, v.dano * (plomo ? 1.3 : 1), (a?.red ?? 60) * (v.chico ? 0.6 : 1));
 		if (plomo) { avisar(p, 'yunque', j.id, 0, v.x, 0, v.z, r); golpear(p, j, v.x, v.z, r, 16 * fuerza(j), 0, 80, 2); }
 		if (conMod(j, 'anzuelos')) for (const q of p.muertos) if (q.red > 0 && Math.hypot(q.x - v.x, q.z - v.z) < r + 0.4) { q.sangra = Math.max(q.sangra, 180); q.mal = j.id; }
-	} else { avisar(p, 'revienta', v.de, 0, v.x, Math.max(0.2, v.y), v.z, r); golpear(p, j, v.x, v.z, r, v.dano, 3.5, 16, 11); }
+	} else { avisar(p, 'revienta', v.de, a?.quema ? 5 : 0, v.x, Math.max(0.2, v.y), v.z, r); golpear(p, j, v.x, v.z, r, v.dano, 3.5, 16, 11); }
 	if (j && a?.cura) for (const q of p.jugadores) if (Math.hypot(q.x - v.x, q.z - v.z) < r * 1.7 + 0.4) curar(p, q, a.cura * (v.chico ? 0.4 : 1) * (q === j ? 0.6 : 1), j);
+	if (j && a?.quema) dejar(p, 2, v.x, v.z, r * 0.85, v.chico ? 50 : a.quema, j, 0.8);
 	if (j && conMod(j, 'miel') && !v.chico) dejar(p, 3, v.x, v.z, r * 0.9, 210, j, 1);
 	if (j && conMod(j, 'brasero') && !v.chico) dejar(p, 2, v.x, v.z, r * 0.75, 130, j, 0.8);
 	if (j && conMod(j, 'racimo') && !v.chico) for (let i = 0; i < 3; i++) { const g = p.azar.entre(0, 6.28); p.vuelos.push({ ...v, id: p.sigue++, y: Math.max(0.6, v.y), vx: Math.sin(g) * 4.5, vy: 4.5, vz: Math.cos(g) * 4.5, vive: 60, rebota: 0, ya: z ? [z.id] : [], dano: v.dano * 0.4, radio: r * 0.65, chico: true }); }
@@ -264,7 +273,9 @@ export function segundo(p: Partida, j: Jugador): number {
 			const z = enAbanico(p, j, j.giro, 14, 0.35), g = z ? Math.atan2(-(z.x - j.x), -(z.z - j.z)) : j.giro;
 			p.vuelos.push({ id: p.sigue++, clase: 0, x: j.x, y: 1.15, z: j.z, vx: -Math.sin(g) * HERRADURA.v, vy: 0, vz: -Math.cos(g) * HERRADURA.v, vive: HERRADURA.vive, rebota: HERRADURA.rebotes + 2 * tiene(j, 'rebote'), de: j.id, ya: [], dano: HERRADURA.dano * fuerza(j) });
 			avisar(p, 'herradura', j.id, 0, j.x, 0, j.z);
-		} else if (j.oficio === 'pescador') {
+		} else if (j.oficio === 'bombera') sirena(p, j);
+		else if (j.oficio === 'cocinero') { const [x, w] = monton(p, j, CARNADA.alcance, 0.5, 5); servir(p, j, x, w, 1); }
+		else if (j.oficio === 'pescador') {
 			// La red cae donde hay más: se prueba con cada uno que esté enfrente.
 			const [x, w] = monton(p, j, RED.alcance, 0.5, RED.radio * (1 + 0.2 * tiene(j, 'malla')));
 			caerRed(p, j, x, w, RED.radio * (1 + 0.2 * tiene(j, 'malla')), RED.dano * fuerza(j), RED.dura);
@@ -308,7 +319,9 @@ export function habilidad(p: Partida, j: Jugador) {
 			if (z) saltar(p, j, z, CORTO.saltos + 3 * tiene(j, 'cadena') + (conRama(j, 'e1') ? 3 : 0), CORTO.dano, CORTO.aturde);
 			else avisar(p, 'rayo', j.id, 0, j.x, 1.2, j.z, j.x - Math.sin(j.giro) * 5, j.z - Math.cos(j.giro) * 5);
 			for (const o of p.obras) if (o.clase === 'torreta' && Math.hypot(o.x - j.x, o.z - j.z) < 12) { o.carga = CORTO.carga; avisar(p, 'rayo', j.id, 1, j.x, 1.2, j.z, o.x, o.z); }
-		} else if (j.oficio === 'pescador') soltarOla(p, j, conRama(j, 'p4') ? 1.4 : 1, 1, 1, conRama(j, 'p6') ? 1 : 0);
+		} else if (j.oficio === 'bombera') { const k = 1 + 0.5 * tiene(j, 'chorro'); dejar(p, 6, j.x, j.z, CORTINA.radio * (conRama(j, 'b4') ? 1.25 : 1), Math.round(CORTINA.dura * (conRama(j, 'b6') ? 1.5 : 1)), j, k); }
+		else if (j.oficio === 'cocinero') sazonar(p, j);
+		else if (j.oficio === 'pescador') soltarOla(p, j, conRama(j, 'p4') ? 1.4 : 1, 1, 1, conRama(j, 'p6') ? 1 : 0);
 		else {
 			const r = CORRO.radio * (1 + 0.25 * tiene(j, 'corro')); dejar(p, 5, j.x, j.z, r, CORRO.dura, j, 1);
 			for (const q of p.jugadores) if (Math.hypot(q.x - j.x, q.z - j.z) < r) curar(p, q, 18, j);
@@ -316,6 +329,28 @@ export function habilidad(p: Partida, j: Jugador) {
 	}
 	if (j.at >= 24) { j.accion = 0; j.at = 0; }
 }
+/** Todos los que la oigan dejan lo suyo y van por ella; a los jefes no les importa. */
+function sirena(p: Partida, j: Jugador) {
+	const k = 1 + 0.25 * tiene(j, 'sirena'), r = SIRENA.radio * k, t = Math.round(SIRENA.dura * k); j.escudo = t; avisar(p, 'sirena', j.id, 0, j.x, 1.4, j.z, r);
+	for (const z of p.muertos) if (!esJefe(z.clase) && z.sale <= 20 && Math.hypot(z.x - j.x, z.z - j.z) < r) { z.tras = j.id; z.llama = t; z.oculto = false; z.quieto = 0; if (z.contra !== 0) z.ataca = 0; }
+}
+function servir(p: Partida, j: Jugador, x: number, z: number, k: number) { const q = { x, z }; p.mundo.empujar(q, 0.4, true); dejar(p, 7, q.x, q.z, CARNADA.radio * (k < 1 ? 0.75 : 1), Math.round(CARNADA.dura * (k < 1 ? 0.6 : 1)), j, k); }
+function sazonar(p: Partida, j: Jugador) {
+	const t = Math.round(SAZON.dura * (conRama(j, 'k1') ? 1.4 : 1)); avisar(p, 'sazon', j.id, 0, j.x, 0, j.z, SAZON.radio);
+	for (const q of p.jugadores) if (dePie(q) && Math.hypot(q.x - j.x, q.z - j.z) < SAZON.radio) { q.sazon = Math.max(q.sazon, t); curar(p, q, SAZON.cura, j); if (conRama(j, 'k2')) { q.balas = Math.max(q.balas, cargador(q)); q.recarga = 0; q.cargas = Math.max(q.cargas, 2 + tiene(q, 'saque')); } }
+}
+/** Un polvo helado más. Al juntar bastantes se queda tieso; a un jefe solo lo pone lento. */
+export function enfriar(p: Partida, z: Muerto) {
+	z.lento = Math.max(z.lento, 40); if (z.hielo > 0 || ++z.frio < HIELO.junta * (esJefe(z.clase) ? 4 : 1)) return;
+	z.frio = 0; avisar(p, 'hielo', z.id, 0, z.x, 1, z.z); if (esJefe(z.clase)) { z.lento = 200; return; } z.hielo = HIELO.dura; z.aturde = Math.max(z.aturde, HIELO.dura); z.ataca = 0;
+}
+/** Un tic del filazo: corta a cada quien una vez. */
+export function correrFilo(p: Partida, v: Partida['vuelos'][number]): boolean {
+	const j = p.jugadores.find((q) => q.id === v.de) ?? null; for (const z of [...p.muertos]) if (z.sale <= 20 && !v.ya.includes(z.id) && Math.hypot(z.x - v.x, z.z - v.z) < MUERTOS[z.clase].radio + 0.8) { v.ya.push(z.id); herir(p, z, v.dano, j, { ix: v.vx * 0.25, iz: v.vz * 0.25, aturde: 16, congela: 2, tipo: 1 }); }
+	return v.vive <= 0 || !!p.mundo.rayo(v.x, 1, v.z, Math.sign(v.vx) * (Math.abs(v.vx) > Math.abs(v.vz) ? 1 : 0), 0, Math.sign(v.vz) * (Math.abs(v.vz) >= Math.abs(v.vx) ? 1 : 0), 0.5).caja;
+}
+/** Si alguna Cortina cubre el farol, cuánto del daño le pasa. */
+export const cubierto = (p: Partida) => (p.nubes.some((n) => n.clase === 6 && Math.hypot(n.x - p.farol.x, n.z - p.farol.z) < n.r + 0.6) ? CORTINA.deja : 1);
 /** Corriente que brinca de uno a otro. */
 export function saltar(p: Partida, j: Jugador, z: Muerto, saltos: number, dano: number, aturde: number, x = j.x, w = j.z) {
 	let q: Muerto | undefined = z;
@@ -330,8 +365,8 @@ export function saltar(p: Partida, j: Jugador, z: Muerto, saltos: number, dano: 
 }
 
 // ── Lo que queda en el piso ───────────────────────────────────────────────────────────────────────
-/** 0 humo que duerme, 1 humo que cura, 2 fuego, 3 miel, 4 piso con corriente, 5 el Corro. */
-export type ClaseNube = 0 | 1 | 2 | 3 | 4 | 5;
+/** 0 humo que duerme, 1 humo que cura, 2 fuego, 3 miel, 4 piso con corriente, 5 el Corro, 6 la Cortina, 7 una Carnada. */
+export type ClaseNube = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export interface Nube { id: number; clase: ClaseNube; x: number; z: number; r: number; t: number; dura: number; de: number; k: number }
 export function dejar(p: Partida, clase: ClaseNube, x: number, z: number, r: number, dura: number, j: Jugador, k: number) {
 	const igual = p.nubes.filter((n) => n.clase === clase && n.de === j.id); if (igual.length >= 5) p.nubes = p.nubes.filter((n) => n !== igual[0]);
@@ -339,13 +374,23 @@ export function dejar(p: Partida, clase: ClaseNube, x: number, z: number, r: num
 }
 export function nubes(p: Partida) {
 	for (const n of p.nubes) {
-		n.t--; if ((n.dura - n.t) % 12 !== 1) continue;
-		const j = p.jugadores.find((q) => q.id === n.de) ?? null, seg = (n.dura - n.t) % 36 === 1;
+		n.t--; const j = p.jugadores.find((q) => q.id === n.de) ?? null;
+		if (n.clase === 6 && j && conRama(j, 'b6') && dePie(j)) { n.x = j.x; n.z = j.z; }
+		if (n.clase === 7 && n.t === 0) { const r = n.r, k = n.k * (1 + 0.4 * (j ? tiene(j, 'hueso') : 0)); avisar(p, 'revienta', n.de, 4, n.x, 0.5, n.z, r); golpear(p, j, n.x, n.z, r, CARNADA.dano * k * (j ? fuerza(j) : 1), 7, 30, 11); if (j && n.k >= 1 && conRama(j, 'k6')) servir(p, j, n.x, n.z, 0.5); }
+		if ((n.dura - n.t) % 12 !== 1) continue;
+		const seg = (n.dura - n.t) % 36 === 1;
 		if (n.clase === 1 || n.clase === 5) { for (const q of p.jugadores) if (Math.hypot(q.x - n.x, q.z - n.z) < n.r + 0.3) { q.firme = n.clase === 5 && j && conRama(j, 'c3') ? 14 : q.firme; curar(p, q, (n.clase === 5 ? 3.4 : 3) * n.k, j, !seg); } if (n.clase === 1) continue; }
+		if (n.clase === 7) {
+			const lejos = CARNADA.llama * (n.k < 1 ? 0.7 : 1) * (j && conRama(j, 'k4') ? 1.35 : 1);
+			for (const z of p.muertos) { const d = Math.hypot(z.x - n.x, z.z - n.z); if (esJefe(z.clase) || z.sale > 0 || d > lejos || (z.llama > 0 && z.tras > 0)) continue; z.tras = -n.id; z.llama = 14; z.ataca = 0; z.quieto = 0; if (d < 2 && j && conRama(j, 'k5')) { z.veneno = Math.max(z.veneno, 80); z.mal = n.de; } }
+			continue;
+		}
+		if (n.clase === 6 && j && conRama(j, 'b5')) for (const q of p.jugadores) if (Math.hypot(q.x - n.x, q.z - n.z) < n.r) curar(p, q, 2, j, !seg);
 		for (const z of [...p.muertos]) {
 			if (z.sale > 0 || Math.hypot(z.x - n.x, z.z - n.z) > n.r + MUERTOS[z.clase].radio) continue;
 			const jefe = esJefe(z.clase);
 			if (n.clase === 0) { if (jefe) z.lento = 20; else { z.aturde = Math.max(z.aturde, 22); z.dormido = 24; z.ataca = 0; } }
+			else if (n.clase === 6) { const dx = z.x - n.x, dz = z.z - n.z, d = Math.hypot(dx, dz) || 1; z.moja = Math.max(z.moja, 200); z.quema = 0; if (!jefe) z.ataca = z.contra === 1 ? 0 : z.ataca; herir(p, z, CORTINA.dano * n.k * (j ? fuerza(j) : 1), j, { ix: (dx / d) * CORTINA.empuja * n.k, iz: (dz / d) * CORTINA.empuja * n.k, aturde: 6, congela: 0, tipo: 13 }); }
 			else if (n.clase === 2) { z.quema = Math.max(z.quema, 90); z.mal = n.de; }
 			else if (n.clase === 3 || n.clase === 5) z.lento = Math.max(z.lento, 16);
 			else if (seg) herir(p, z, 9 * n.k * (j ? fuerza(j) : 1), j, { ix: 0, iz: 0, aturde: 12, congela: 2, tipo: 5 });
@@ -371,6 +416,11 @@ export function males(p: Partida) {
 
 /** Si algún Toldero de pie lo está cubriendo. Aturdido o amarrado no cubre a nadie, y a sí mismo tampoco. */
 export const bajoToldo = (p: Partida, z: Muerto) => z.clase !== 'toldero' && !esJefe(z.clase) && p.muertos.some((q) => q.clase === 'toldero' && q.sale <= 0 && q.aturde <= 0 && Math.hypot(q.x - z.x, q.z - z.z) < TOLDO.radio);
+/** Lo que cada quien le pega de más a este en particular, por sus ramas y mejoras. */
+function conQuien(p: Partida, j: Jugador, z: Muerto): number {
+	return (conRama(j, 'b7') && z.llama > 0 && z.tras === j.id ? 1.2 : 1) * (conRama(j, 'b8') && (z.clase === 'lapidao' || z.clase === 'toldero' || esJefe(z.clase)) ? 1.3 : 1) * (conRama(j, 'b9') && p.farol.vida < p.farol.max * 0.5 ? 1.35 : 1) * (conRama(j, 'k7') && z.sangra > 0 ? 1.2 : 1)
+		* (z.vida < z.vidaMax * 0.3 ? 1 + 0.3 * tiene(j, 'remata') : 1) * (Math.hypot(j.x - p.farol.x, j.z - p.farol.z) < 6 ? 1 + 0.15 * tiene(j, 'vela') : 1);
+}
 /** `tipo`: 1 golpe, 2 onda, 3 clavo, 4 clavo en la cabeza, 5 corriente, 6 herradura, 7 torreta, 8 abrojo o púa, 9 fuego, 10 veneno, 11 frasco, 12 sangre, 13 red u ola. */
 export interface Golpe { ix: number; iz: number; aturde: number; congela: number; tipo: number; y?: number; dx?: number; dz?: number }
 export function herir(p: Partida, z: Muerto, dano: number, j: Jugador | null, g: Golpe) {
@@ -387,6 +437,9 @@ export function herir(p: Partida, z: Muerto, dano: number, j: Jugador | null, g:
 	if (z.red > 0) dano *= (p.jugadores.some((q) => conRama(q, 'p2')) ? AMARRADO + 0.25 : AMARRADO) * (j ? 1 + 0.18 * tiene(j, 'nudo') : 1);
 	if (z.moja > 0 && g.tipo === 5) dano *= MOJADO;
 	if (z.alumbra > 0) dano *= REFLECTOR.duele;
+	if (z.hielo > 0) dano *= HIELO.duele;
+	if (z.llama > 0 && z.tras < 0 && p.jugadores.some((q) => conRama(q, 'k9'))) dano *= 1.5;
+	if (j) dano *= conQuien(p, j, z);
 	if (bajoToldo(p, z)) dano *= TOLDO.deja;
 	if (j && conRama(j, 'p9') && p.muertos.filter((q) => q.red > 0).length >= 3) dano *= 1.35;
 	z.vida -= dano; z.ultimo = j?.id ?? 0; z.dolio = p.t;

@@ -10,7 +10,7 @@ export type Teclas = Partial<Record<Accion, string>>;
 /** También sirven, mientras no se las den a otra cosa. */
 const DE_MAS: Record<string, Accion> = { ArrowUp: 'arriba', ArrowDown: 'abajo', ArrowLeft: 'izq', ArrowRight: 'der', ShiftLeft: 'esquiva', KeyE: 'habilidad', KeyG: 'listo' };
 /** La pausa y las obras siempre van en las suyas. */
-export const libre = (c: string) => !/^(Escape|KeyP|(Digit|Numpad)[1-3]|F\d+|Meta\w*|Tab|ContextMenu)$/.test(c) && c.length < 24;
+export const libre = (c: string) => !/^(Escape|KeyP|(Digit|Numpad)[1-6]|F\d+|Meta\w*|Tab|ContextMenu)$/.test(c) && c.length < 24;
 export const teclaDe = (t: Teclas, a: Accion) => t[a] ?? ACCIONES[a].base;
 export function mapaDe(t: Teclas): Record<string, Accion> { const m: Record<string, Accion> = { ...DE_MAS }; for (const a of LISTA_ACCIONES) m[teclaDe(t, a)] = a; return m; }
 /** Cambia una tecla. Si ya era de otra acción, se intercambian: ninguna se queda sin tecla. */

@@ -19,7 +19,9 @@ export const PALETAS: Record<Oficio, Float32Array> = {
 	herrera: paleta(0x8c2f45, 0x3a4468, 0xf2b23c, 0xa96a48, 0x6e432f, 0x2b1c22, 0x9aa0b4),
 	electricista: paleta(0x2f7f93, 0x27506e, 0xff9d2e, 0xc98a62, 0x4a3a40, 0xffd23d, 0xaab2c6),
 	curandera: paleta(0xf0e6d6, 0x3f8f6e, 0xd8486a, 0x8a5a42, 0x5a3b34, 0xcfc8dc, 0xd3a650),
-	pescador: paleta(0xe6ddca, 0x2f5a80, 0xe8643a, 0x6f4632, 0x54402f, 0x2a2229, 0xb8c2cc)
+	pescador: paleta(0xe6ddca, 0x2f5a80, 0xe8643a, 0x6f4632, 0x54402f, 0x2a2229, 0xb8c2cc),
+	bombera: paleta(0xd29a3e, 0xb07c30, 0xe6ff7a, 0xb97a54, 0x3a3238, 0xcf3a34, 0xb4bccb),
+	cocinero: paleta(0xf6f1e6, 0x5a5670, 0xe0483f, 0xc58a66, 0x6e432f, 0x3a2620, 0xb9c0cf)
 };
 /** Ropa de muerto: guayaberas, delantales y sacos que fueron de domingo. */
 const TRAPOS = [[0xc9bda6, 0x4d4668, 0x9b4a52], [0x5f8f8b, 0x55406a, 0xd9c08a], [0xa85f63, 0x39465f, 0xd8cdb8], [0xb99a5c, 0x4a3f52, 0x5f7f8f], [0x7d6aa0, 0x3f4a50, 0xc98a5a], [0x8c9a68, 0x5c4552, 0xd6d0c0]];
@@ -181,6 +183,49 @@ export function persona(o: Oficio): Forma {
 			// Barba cerrada y gorro de lana con la vuelta doblada.
 			f.caja(0, y - 0.115, -0.045, 0.27, 0.13, 0.23, PELO, 0.05, [1, 0.9]); f.caja(0, y - 0.068, -0.15, 0.13, 0.03, 0.03, PELO, 0.012); f.caja(0, y - 0.095, -0.166, 0.07, 0.016, 0.012, 0x8f4a44, 0.005); for (const s of [-1, 1]) f.caja(s * 0.135, y - 0.05, -0.03, 0.035, 0.14, 0.16, PELO, 0.014);
 			f.torno([[0.19, y + 0.09], [0.2, y + 0.13], [0.186, y + 0.2], [0.12, y + 0.27], [0, y + 0.295]], ACE, 12, true); f.torno([[0.19, y + 0.075], [0.222, y + 0.085], [0.224, y + 0.14], [0.2, y + 0.15]], P(3, 0.8), 12); f.bola(0, y + 0.31, 0, 0.05, 0xf3e6c8, 1, 1, 8);
+		});
+		return f;
+	}
+	if (o === 'bombera') {
+		cuerpo(f, { ancho: 1.08, brazo: 1.1, pierna: 1.08, manga: 1, bota: CUE, mano: 'puno', manoC: CUE });
+		const cinta = (x: number, h: number, z: number, w: number, d: number) => { f.caja(x, h, z, w + 0.014, 0.062, d + 0.014, MET, 0.012); f.luce(0.55, () => f.caja(x, h, z, w + 0.02, 0.03, d + 0.02, ACE, 0.008)); };
+		f.con(H.torso, () => {
+			// Chaquetón con cintas que alumbran, y el tanque de aire a la espalda.
+			f.caja(0, 0.02, 0, 0.42, 0.13, 0.3, P(1, 0.94), 0.03); cinta(0, 0.02, 0, 0.42, 0.3); cinta(0, 0.25, 0, 0.415, 0.272);
+			f.caja(0, 0.24, -0.143, 0.045, 0.4, 0.016, P(5, 1.1), 0.008); for (let i = 0; i < 3; i++) f.caja(0, 0.12 + i * 0.12, -0.153, 0.075, 0.028, 0.014, MET, 0.006); f.caja(0, 0.455, 0, 0.23, 0.09, 0.23, P(1, 0.86), 0.03);
+			for (const s of [-1, 1]) { f.caja(s * 0.13, 0.34, -0.005, 0.05, 0.3, 0.3, CUE, 0.012, [0.95, 0.9]); f.en(s * 0.075, 0.27, 0.225, 0, 0, 0, () => { f.torno([[0, -0.21], [0.06, -0.19], [0.066, -0.12], [0.066, 0.12], [0.05, 0.18], [0.02, 0.2], [0.02, 0.24], [0, 0.24]], PELO, 10); f.torno([[0.068, -0.05], [0.07, -0.03], [0.07, 0.03], [0.068, 0.05]], ACE, 10); }); } f.caja(0, 0.15, 0.17, 0.28, 0.05, 0.1, OSC, 0.012); f.caja(0, 0.37, 0.17, 0.28, 0.05, 0.1, OSC, 0.012);
+			f.en(0.1, 0.44, 0.2, 0.7, 0, -0.5, () => f.caja(0, 0.05, 0, 0.026, 0.2, 0.026, OSC, 0.01));
+		});
+		for (const h of [H.brazoI, H.brazoD]) f.con(h, () => cinta(0, -0.17, 0, 0.125, 0.135)); for (const h of [H.pieI, H.pieD]) f.con(h, () => cinta(0, -0.1, 0, 0.15, 0.17));
+		f.con(H.cadera, () => { f.caja(-0.23, -0.02, 0.02, 0.06, 0.16, 0.12, CUE, 0.016); f.en(0.23, -0.05, 0.03, 0, 0, 0.15, () => { f.tubo(0, 0.05, -0.05, 0.09, 0.035, 0x2f2838, 8); f.luce(0.9, () => f.tubo(0, 0.05, -0.065, -0.05, 0.03, 0xfff2c8, 8)); }); });
+		f.con(H.cabeza, () => {
+			f.caja(0, y, 0, 0.285, 0.3, 0.285, PIEL, 0.09, [0.98, 0.98]); f.caja(0, y - 0.02, -0.152, 0.045, 0.055, 0.04, P(4, 0.92), 0.016); ojos(f, y + 0.02, -0.14); for (const s of [-1, 1]) { f.en(s * 0.064, y + 0.075, -0.147, 0, 0, s * -0.12, () => f.caja(0, 0, 0, 0.072, 0.02, 0.02, 0x4a2a22, 0.008)); f.caja(s * 0.152, y - 0.03, 0, 0.022, 0.09, 0.07, 0x4a2a22, 0.012); } f.caja(0, y - 0.086, -0.148, 0.08, 0.02, 0.014, 0x8f3b46, 0.008); f.caja(-0.09, y - 0.04, -0.141, 0.05, 0.03, 0.01, 0x3a3238, 0.006);
+			// Casco de ala larga atrás, con su escudo y su lámpara; el moño asoma por debajo.
+			f.torno([[0.175, y + 0.09], [0.24, y + 0.075], [0.245, y + 0.095], [0.205, y + 0.115], [0.195, y + 0.2], [0.13, y + 0.275], [0, y + 0.295]], PELO, 14, true); f.en(0, y + 0.08, 0.2, 0.3, 0, 0, () => f.caja(0, 0, 0.03, 0.3, 0.025, 0.18, P(6, 0.9), 0.012, [1, 1])); f.caja(0, y + 0.27, 0.01, 0.045, 0.07, 0.34, P(6, 1.15), 0.018); for (const s of [-1, 1]) f.en(s * 0.09, y + 0.22, 0.01, 0, 0, s * -0.5, () => f.caja(0, 0, 0, 0.022, 0.06, 0.3, P(6, 0.82), 0.01));
+			f.caja(0, y + 0.18, -0.2, 0.12, 0.14, 0.025, 0xf0c04a, 0.02, [0.7, 1]); f.luce(0.5, () => f.caja(0, y + 0.18, -0.216, 0.04, 0.07, 0.01, 0xc26bff, 0.008)); f.caja(0, y - 0.01, 0.11, 0.27, 0.2, 0.1, 0x4a2a22, 0.04); f.bola(0, y - 0.09, 0.18, 0.085, 0x4a2a22, 0.9, 1, 9); f.torno([[0.202, y + 0.115], [0.207, y + 0.12], [0.205, y + 0.14], [0.2, y + 0.145]], ACE, 14);
+		});
+		return f;
+	}
+	if (o === 'cocinero') {
+		cuerpo(f, { ancho: 1.14, brazo: 1.08, pierna: 1.02, manga: 0.5, panza: 1.22, bota: OSC, mano: 'puno', manoC: PIEL });
+		f.con(H.torso, () => {
+			// Filipina cruzada, pañuelo rojo y, a la espalda, la paila grande con el cucharón.
+			for (const s of [-1, 1]) for (let i = 0; i < 3; i++) f.bola(s * 0.075, 0.36 - i * 0.1, -0.148 - i * 0.034 - (i === 2 ? 0.02 : 0), 0.019, ACE, 0.9, 1, 7); f.en(0.0, 0.3, -0.145, 0, 0, 0.1, () => f.caja(0.0, 0, 0, 0.012, 0.28, 0.02, P(1, 0.8), 0.004));
+			f.torno([[0.125, 0.4], [0.15, 0.43], [0.13, 0.475], [0.08, 0.49]], ACE, 12); f.en(0.04, 0.4, -0.16, 0.2, 0, 0.3, () => f.caja(0, -0.03, 0, 0.06, 0.12, 0.025, ACE, 0.012, [1, 0.6])); f.en(-0.03, 0.4, -0.16, 0.2, 0, -0.35, () => f.caja(0, -0.02, 0, 0.055, 0.1, 0.025, P(3, 0.85), 0.012, [1, 0.6]));
+			f.en(0, 0.24, 0.17, Math.PI / 2, 0, 0, () => f.torno([[0, 0.12], [0.15, 0.115], [0.215, 0.03], [0.24, 0.0], [0.235, -0.015], [0.2, 0.01]], [0x3f3a4c, 0x4d475c, 0x4d475c, 0x8f97ac, 0x8f97ac, 0x2f2a3a], 14)); for (const s of [-1, 1]) f.caja(s * 0.25, 0.24, 0.18, 0.05, 0.1, 0.03, 0x8f97ac, 0.012);
+			f.en(0.05, 0.3, 0.31, 0, 0, -0.55, () => { f.caja(0, 0.02, 0, 0.028, 0.5, 0.022, 0xc79a48, 0.008); f.bola(0, -0.25, 0.0, 0.065, 0xd3a650, 0.8, 0.6, 9); }); for (const s of [-1, 1]) f.en(0, 0.25, 0, 0, 0, s * 0.7, () => f.caja(0, 0, 0.0, 0.035, 0.6, 0.285, CUE, 0.01));
+		});
+		f.con(H.cadera, () => {
+			f.caja(0, -0.16, -0.15, 0.36, 0.3, 0.025, P(1, 0.9), 0.012, [1.05, 1]); f.caja(0, 0.045, 0, 0.4, 0.05, 0.28, ACE, 0.014); f.caja(0.1, -0.14, -0.166, 0.13, 0.12, 0.012, P(1, 0.78), 0.01); f.en(0.05, -0.02, 0.15, 0, 0, 0.3, () => f.caja(0, -0.05, 0, 0.05, 0.16, 0.02, ACE, 0.01)); f.en(-0.05, -0.02, 0.15, 0, 0, -0.3, () => f.caja(0, -0.05, 0, 0.05, 0.14, 0.02, P(3, 0.86), 0.01));
+			for (let i = 0; i < 3; i++) f.en(-0.24, -0.02, -0.07 + i * 0.06, 0, 0, -0.08, () => { f.caja(0, 0.03, 0, 0.022, 0.09, 0.028, 0x3a2a2c, 0.007); f.caja(0, -0.07, 0, 0.01, 0.12, 0.03, 0xdfe6f2, 0.004, [1, 1]); }); f.caja(-0.235, -0.09, -0.01, 0.045, 0.1, 0.2, CUE, 0.012);
+		});
+		f.con(H.cabeza, () => {
+			f.caja(0, y, 0, 0.3, 0.3, 0.29, PIEL, 0.1, [0.98, 0.98]); f.caja(0, y - 0.02, -0.16, 0.07, 0.062, 0.05, P(4, 0.9), 0.024); ojos(f, y + 0.03, -0.143); for (const s of [-1, 1]) { f.en(s * 0.066, y + 0.085, -0.148, 0, 0, s * 0.12, () => f.caja(0, 0, 0, 0.08, 0.026, 0.02, PELO, 0.008)); f.bola(s * 0.105, y - 0.045, -0.115, 0.045, P(4, 1.06), 0.9, 0.8, 8); f.caja(s * 0.155, y - 0.02, 0, 0.03, 0.08, 0.06, P(4, 0.95), 0.014); f.caja(s * 0.15, y + 0.04, 0.03, 0.025, 0.1, 0.13, PELO, 0.01);
+				// Bigote que se dobla en las puntas.
+				f.en(s * 0.045, y - 0.066, -0.168, 0, 0, s * -0.22, () => f.caja(0, 0, 0, 0.095, 0.034, 0.03, PELO, 0.013)); f.en(s * 0.098, y - 0.062, -0.162, 0, 0, s * 0.7, () => f.caja(0, 0, 0, 0.05, 0.022, 0.022, PELO, 0.009)); }
+			f.caja(0, y - 0.1, -0.15, 0.06, 0.016, 0.014, 0x8f4a44, 0.005); f.caja(0, y - 0.02, 0.1, 0.27, 0.16, 0.11, PELO, 0.04);
+			// El gorro alto, de los que se doblan.
+			f.torno([[0.178, y + 0.085], [0.186, y + 0.09], [0.182, y + 0.215], [0.17, y + 0.22]], P(1, 0.94), 14); f.torno([[0.186, y + 0.09], [0.19, y + 0.095], [0.19, y + 0.125], [0.186, y + 0.13]], ACE, 14); f.torno([[0.17, y + 0.2], [0.225, y + 0.27], [0.235, y + 0.33], [0.2, y + 0.39], [0.1, y + 0.415], [0, y + 0.41]], P(1, 1.02), 14, true); for (let i = 0; i < 8; i++) f.en(0, 0, 0, 0, i * 0.785, 0, () => f.bola(0.15, y + 0.33, 0, 0.095, P(1, 0.92 + (i % 2) * 0.1), 0.9, 1, 7));
 		});
 		return f;
 	}
@@ -350,6 +395,37 @@ const atarraya = con((f) => {
 	f.tubo(0, 0, -0.34, 0.08, 0.018, 0xe9dcb4, 7); f.bola(0, 0, 0.06, 0.04, 0xe8643a, 1, 1, 8);
 	f.en(0, 0, -0.34, Math.PI / 2, 0, 0, () => { f.torno([[0.02, 0.02], [0.07, -0.06], [0.12, -0.2], [0.17, -0.36]], [0xe9dcb4, 0xd8caa0, 0xc9b98c, 0xb8a878], 9); for (let i = 0; i < 9; i++) { const a = i * 0.698; f.bola(Math.cos(a) * 0.17, -0.37, Math.sin(a) * 0.17, 0.03, i % 3 ? 0x8f97ac : 0xe8643a, 1, 1, 6); f.en(0, 0, 0, 0, a, 0, () => f.en(0.1, -0.18, 0, 0, 0, 0.42, () => f.caja(0, 0, 0, 0.012, 0.36, 0.012, 0x7b6d4e, 0.003))); } });
 });
+const hacha = con((f) => {
+	f.tubo(0, 0, -0.96, 0.4, 0.031, 0xc08a4e, 9, 0.028); f.tubo(0, 0, -0.1, 0.16, 0.037, 0x2f2838, 9); f.tubo(0, 0, 0.36, 0.42, 0.042, 0xcf3a34, 9); f.caja(0, 0, -0.86, 0.085, 0.13, 0.17, 0x9aa3ba, 0.02);
+	// Hoja hacia abajo y pico hacia arriba, como las de verdad.
+	f.caja(0, -0.13, -0.87, 0.05, 0.18, 0.2, 0xcf3a34, 0.014, [0.9, 0.8]); f.caja(0, -0.235, -0.87, 0.03, 0.08, 0.34, 0xaab4c8, 0.01); f.caja(0, -0.285, -0.87, 0.012, 0.04, 0.38, 0xf0f5fc, 0.004); f.en(0, 0.15, -0.87, 0.18, 0, 0, () => f.caja(0, 0.02, 0, 0.045, 0.24, 0.07, 0xaab4c8, 0.01, [0.4, 0.3])); f.luce(0.6, () => { for (const s of [-1, 1]) f.caja(s * 0.027, -0.14, -0.87, 0.006, 0.05, 0.1, 0xe6ff7a, 0.003); });
+});
+const manguera = con((f) => {
+	f.tubo(0, 0.04, -0.2, 0.14, 0.05, 0x4a4458, 10); f.tubo(0, 0.04, -0.52, -0.2, 0.05, 0xd3a650, 12, 0.03); f.tubo(0, 0.04, -0.58, -0.5, 0.046, 0xcf3a34, 12, 0.05, 0.026); f.tubo(0, 0.04, -0.24, -0.18, 0.064, 0xcf3a34, 12); f.caja(0, -0.06, -0.02, 0.046, 0.15, 0.06, 0x2f2a3a, 0.016); f.caja(0, 0.11, -0.1, 0.03, 0.05, 0.14, 0xd3a650, 0.01); f.luce(0.7, () => f.tubo(0, 0.04, -0.3, -0.27, 0.052, 0x7fe9ff, 12));
+	// La manguera cuelga y da la vuelta por detrás.
+	for (let i = 0; i < 7; i++) { const a = i * 0.36; f.en(0.01 * i, 0.04 - Math.sin(a) * 0.16, 0.16 + i * 0.05, a * 0.8 - 0.3, 0, 0, () => f.tubo(0, 0, -0.045, 0.045, 0.042, i % 2 ? 0xe9dcb4 : 0xd8caa0, 8)); }
+});
+const extintor = con((f) => {
+	f.en(0, -0.12, 0.0, -0.5, 0, 0, () => { f.torno([[0, -0.3], [0.085, -0.29], [0.095, -0.25], [0.095, 0.1], [0.07, 0.17], [0.03, 0.2], [0.03, 0.25], [0, 0.25]], 0xcf3a34, 12); f.torno([[0.097, -0.12], [0.099, -0.11], [0.099, 0.01], [0.097, 0.02]], 0xf3e6c8, 12); f.torno([[0.097, -0.29], [0.1, -0.28], [0.1, -0.25], [0.097, -0.24]], 0x2f2838, 12); });
+	f.caja(0, 0.13, -0.09, 0.05, 0.04, 0.2, 0x2f2838, 0.012); f.caja(0, 0.18, -0.06, 0.04, 0.025, 0.2, 0x8f97ac, 0.01); f.tubo(0, 0.1, -0.34, -0.12, 0.022, 0x2f2838, 8); f.tubo(0, 0.1, -0.6, -0.32, 0.075, 0x2f2838, 12, 0.03, 0.05); f.luce(0.8, () => { f.tubo(0, 0.1, -0.605, -0.585, 0.06, 0xbff2ff, 12); f.bola(0.05, 0.14, -0.02, 0.022, 0xbff2ff, 0.7, 1, 6); });
+});
+const sarten = con((f) => {
+	f.tubo(0, 0, -0.34, 0.24, 0.026, 0x2f2838, 9, 0.03); f.tubo(0, 0, -0.1, 0.12, 0.034, 0x6e432f, 9); f.tubo(0, 0, 0.23, 0.27, 0.036, 0xe0483f, 9); f.tubo(0, 0, -0.42, -0.32, 0.032, 0x8f97ac, 8);
+	f.en(0, 0, -0.66, 0, 0, Math.PI / 2, () => { f.torno([[0, -0.035], [0.2, -0.035], [0.25, 0.03], [0.262, 0.045], [0.245, 0.05], [0.2, -0.005], [0, -0.005]], [0x2c2836, 0x3a3546, 0x4d475c, 0x9aa3ba, 0x9aa3ba, 0x4d475c, 0x57506a], 18); f.luce(0.6, () => { for (let i = 0; i < 6; i++) f.en(0, -0.002, 0, 0, i * 1.047, 0, () => f.caja(0.13, 0, 0, 0.07, 0.008, 0.02, 0xffa24a, 0.003)); }); });
+});
+const cuchillos = con((f) => {
+	const hoja = (x: number, a: number, k: number) => f.en(x, 0, 0, 0, a, 0, () => { f.caja(0, 0, 0.01, 0.034 * k, 0.045, 0.18, 0x3a2a2c, 0.012); for (const z of [-0.03, 0.05]) f.caja(0, 0, z, 0.037 * k, 0.016, 0.016, 0xc79a48, 0.004); f.caja(0, 0.005, -0.1, 0.03, 0.06, 0.03, 0x9aa3ba, 0.008); f.caja(0, 0.004, -0.26, 0.014, 0.085, 0.3, 0xaab4c8, 0.005, [1, 1]); f.caja(0, -0.04, -0.25, 0.006, 0.02, 0.29, 0xf2f6fd, 0.003); f.en(0, 0.0, -0.43, 0.5, 0, 0, () => f.caja(0, 0, 0, 0.012, 0.055, 0.07, 0xaab4c8, 0.004)); });
+	hoja(0, 0, 1); hoja(0.035, -0.34, 0.8); hoja(-0.035, 0.34, 0.8); f.luce(0.6, () => f.caja(0, 0.02, -0.24, 0.016, 0.014, 0.16, 0xffa24a, 0.003));
+});
+const paila = con((f) => {
+	f.en(0, -0.08, -0.34, 0, 0, 0, () => { f.torno([[0, -0.15], [0.13, -0.13], [0.21, -0.04], [0.235, 0.05], [0.25, 0.06], [0.235, 0.07], [0.2, 0.03]], [0x3a3546, 0x4d475c, 0x4d475c, 0x8f97ac, 0x9aa3ba, 0x9aa3ba, 0x4d475c], 16); f.luce(0.9, () => { f.torno([[0.21, 0.03], [0.1, 0.045], [0, 0.04]], 0xffa62e, 14); for (const [x, z] of [[0.08, 0.05], [-0.09, 0.02], [0.01, -0.1]]) f.bola(x, 0.045, z, 0.03, 0xffd98a, 0.8, 1, 6); }); for (const s of [-1, 1]) f.caja(s * 0.26, 0.05, 0, 0.06, 0.03, 0.12, 0x8f97ac, 0.012); });
+	f.en(0, -0.02, -0.06, 0.25, 0, 0, () => f.caja(0, 0, 0, 0.05, 0.045, 0.22, 0x6e432f, 0.014));
+});
+/** Un plato servido, humeante: la Carnada. */
+export function plato(): Forma {
+	const f = new Forma(); f.torno([[0, 0], [0.24, 0.0], [0.42, 0.07], [0.44, 0.09], [0.4, 0.09], [0.25, 0.04], [0, 0.04]], 0xf3ede0, 16); f.torno([[0.405, 0.075], [0.425, 0.088], [0.4, 0.092]], 0xe0483f, 16);
+	f.en(0.02, 0.17, 0, 0, 0.5, 0.1, () => { f.bola(0, 0, 0, 0.17, 0xc8763a, 0.75, 1.25, 10); for (const s of [-1, 1]) f.en(s * 0.13, 0.0, 0.12, 0.9, s * 0.4, 0, () => { f.bola(0, 0.02, 0, 0.085, 0xb9652e, 1.3, 1, 8); f.tabla(0, 0.14, 0, 0.03, 0.12, 0.03, 0xf3ede0); }); }); for (let i = 0; i < 7; i++) f.en(0, 0.08, 0, 0, i * 0.9 + 0.3, 0, () => f.bola(0.25, 0, 0, 0.045, i % 3 ? 0xf0c04a : 0x67a85c, 0.8, 1, 6)); return f;
+}
 /** Una red abierta de un metro de radio: sirve para la que vuela y, chica, para la que amarra. */
 export function malla(): Forma {
 	const f = new Forma(), C = 0xe9dcb4, pt = (i: number, k: number) => { const a = (i / 10) * 6.2832, r = Math.sin((k / 4) * 1.5) , h = Math.cos((k / 4) * 1.5); return [Math.cos(a) * r, h, Math.sin(a) * r]; };
@@ -365,7 +441,7 @@ export function ola(): Forma {
 	return f;
 }
 /** El molde de cada arma. */
-export const MOLDES: Record<ClaveArma, () => Forma> = { mazo, machete, pison, clavadora, grapadora, bujia, honda, cerbatana, sahumerio, arpon, remo, atarraya };
+export const MOLDES: Record<ClaveArma, () => Forma> = { mazo, machete, pison, clavadora, grapadora, bujia, honda, cerbatana, sahumerio, arpon, remo, atarraya, hacha, manguera, extintor, sarten, cuchillos, paila };
 export function frasco(): Forma { const f = new Forma(); f.luce(0.8, () => f.torno([[0, -0.1], [0.09, -0.09], [0.1, 0.01], [0.04, 0.08], [0.04, 0.13], [0, 0.13]], 0x8bf0a8, 9)); f.caja(0, 0.15, 0, 0.07, 0.05, 0.07, 0x7a5140, 0.014); return f; }
 export function pala(): Forma {
 	const f = new Forma(); f.hueso = H.arma;
@@ -388,6 +464,18 @@ export function piedra(): Forma { const f = new Forma(); lapida(f, 0, 0, 0, 0); 
 
 export function obra(c: ClaseObra): Forma {
 	const f = new Forma();
+	if (c === 'puchero') {
+		// Fogón de tres piedras con leña prendida, y el sancocho hirviendo encima.
+		for (let i = 0; i < 3; i++) f.en(0, 0, 0, 0, i * 2.094 + 0.5, 0, () => f.caja(0.32, 0.15, 0, 0.24, 0.3, 0.26, [0x6c6480, 0x7a7290, 0x5f5874][i], 0.06)); for (let i = 0; i < 5; i++) f.en(0, 0.07, 0, 0.12, i * 1.257, 0, () => f.tubo(0, 0, 0.05, 0.46, 0.045, i % 2 ? 0x6b4636 : 0x4a3228, 7)); f.luce(1, () => { for (let i = 0; i < 6; i++) f.en(0, 0.12, 0, 0, i * 1.047, 0, () => f.caja(0.13, 0.07, 0, 0.09, 0.2, 0.05, i % 2 ? 0xff7a2a : 0xffc24a, 0.02, [0.3, 0.5])); });
+		f.en(0, 0.56, 0, 0, 0, 0, () => { f.torno([[0, -0.24], [0.26, -0.22], [0.36, -0.08], [0.37, 0.1], [0.33, 0.2], [0.38, 0.23], [0.37, 0.26], [0.32, 0.24], [0.31, 0.17]], [0x3a3546, 0x3a3546, 0x4d475c, 0x4d475c, 0x57506a, 0x8f97ac, 0x8f97ac, 0x57506a, 0x3a3546], 18); f.luce(0.4, () => f.torno([[0.32, 0.17], [0.15, 0.19], [0, 0.185]], 0xe0a040, 16)); for (let i = 0; i < 6; i++) f.en(0, 0.19, 0, 0, i * 1.2, 0, () => f.caja(0.09 + (i % 3) * 0.075, 0, 0, 0.09, 0.05, 0.07, [0xf0d060, 0x67a85c, 0xc8763a][i % 3], 0.02)); for (const s of [-1, 1]) { f.caja(s * 0.42, 0.12, 0, 0.09, 0.05, 0.05, 0x8f97ac, 0.014); f.caja(s * 0.46, 0.09, 0, 0.03, 0.1, 0.14, 0x8f97ac, 0.012); } f.en(0.12, 0.36, 0.05, 0.1, 0, -0.45, () => f.caja(0, 0, 0, 0.035, 0.5, 0.03, 0xc79a48, 0.01)); });
+		return f;
+	}
+	if (c === 'trampa') {
+		// Una red tendida en el piso, con sus estacas y los corchos en la orilla.
+		const C = 0xe9dcb4; for (let i = 0; i <= 6; i++) { const q = -0.84 + i * 0.28; f.tabla(q, 0.035, 0, 0.026, 0.02, 1.7, C); f.tabla(0, 0.042, q, 1.7, 0.02, 0.026, C); } f.torno([[0.32, 0.03], [0.36, 0.06], [0.4, 0.03]], 0xe8643a, 14); f.luce(0.6, () => f.torno([[0, 0.05], [0.1, 0.06], [0.13, 0.03]], 0x7fe9ff, 10));
+		for (const x of [-1, 1]) for (const z of [-1, 1]) { f.en(x * 0.88, 0, z * 0.88, z * 0.22, 0, -x * 0.22, () => { f.tabla(0, 0.14, 0, 0.06, 0.3, 0.06, 0x8a5a38); f.tabla(0, 0.24, 0, 0.075, 0.03, 0.075, 0xe8643a); }); f.bola(x * 0.45, 0.06, z * 0.88, 0.05, 0xe8643a, 0.9, 1, 7); f.bola(x * 0.88, 0.06, z * 0.45, 0.05, 0xf3e6c8, 0.9, 1, 7); }
+		return f;
+	}
 	if (c === 'reflector') {
 		for (let i = 0; i < 3; i++) f.en(0, 0.9, 0, 0, (i / 3) * 6.283, 0, () => f.en(0, 0, 0, 0.42, 0, 0, () => f.tabla(0, -0.48, 0, 0.06, 1.02, 0.06, 0x4d465f))); f.torno([[0.12, 0.84], [0.14, 0.9], [0.05, 0.98], [0.05, 1.3]], 0x6a6382, 8);
 		// Caja de batería al pie, con su cable, y la lámpara en su horquilla.

@@ -24,7 +24,7 @@ export class Controles {
 		en('keydown', (e) => {
 			if (!this.activo || (e.target as HTMLElement)?.tagName === 'INPUT') return;
 			if (e.code === 'Escape' || e.code === 'KeyP') { if (!this.atrapado || e.code === 'KeyP') this.avisa.pausa(); return; }
-			if (/^(Digit|Numpad)[1-4]$/.test(e.code)) { this.numero = +e.code.slice(-1); this.usa('teclado'); return; }
+			if (/^(Digit|Numpad)[1-6]$/.test(e.code)) { this.numero = +e.code.slice(-1); this.usa('teclado'); return; }
 			const k = this.teclas[e.code]; if (!k) return;
 			e.preventDefault(); this.usa('teclado');
 			if (!e.repeat) { this.abajo.add(k); this.toque.add(k); }

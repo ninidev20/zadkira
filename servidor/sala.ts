@@ -80,7 +80,7 @@ export class Sala {
 	empezar(ahora: number) {
 		const p = (this.p = crearPartida(mundoDe(this.mapa), crypto.getRandomValues(new Uint32Array(1))[0] | 0, this.reglas)); this.robots = [];
 		for (const q of this.puestos) { q.id = meter(p, q.nombre, q.oficio, false, q.equipo).id; q.cola = []; q.ya = 0; q.credito = 0; }
-		if (this.publica) completar(p.jugadores.map((j) => j.oficio), COMPLETA).forEach((o, i) => { this.robots.push(new Bot(meter(p, nombreBot(o, i), o, true).id, MANOS.normal, i + 9)); });
+		if (this.publica) completar(p.jugadores.map((j) => j.oficio), COMPLETA, p.semilla % 4).forEach((o, i) => { this.robots.push(new Bot(meter(p, nombreBot(o, i), o, true).id, MANOS.normal, i + 9)); });
 		this.sigue = Math.max(this.sigue, p.sigue);
 		p.atras = (visto) => this.atras(visto);
 		this.estado = 'jugando'; this.arranca = -1; this.reloj = ahora; this.debe = 0; this.n = 0; this.pasado = []; this.historia = [];

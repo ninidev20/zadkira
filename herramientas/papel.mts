@@ -17,7 +17,7 @@ m.boton('Cómo se juega'); await m.pasar(0.1); await guarda('como'); m.boton('Li
 j.progreso.hierro = 145; j.progreso.xp.curandera = 700; j.progreso.armas.cerbatana = 3; j.progreso.mods.push('rebote'); j.progreso.puesto.cerbatana = ['rebote'];
 j.taller = true; await m.pasar(0.1); await guarda('taller'); const b = (t: string) => ([...m.win.document.querySelectorAll('.taller button')].find((q: any) => q.textContent.trim().startsWith(t)) as any).click();
 b('Curandera'); await m.pasar(0.1); b('Cerbatana'); await m.pasar(0.1); await guarda('taller-mods'); b('Clase'); await m.pasar(0.1); b('Buenas manos'); await m.pasar(0.1); b('Abrir'); await m.pasar(0.1); b('Arriba todos'); await m.pasar(0.1); await guarda('taller-clase'); j.taller = false; j.mapa('puerto');
-j.ajustes.oficio = 'electricista'; j.ajustes.companeros = 1; j.jugar(4); const yo = j.yo; await m.pasar(1); await guarda('prepara');
+j.ajustes.oficio = (process.env.OFICIO ?? 'electricista') as any; j.ajustes.companeros = 1; j.jugar(4); const yo = j.yo; await m.pasar(1); await guarda('prepara');
 yo.clavos = 300; j.obrar(1); await m.pasar(0.3); await guarda('obra'); j.obrar(1);
 yo.ofrece = ['corazon', 'cargador', 'pua']; j.p.oleada = 2; await m.pasar(0.3); j.letrero = { t: '', s: '', n: 99 }; await m.pasar(0.1); await guarda('mejoras'); yo.ofrece = [];
 j.p.oleada = 8; j.p.reloj = 2; await m.pasar(9, () => { yo.vida = 60; }); await guarda('jefe');

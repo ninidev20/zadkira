@@ -10,15 +10,17 @@
 - **Copia:** un texto con todo lo ganado, para llevarlo a otro navegador.
 - **Marca:** lo más lejos que has llegado en un mapa, un modo y una dificultad.
 - **Noche:** una partida completa, hasta que amanece.
-- **Clase:** el papel de cada quien (Herrera, Electricista, Curandera). En el código se llama `oficio`.
+- **Clase:** el papel de cada quien (Herrera, Electricista, Curandera, Pescador, Bombera, Cocinero). En el código se llama `oficio`.
 - **Arma:** con qué pega cada clase; tres por clase. Son de golpe, de tiro o de lanza.
 - **Modificación:** lo que se le pone a un arma y cambia cómo se juega.
 - **Árbol:** las nueve mejoras de una clase, en tres ramas.
 - **Taller:** donde se compra, se sube y se modifica. **Hierro:** con qué se paga ahí.
 - **Equipo:** arma, nivel, modificaciones y árbol con que alguien sale a la noche.
-- **Nube:** lo que se queda un rato en el piso: humo, corro, fuego, miel o corriente.
+- **Nube:** lo que se queda un rato en el piso: humo, corro, fuego, miel, corriente, la Cortina de la Bombera o la Carnada del Cocinero.
+- **Seguir:** un muerto con `llama` dejó lo suyo y va detrás de `tras`: con número positivo, una Bombera; con negativo, una Carnada. A los jefes no les importa.
+- **Hielo:** al juntar bastantes polvos del Extintor, el muerto se queda tieso y le duele más.
 - **Barril:** viene con el mapa y explota.
-- **Obra:** lo que se construye: barricada, abrojos, torreta o reflector.
+- **Obra:** lo que se construye: barricada, abrojos, torreta, reflector, Sancocho o Trampa. En el código, el Sancocho es `puchero`.
 - **Clavos:** lo que se gana y se gasta en obras.
 - **Mejora:** una de tres al acabar cada campanada; dura la noche.
 - **Muerto:** el enemigo. Clases: Tieso, Apurao, Soplón, Lapidao, Matojo, Toldero y los jefes Don Pala, El Capitán y La Tulivieja.

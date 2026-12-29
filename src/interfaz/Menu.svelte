@@ -27,7 +27,7 @@
 	</header>
 	<section>
 		<div class="oficios" role="group" aria-label="Escoge tu oficio">
-			{#each LISTA_OFICIOS as k (k)}<button class={{ va: j.ajustes.oficio === k }} aria-pressed={j.ajustes.oficio === k} onclick={() => pone(k)}><Icono n={j.mio.lleva[k]} t={26} />{OFICIOS[k].nombre}</button>{/each}
+			{#each LISTA_OFICIOS as k (k)}<button class={{ va: j.ajustes.oficio === k }} aria-pressed={j.ajustes.oficio === k} onclick={() => pone(k)}><Icono n={j.mio.lleva[k]} t={22} />{OFICIOS[k].nombre}</button>{/each}
 		</div>
 		<div class="ficha">
 			<p><b>{o.rol}.</b> <span>{o.que}</span></p>
@@ -65,8 +65,8 @@
 			{:else}<h2>Cómo se juega</h2>
 				<p>Los muertos vienen a apagar el farol: si se apaga, se pierde. Entre campanadas pones obras con los clavos que ganas y escoges una mejora.</p>
 				<p>En Procesión el farol camina: un vecino lo lleva de altar en altar mientras lo acompañen. {j.aparato === 'tactil' ? 'Junto a él, el botón de la llama lo pone en tus manos' : `Junto a él, ${j.aparato === 'control' ? 'LB' : j.nombreTecla('cargar')} lo pone en tus manos`}: vas más rápido, pero no puedes pelear.</p>
-				{#if j.aparato === 'tactil'}<dl><dt>Pulgar izquierdo</dt><dd>Caminar</dd><dt>Pulgar derecho</dt><dd>Mirar, también arrastrando desde el botón de pegar</dd><dt>Martillo</dt><dd>Barricada, abrojos, torreta o reflector</dd></dl>
-				{:else}<dl><dt>{j.paso4} y ratón</dt><dd>Caminar y mirar</dd><dt>Clic</dt><dd>Pegar o tirar. Dejado apretado, sigue</dd><dt>Clic derecho</dt><dd>El poder corto: Herradura, Corrientazo o Humo</dd><dt>{j.nombreTecla('habilidad')}</dt><dd>El poder grande: Yunque, Cortocircuito o Corro</dd><dt>{j.nombreTecla('esquiva')}</dt><dd>Esquivar. Mientras dura no te pegan</dd><dt>1, 2, 3</dt><dd>Barricada, abrojos, torreta. {j.nombreTecla('voltear')} la voltea</dd><dt>{j.nombreTecla('recarga')}</dt><dd>Recargar</dd><dt>{j.nombreTecla('listo')}</dt><dd>Que suene la campana ya</dd></dl>{/if}
+				{#if j.aparato === 'tactil'}<dl><dt>Pulgar izquierdo</dt><dd>Caminar</dd><dt>Pulgar derecho</dt><dd>Mirar, también arrastrando desde el botón de pegar</dd><dt>Martillo</dt><dd>Las seis obras, de la barricada a la trampa</dd></dl>
+				{:else}<dl><dt>{j.paso4} y ratón</dt><dd>Caminar y mirar</dd><dt>Clic</dt><dd>Pegar o tirar. Dejado apretado, sigue</dd><dt>Clic derecho</dt><dd>El poder corto de tu clase</dd><dt>{j.nombreTecla('habilidad')}</dt><dd>El poder grande de tu clase</dd><dt>{j.nombreTecla('esquiva')}</dt><dd>Esquivar. Mientras dura no te pegan</dd><dt>1 a 6</dt><dd>Las obras, de la barricada a la trampa. {j.nombreTecla('voltear')} la voltea</dd><dt>{j.nombreTecla('recarga')}</dt><dd>Recargar</dd><dt>{j.nombreTecla('listo')}</dt><dd>Que suene la campana ya</dd></dl>{/if}
 				<button class="flaco" onclick={() => { hoja = ''; j.repetirGuia(); }}>Jugar la guía</button>
 			{/if}
 			<button class="gordo" onclick={() => (hoja = '')}>{hoja === 'gente' ? 'Volver' : 'Listo'}</button>
@@ -80,8 +80,8 @@
 	h1 { font: 800 clamp(64px, 21vw, 132px)/.8 var(--titulo); color: #efe0ff; letter-spacing: -.01em; text-shadow: 0 0 34px #8d45ff, 0 4px 0 #4a1d93; }
 	header { text-align: center; } header p { margin: 14px auto 0; max-width: 30ch; color: var(--hueso); text-shadow: 0 1px 6px #000; text-wrap: balance; }
 	section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: min(440px, 100%); margin: 0 auto; }
-	.oficios { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
-	.oficios button { display: grid; gap: 2px; justify-items: center; align-content: center; min-height: 62px; padding: 5px 2px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; background: #1b1130d9; color: var(--humo); }
+	.oficios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+	.oficios button { display: flex; gap: 5px; align-items: center; justify-content: center; min-height: 48px; padding: 4px 2px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; background: #1b1130d9; color: var(--humo); }
 	.oficios .va { background: var(--violeta); color: #1d0b38; }
 	.ficha { background: #1b1130d9; padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr);  gap: 8px; font-size: 15px; } ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--flor); font-weight: 600; } li { display: flex; gap: 5px; align-items: center; }
 	.grupo { display: flex; gap: 4px; } .grupo button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 6px; background: #ffffff14; color: var(--humo); font-weight: 700; font-size: 17px; } .grupo .va { background: var(--violeta); color: #1d0b38; } .nota { font-size: 15px; }
@@ -96,8 +96,9 @@
 		main { justify-content: center; gap: clamp(8px, 3vh, 30px); padding-left: max(5vw, env(safe-area-inset-left)); }
 		header { text-align: left; } header p { margin-left: 0; max-width: 40ch; } h1 { font-size: clamp(54px, 19vh, 170px); } section { margin: 0; width: min(420px, 46vw); }
 	}
-	@media (min-aspect-ratio: 1/1) and (max-height: 470px) { main { gap: 4px; padding-top: 6px; padding-bottom: 6px; } header p { display: none; } h1 { font-size: 52px; } section { gap: 5px; } .ficha p, .mejor { display: none; } .ficha { padding: 6px 10px; } .oficios button { padding: 2px 0; gap: 0; font-size: 14px; } .oficios button, .jugar { min-height: 46px; } .jugar { padding: 4px; font-size: 20px; box-shadow: none; } .noche { min-height: 46px; padding: 2px 10px; } .noche b { font-size: 16px; } .noche small { font-size: 13px; } }
-	@media (max-aspect-ratio: 1/1) and (max-height: 640px) { h1 { font-size: 58px; } header p { margin-top: 6px; font-size: 14px; } .ficha { padding: 7px 10px; gap: 4px; } .ficha p span { display: none; } .oficios button { min-height: 54px; } section { gap: 7px; } }
-	@media (max-width: 380px) { .oficios { gap: 4px; } .oficios button { font-size: 14px; padding: 5px 0; } }
+	@media (min-aspect-ratio: 1/1) and (max-height: 470px) { main { gap: 4px; padding-top: 6px; padding-bottom: 6px; } header p { display: none; } h1 { font-size: 52px; } section { gap: 5px; } .ficha p, .mejor { display: none; } .ficha { padding: 6px 10px; } .oficios button { padding: 2px 0; gap: 3px; font-size: 14px; min-height: 44px; } .jugar { min-height: 46px; } .jugar { padding: 4px; font-size: 20px; box-shadow: none; } .noche { min-height: 46px; padding: 2px 10px; } .noche b { font-size: 16px; } .noche small { font-size: 13px; } }
+	@media (min-aspect-ratio: 1/1) and (max-height: 340px) { .ficha { display: none; } }
+	@media (max-aspect-ratio: 1/1) and (max-height: 640px) { h1 { font-size: 58px; } header p { margin-top: 6px; font-size: 14px; } .ficha { padding: 7px 10px; gap: 4px; } .ficha p span { display: none; } .oficios button { min-height: 44px; } section { gap: 7px; } }
+	@media (max-width: 380px) { .oficios { gap: 4px; } .oficios button { font-size: 14px; padding: 4px 0; gap: 3px; } }
 	@media (max-width: 340px) { .oficios button { font-size: 13px; } }
 </style>

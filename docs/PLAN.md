@@ -67,9 +67,10 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 - **Quedó así:** la ladera se ve (terrazas al norte, valle al sur), pero se pelea en plano: el combate, los compañeros y la red no conocen alturas y no hace falta °.
 - **Lista cuando:** se gana en los tres modos y nadie lo confunde con los otros mapas.
 
-### 0.9 · La Bombera y el Cocinero
-- **Entra:** las dos clases que faltan, con seis armas, sus poderes y sus árboles; la olla y la red como obras; las mejoras de la noche llegan a 40.
-- **Lista cuando:** ninguna clase gana sola más del doble que otra, medido en las tres dificultades.
+### ✓ 0.9 · La Bombera y el Cocinero
+- **Entra:** las dos clases que faltan, con seis armas, sus poderes y sus árboles; el Sancocho y la Trampa como obras; las mejoras de la noche llegan a 40.
+- **Quedó así:** la Bombera provoca (la Sirena se los trae encima y le duele menos) y su Cortina tapa el farol. El Cocinero distrae (la Carnada los junta y luego revienta) y su Sazón hace pegar más a todo el equipo. Así cada una de las seis clases hace algo que ninguna otra hace °.
+- **Lista cuando:** ninguna clase gana sola más del doble que otra, medido en las tres dificultades (`herramientas/clases.ts`).
 
 ### 0.10 · La Feria
 - **Entra:** el cuarto mapa, con luces, juegos mecánicos que se pueden prender y su jefe; los dos muertos que faltan.
@@ -108,9 +109,9 @@ Cada una termina en algo que se puede jugar, pasa por un PR y se fusiona cuando 
 | Herrera ✓ | Aguanta y arregla | Mazo, Machete, Pisón | Herradura y Yunque | Fragua, Aguante, Taller |
 | Electricista ✓ | Tumba de lejos | Clavadora, Grapadora, Bujía | Corrientazo y Cortocircuito | Corriente, Puntería, Torretas |
 | Curandera ✓ | Cura y levanta | Honda, Cerbatana, Sahumerio | Humo y Corro | Manos, Humo, Olla |
-| Pescador ° | Amarra y junta | Arpón, Remo, Atarraya | Red y Ola | Nudos, Marea, Faena |
-| Bombera ° | Empuja y apaga | Hacha, Manguera, Extintor | Chorro y Muro de agua | se definen en 0.9 |
-| Cocinero ° | Prepara el terreno | Cuchillos, Paila, Caldero | Aceite caliente y Sancocho | se definen en 0.9 |
+| Pescador ✓ | Amarra y junta | Arpón, Remo, Atarraya | Red y Ola | Nudos, Marea, Faena |
+| Bombera ✓ | Provoca y protege | Hacha, Manguera, Extintor | Sirena y Cortina | Rescate, Agua, Hacha |
+| Cocinero ✓ | Alimenta y distrae | Sartén, Cuchillos, Paila | Carnada y Sazón | Sazón, Carnada, Cuchillo |
 
 ## Modos
 1. **Noche:** ocho campanadas y un jefe. De 5 a 8 minutos.

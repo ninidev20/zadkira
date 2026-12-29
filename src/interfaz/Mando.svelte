@@ -12,7 +12,7 @@
 	let palanca = $state.raw<Palanca | null>(null), orilla = $state.raw(ORILLA), sonda: HTMLElement;
 	const u = $derived(j.hud), dedos = $derived(j.aparato === 'tactil'), s = $derived(acomodar(w, h, dedos, orilla, j.ajustes.zurdo)), her = $derived(!u.tiro), of = $derived(OFICIOS[j.ajustes.oficio]);
 	const en = (q: Sitio) => `left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px`;
-	const DE_OBRA: Dibujo[] = ['barricada', 'abrojos', 'torreta', 'reflector'];
+	const DE_OBRA: Dibujo[] = ['barricada', 'abrojos', 'torreta', 'reflector', 'puchero', 'trampa'];
 	const iconos = $derived<[Dibujo, Dibujo, Dibujo]>([u.arma, ...PODERES[j.ajustes.oficio]]);
 	const eligiendo = $derived(u.ofrece.length > 0), sobra = $derived(u.fase === 'prepara' && !eligiendo);
 	const teclas = $derived(j.aparato === 'control' ? ['RT', 'LT', 'RB', 'A'] : ['Clic', 'Der', j.nombreTecla('habilidad'), j.nombreTecla('esquiva')]);
@@ -69,11 +69,11 @@
 <!-- Las obras: en el teclado siempre a la vista; con dedos, al tocar el martillo -->
 {#if (!dedos || u.obra) && !llevas && u.tumbado === 0 && !(eligiendo && !dedos)}
 	{#each u.obras as o, i (o.nombre)}
-		<button class={['obra', { va: u.obra === i + 1, no: o.no, flaca: s.obra1.w < 116 }]} data-b="obra{i + 1}" style={en(s[`obra${(i + 1) as 1 | 2 | 3 | 4}`])} onclick={() => j.obrar(i + 1)}>
-			<Icono n={DE_OBRA[i]} t={s.obra1.w < 116 ? 20 : 26} /><span><b>{o.nombre}</b><small>{o.hay >= o.tope ? 'Ya no caben' : `${o.precio} clavos`}</small></span>{#if !dedos}<kbd>{i + 1}</kbd>{/if}
+		<button class={['obra', { va: u.obra === i + 1, no: o.no, flaca: s.obra1.w < 116 }]} data-b="obra{i + 1}" style={en(s[`obra${(i + 1) as 1 | 2 | 3 | 4 | 5 | 6}`])} onclick={() => j.obrar(i + 1)}>
+			<Icono n={DE_OBRA[i]} t={s.obra1.h < 50 ? 16 : s.obra1.w < 116 ? 20 : 26} /><span><b>{o.nombre}</b><small>{o.hay >= o.tope ? 'Ya no caben' : `${o.precio} clavos`}</small></span>{#if !dedos}<kbd>{i + 1}</kbd>{/if}
 		</button>
 	{/each}
-	{#if u.obra}<p class="noobra" style:top="{dedos && h > w ? s.obra1.y - 24 : h * 0.5 + 40}px">{u.noObra || (dedos ? '' : `Clic la pone. ${j.nombreTecla('voltear')} la voltea. Clic derecho, soltarla`)}</p>{/if}
+	{#if u.obra}<p class="noobra" style:top="{dedos ? s.obra1.y - 24 : h * 0.5 + 40}px">{u.noObra || (dedos ? '' : `Clic la pone. ${j.nombreTecla('voltear')} la voltea. Clic derecho, soltarla`)}</p>{/if}
 {/if}
 
 {#if dedos}
