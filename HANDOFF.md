@@ -4,7 +4,7 @@
 
 ## Dónde está cada cosa
 - `src/nucleo/armas.ts` armas, modificaciones y árbol, en datos · `pelea.ts` cómo se usan · `progreso.ts` hierro, experiencia y taller · `jefe.ts` los cuatro jefes · `juegos.ts` los de la Feria · `mundo.ts` los cuatro mapas y `MAPAS` · `modos.ts` modos, dificultades y las campanadas de Desvelo · `procesion.ts` la ruta, el vecino, cargar y alzar el farol, los altares. `p.farol` dice dónde está el farol en todos los modos.
-- `src/juego/musica.ts` los temas, en datos · `sonido.ts` fabrica y toca todo · `herramientas/oir.ts` mide la mezcla o la guarda en un WAV.
+- `src/juego/musica.ts` los temas, en datos · `sonido.ts` fabrica y toca todo · `herramientas/oir.ts` mide la mezcla o la guarda en un WAV · `herramientas/toma.mts` graba video del juego sin navegador, para reels y clips.
 - `src/juego/guia.ts` pasos de la guía · `noche.ts` guardar y seguir · `marcha.ts` lo que se ve de la Procesión · `ruedo.ts` lo que se mueve en la Feria · `teclas.ts` teclas · `ajustes.ts` lo guardado y la copia.
 - `src/motor/plaza.ts`, `puerto.ts`, `cafetal.ts` y `feria.ts` visten cada mapa · `figuras.ts` moldes · `animar.ts` poses según el arma.
 - `src/idioma/` y `herramientas/traducir.ts` el inglés. Se escribe en español y `pruebas/idioma.test.ts` dice qué falta traducir. Una frase con datos se escribe junta (`Quedan ${n}`), no por pedazos.

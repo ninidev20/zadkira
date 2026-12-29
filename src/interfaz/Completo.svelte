@@ -17,12 +17,15 @@
 		<li><b>Con amigos o con gente</b>, hasta cuatro. Tus amigos entran gratis a tus salas</li>
 	</ul>
 	<p>Lo que ya ganaste sigue contigo.</p>
-	{#if j.tienda?.pronto}<p class="precio">Muy pronto. Todavía no se puede comprar.</p>
-	{:else if j.tienda}<p class="precio">{j.tienda.precio}, un solo pago. Las ventas son finales, salvo lo que exija la ley de tu país.</p>{/if}
-	<div class="pie">{#if j.tienda && !j.tienda.pronto}<a class="gordo" href={COMPRAR} target="_blank" rel="noopener">Comprar</a>{/if}<a class="flaco" href={CUENTA} target="_blank" rel="noopener">Ya lo compré</a>
-	<button class="flaco" bind:this={cierra} onclick={cerrar}>Seguir con la demo</button></div>
+	<div class="pie">
+		{#if j.tienda?.pronto}<p class="precio">Muy pronto. Todavía no se puede comprar.</p>
+		{:else if j.tienda}<p class="precio">{j.tienda.precio}, un solo pago. Las ventas son finales, salvo lo que exija la ley de tu país.</p>{/if}
+		{#if j.tienda && !j.tienda.pronto}<a class="gordo" href={COMPRAR} target="_blank" rel="noopener">Comprar</a>{/if}
+		<a class="flaco" href={CUENTA} target="_blank" rel="noopener">Ya lo compré</a>
+		<button class="flaco" bind:this={cierra} onclick={cerrar}>Seguir con la demo</button>
+	</div>
 </div></div>
 
 <style>
-	ul { list-style: none; padding: 0; display: grid; gap: 6px; } li { background: #ffffff0f; padding: 6px 12px; font-size: 16px; line-height: 1.3; } b { color: var(--flor); } .precio { font-weight: 700; } a { display: grid; place-items: center; text-align: center; text-decoration: none; min-height: 48px; } .pie { position: sticky; bottom: -16px; margin: 0 0 -22px; padding: 10px 0 22px; background: linear-gradient(#0000, var(--noche2) 12px); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .pie .gordo { grid-column: 1 / 3; }
+	ul { list-style: none; padding: 0; display: grid; gap: 6px; } li { background: #ffffff0f; padding: 6px 12px; font-size: 16px; line-height: 1.3; } b { color: var(--flor); } .precio { font-weight: 600; font-size: 14px; line-height: 1.25; margin: 0; grid-column: 1 / 3; } a { display: grid; place-items: center; text-align: center; text-decoration: none; min-height: 48px; } a.flaco { color: inherit; } .pie { position: sticky; bottom: -16px; margin: 0 0 -22px; padding: 10px 0 22px; background: linear-gradient(#0000, var(--noche2) 12px); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .pie .gordo { grid-column: 1 / 3; }
 </style>
