@@ -1,12 +1,13 @@
 // El compañero automático. Mira lo mismo que cualquiera y pide lo mismo que cualquiera: sirve para
 // jugar acompañado sin internet y para medir si las oleadas están parejas.
 import { Azar } from './azar';
-import { esJefe, MUERTOS, OBRAS_DE, PREPARA, type ClaseObra, type Oficio } from './datos';
+import { esJefe, MUERTOS, OBRAS_DE, PREPARA, type ClaseObra, type Genero, type Oficio } from './datos';
 import type { Muerto } from './muertos';
 import { juegoCerca, JUEGOS, PRENDER } from './juegos';
 import { centro } from './mundo';
 import { campoA, enProcesion, metaDe, pasoDe } from './procesion';
 import { cuantasTiene, cuadrar, noPone, plana, precio, topeObra } from './obras';
+import { equipoSano } from './armas';
 import { armaDe, dePie, puertasDe, QUIETO, type Entrada, type Jugador, type Partida } from './partida';
 
 /** Qué tan buena mano tiene: 1 es alguien que ya jugó varias veces. */
@@ -137,8 +138,10 @@ export class Bot {
 		if (cerca >= 4 && j.cargas > 0 && this.z.n() < 0.03 * m.reflejo) { e.esquivar = true; e.x = ex; e.z = ez; }
 	}
 }
-export const nombreBot = (o: Oficio, i: number) => ({ herrera: ['Chela', 'Fragua', 'Nita'], electricista: ['Voltio', 'Cusín', 'Tito'], curandera: ['Doña Mica', 'Altagracia', 'Yeya'], pescador: ['Don Chelo', 'Toño', 'Beto'], bombera: ['Sirena', 'Capi', 'Ximena'], cocinero: ['Don Sazón', 'Pipo', 'Güicho'] }[o])[i % 3];
-/** Las clases que mejor completan un equipo: primero las que faltan. */
+/** Nombre y cuerpo de los compañeros del juego: cada clase tiene de los dos. */
+const VECINOS: Record<Oficio, [string, Genero][]> = { herrera: [['Chela', 'mujer'], ['Fragua', 'hombre'], ['Nita', 'mujer']], electricista: [['Voltio', 'hombre'], ['Chispa', 'mujer'], ['Tito', 'hombre']], curandera: [['Doña Mica', 'mujer'], ['Don Yeyo', 'hombre'], ['Altagracia', 'mujer']], pescador: [['Marea', 'mujer'], ['Don Chelo', 'hombre'], ['Beto', 'hombre']], bombera: [['Capi', 'hombre'], ['Ximena', 'mujer'], ['Sirena', 'mujer']], cocinero: [['Don Sazón', 'hombre'], ['Yuya', 'mujer'], ['Güicho', 'hombre']] };
+export const nombreBot = (o: Oficio, i: number) => VECINOS[o][i % 3][0];
+export const equipoBot = (o: Oficio, i: number) => equipoSano(o, { ropa: { cuerpo: VECINOS[o][i % 3][1] } });
 /** Con quién se llenan los puestos: primero quien aguanta y quien cura, y los demás se turnan según `s`. */
 export function completar(hay: Oficio[], n: number, s = 0): Oficio[] {
 	const otros: Oficio[] = ['electricista', 'bombera', 'cocinero', 'pescador'], giran = otros.map((_, i) => otros[(i + s) % 4]);

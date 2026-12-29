@@ -1,7 +1,7 @@
 // Una sala: la partida de verdad corre aquí y nadie más decide. No sabe de Cloudflare ni de Bun: recibe
 // mensajes, manda mensajes y avanza con el reloj que le den. Así se prueba igual en cualquier parte.
 import { equipoSano, type Equipo } from '../src/nucleo/armas';
-import { Bot, completar, MANOS, nombreBot } from '../src/nucleo/bot';
+import { Bot, completar, equipoBot, MANOS, nombreBot } from '../src/nucleo/bot';
 import { LISTA_OFICIOS, TICS, type Oficio } from '../src/nucleo/datos';
 import { DE_GENTE } from '../publicar';
 import { LISTA_MAPAS, MAPAS, Mundo, type ClaveMapa } from '../src/nucleo/mundo';
@@ -98,7 +98,7 @@ export class Sala {
 	empezar(ahora: number) {
 		const p = (this.p = crearPartida(mundoDe(this.mapa), crypto.getRandomValues(new Uint32Array(1))[0] | 0, this.reglas)); this.robots = [];
 		for (const q of this.puestos) { q.id = meter(p, q.nombre, q.oficio, false, q.equipo).id; q.cola = []; q.ya = 0; q.credito = 0; q.listo = false; }
-		if (this.llenar) completar(p.jugadores.map((j) => j.oficio), COMPLETA, p.semilla % 4).forEach((o, i) => { this.robots.push(new Bot(meter(p, nombreBot(o, i), o, true).id, MANOS.normal, i + 9)); });
+		if (this.llenar) completar(p.jugadores.map((j) => j.oficio), COMPLETA, p.semilla % 4).forEach((o, i) => { this.robots.push(new Bot(meter(p, nombreBot(o, i), o, true, equipoBot(o, i)).id, MANOS.normal, i + 9)); });
 		this.sigue = Math.max(this.sigue, p.sigue);
 		p.atras = (visto) => this.atras(visto);
 		this.estado = 'jugando'; this.arranca = -1; this.reloj = ahora; this.debe = 0; this.n = 0; this.pasado = []; this.historia = [];

@@ -1,4 +1,5 @@
-// La ropa que dan los logros: colores para el uniforme de cualquier clase y algo para la espalda.
+// Cómo se ve cada quien: mujer u hombre, y la ropa que dan los logros, colores para el uniforme y algo para la espalda.
+import type { Genero } from './datos';
 /** Colores de camisa, pantalón, cuero, adorno y metal. La piel y el pelo son de cada quien. */
 export interface Traje { nombre: string; tela: [number, number, number, number, number] }
 export const TRAJES = {
@@ -20,8 +21,8 @@ export const LISTA_TRAJES = Object.keys(TRAJES) as ClaveTraje[];
 export const ESPALDAS = { chacara: 'Chácara tejida', capa: 'Capa de lona', globos: 'Tres globos', flores: 'Ramo del altar', tambor: 'Tambor chico', farolito: 'Farolito' } as const;
 export type ClaveEspalda = keyof typeof ESPALDAS;
 export const LISTA_ESPALDAS = Object.keys(ESPALDAS) as ClaveEspalda[];
-export interface Ropa { traje: ClaveTraje | ''; espalda: ClaveEspalda | '' }
+export interface Ropa { traje: ClaveTraje | ''; espalda: ClaveEspalda | ''; /** Mujer u hombre; vacío es como nació la clase. */ cuerpo?: Genero | '' }
 export const SIN_ROPA: Ropa = { traje: '', espalda: '' };
 /** Lee ropa ajena sin creerle. */
-export const ropaSana = (d: unknown): Ropa => { const q = (d && typeof d === 'object' ? d : {}) as Partial<Ropa>; return { traje: LISTA_TRAJES.find((k) => k === q.traje) ?? '', espalda: LISTA_ESPALDAS.find((k) => k === q.espalda) ?? '' }; };
+export const ropaSana = (d: unknown): Ropa => { const q = (d && typeof d === 'object' ? d : {}) as Partial<Ropa>; return { traje: LISTA_TRAJES.find((k) => k === q.traje) ?? '', espalda: LISTA_ESPALDAS.find((k) => k === q.espalda) ?? '', ...(q.cuerpo === 'mujer' || q.cuerpo === 'hombre' ? { cuerpo: q.cuerpo } : {}) }; };
 

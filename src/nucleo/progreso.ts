@@ -1,7 +1,7 @@
 // Lo que se queda contigo entre noches: hierro, armas, modificaciones y el árbol de cada clase.
 // Se guarda entre noches: cada una te deja un poco más fuerte.
 import { ARMAS, armasDe, costoNivel, costoRama, equipoSano, leQueda, LISTA_ARMAS, LISTA_MODS, LISTA_RAMAS, MODS, modsDe, NIVEL_ARMA, puestos, RAMAS, type ClaveArma, type ClaveMod, type ClaveRama, type Equipo } from './armas';
-import { LISTA_MUERTOS, LISTA_OFICIOS, type Oficio } from './datos';
+import { LISTA_MUERTOS, LISTA_OFICIOS, type Genero, type Oficio } from './datos';
 import { hojaNueva, LISTA_LOGROS, logro, nuevos, ropero, type ClaveLogro, type Hoja, type Lleva, type Noche } from './logros';
 import { LISTA_ESPALDAS, LISTA_TRAJES, ropaSana } from './ropa';
 import { LISTA_MAPAS, type ClaveMapa } from './mundo';
@@ -44,15 +44,15 @@ export function cerrarNoche(p: Progreso, n: Noche): ClaveLogro[] {
 /** El final se ve una vez, al completar los cuatro mapas. */
 export const tocaFinal = (p: Progreso) => !p.hoja.final && LISTA_MAPAS.every((m) => llevaDe(p).gano(m) > 0);
 /** Ponerse o quitarse algo del ropero. */
-export function vestirse(p: Progreso, o: Oficio, q: { traje?: string; espalda?: string }): string {
-	const r = p.hoja.ropa[o], hay = ropero(p.hoja.logros); if (q.traje !== undefined) { const t = LISTA_TRAJES.find((k) => k === q.traje); if (q.traje && (!t || !hay.trajes.includes(t))) return 'Todavía no te lo ganas'; r.traje = r.traje === t ? '' : (t ?? ''); }
+export function vestirse(p: Progreso, o: Oficio, q: { traje?: string; espalda?: string; cuerpo?: Genero }): string {
+	const r = p.hoja.ropa[o]; if (q.cuerpo) r.cuerpo = q.cuerpo; const hay = ropero(p.hoja.logros); if (q.traje !== undefined) { const t = LISTA_TRAJES.find((k) => k === q.traje); if (q.traje && (!t || !hay.trajes.includes(t))) return 'Todavía no te lo ganas'; r.traje = r.traje === t ? '' : (t ?? ''); }
 	if (q.espalda !== undefined) { const e = LISTA_ESPALDAS.find((k) => k === q.espalda); if (q.espalda && (!e || !hay.espaldas.includes(e))) return 'Todavía no te lo ganas'; r.espalda = r.espalda === e ? '' : (e ?? ''); } return '';
 }
 function hojaSana(d: unknown): Hoja {
 	const b = hojaNueva(), q = (d && typeof d === 'object' ? d : {}) as Partial<Hoja>, num = (x: unknown, m: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(0, Math.min(m, Math.round(x))) : 0);
 	b.logros = Array.isArray(q.logros) ? LISTA_LOGROS.filter((k) => q.logros!.includes(k)) : []; for (const c of LISTA_MUERTOS) { const n = num(q.visto?.[c], 1e6); if (n) b.visto[c] = n; } b.con = Array.isArray(q.con) ? LISTA_OFICIOS.filter((o) => q.con!.includes(o)) : [];
 	b.dias = { ultimo: typeof q.dias?.ultimo === 'string' && /^\d{4}-\d\d-\d\d$/.test(q.dias.ultimo) ? q.dias.ultimo : '', van: num(q.dias?.van, 9999), mejor: num(q.dias?.mejor, 99) }; b.final = q.final === true;
-	const hay = ropero(b.logros); for (const o of LISTA_OFICIOS) { const r = ropaSana(q.ropa?.[o]); b.ropa[o] = { traje: r.traje && hay.trajes.includes(r.traje) ? r.traje : '', espalda: r.espalda && hay.espaldas.includes(r.espalda) ? r.espalda : '' }; } return b;
+	const hay = ropero(b.logros); for (const o of LISTA_OFICIOS) { const r = ropaSana(q.ropa?.[o]); b.ropa[o] = { traje: r.traje && hay.trajes.includes(r.traje) ? r.traje : '', espalda: r.espalda && hay.espaldas.includes(r.espalda) ? r.espalda : '', ...(r.cuerpo ? { cuerpo: r.cuerpo } : {}) }; } return b;
 }
 
 // Cada compra devuelve por qué no, o vacío si se hizo.
@@ -86,6 +86,7 @@ export function juntar(a: Progreso, b: Progreso): Progreso {
 	const jugado = (p: Progreso) => LISTA_OFICIOS.reduce((n, o) => n + p.xp[o], 0), [m, n] = jugado(b) > jugado(a) ? [b, a] : [a, b], r = progresoSano(JSON.parse(JSON.stringify(m)));
 	for (const k of LISTA_ARMAS) { const v = Math.max(m.armas[k] ?? 0, n.armas[k] ?? 0); if (v) r.armas[k] = v; r.puesto[k] ??= n.puesto[k]; } r.mods = LISTA_MODS.filter((k) => m.mods.includes(k) || n.mods.includes(k));
 	for (const o of LISTA_OFICIOS) if (n.xp[o] > m.xp[o]) { r.xp[o] = n.xp[o]; r.ramas[o] = [...n.ramas[o]]; r.lleva[o] = n.lleva[o]; }
+	for (const o of LISTA_OFICIOS) if (!r.hoja.ropa[o].cuerpo && n.hoja.ropa[o].cuerpo) r.hoja.ropa[o].cuerpo = n.hoja.ropa[o].cuerpo;
 	for (const [k, q] of Object.entries(n.marcas) as [ClaveMarca, Marca][]) { const d = r.marcas[k]; r.marcas[k] = d ? { llego: Math.max(d.llego, q.llego), gano: Math.max(d.gano, q.gano), veces: Math.max(d.veces, q.veces) } : { ...q }; }
 	const h = r.hoja, x = n.hoja; h.logros = LISTA_LOGROS.filter((k) => h.logros.includes(k) || x.logros.includes(k)); h.con = LISTA_OFICIOS.filter((o) => h.con.includes(o) || x.con.includes(o)); h.final ||= x.final;
 	for (const k of LISTA_MUERTOS) { const v = Math.max(h.visto[k] ?? 0, x.visto[k] ?? 0); if (v) h.visto[k] = v; } if (x.dias.ultimo > h.dias.ultimo) h.dias = { ...x.dias, van: Math.max(h.dias.van, x.dias.van) }; else h.dias.van = Math.max(h.dias.van, x.dias.van);

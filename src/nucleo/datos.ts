@@ -14,6 +14,13 @@ export const OFICIOS: Record<Oficio, DatosOficio> = {
 	cocinero: { nombre: 'Cocinero', rol: 'Alimenta y distrae', que: 'Les tira una Carnada y se olvidan de todo. Con su Sazón el equipo entero pega más fuerte. Construye con candela.', vida: 125, paso: 5.5, segundo: 'Carnada', habilidad: 'Sazón', enfria2: 540, enfria3: 840 }
 };
 export const LISTA_OFICIOS = Object.keys(OFICIOS) as Oficio[];
+/** Cada clase es de mujer o de hombre, como quieras; si no escoges, sale como nació en el pueblo. */
+export type Genero = 'mujer' | 'hombre';
+export const GENEROS: Genero[] = ['mujer', 'hombre'];
+export const NATURAL: Record<Oficio, Genero> = { herrera: 'mujer', electricista: 'hombre', curandera: 'mujer', pescador: 'hombre', bombera: 'mujer', cocinero: 'hombre' };
+const SE_LLAMA: Record<Oficio, Record<Genero, string>> = { herrera: { mujer: 'Herrera', hombre: 'Herrero' }, electricista: { mujer: 'Electricista', hombre: 'Electricista' }, curandera: { mujer: 'Curandera', hombre: 'Curandero' }, pescador: { mujer: 'Pescadora', hombre: 'Pescador' }, bombera: { mujer: 'Bombera', hombre: 'Bombero' }, cocinero: { mujer: 'Cocinera', hombre: 'Cocinero' } };
+export const generoDe = (o: Oficio, ropa?: { cuerpo?: Genero | '' }): Genero => ropa?.cuerpo || NATURAL[o];
+export const nombreDe = (o: Oficio, ropa?: { cuerpo?: Genero | '' }) => SE_LLAMA[o][generoDe(o, ropa)];
 export const CUERPO = { radio: 0.38, hombro: 1.25, alto: 1.75 };
 export const ESQUIVE = { dura: 15, v: 14.5, limpio: 13, vuelve: 135, cargas: 2 };
 export const TUMBADO = { aguanta: 25 * TICS, levanta: 2 * TICS, cerca: 1.9, vela: 150, vida: 0.5 };
@@ -76,7 +83,7 @@ export const OBRAS: Record<ClaseObra, { nombre: string; que: string; precio: num
 	trampa: { nombre: 'Trampa', que: 'Una red en el piso: amarra a los que la pisen. Sirve ocho veces.', precio: 30, vida: 80, w: 2, d: 2, tope: 8 },
 	jabon: { nombre: 'Jabón', que: 'Piso resbaloso: el que lo pisa se va de boca.', precio: 20, vida: 50, w: 2, d: 2, tope: 8 },
 	hidrante: { nombre: 'Hidrante', que: 'Un chorro que los empuja hacia atrás y los moja.', precio: 65, vida: 170, w: 1, d: 1, tope: 3 },
-	muneco: { nombre: 'Muñeco', que: 'De práctica: suena, los llama y aguanta los golpes por ti.', precio: 45, vida: 340, w: 1, d: 1, tope: 3 },
+	muneco: { nombre: 'Muñeco', que: 'De práctica: suena, los llama y aguanta los golpes por ti.', precio: 50, vida: 260, w: 1, d: 1, tope: 2 },
 	espuma: { nombre: 'Espuma', que: 'Los hace ir lento y los va congelando.', precio: 30, vida: 70, w: 2, d: 2, tope: 8 },
 	tanque: { nombre: 'Tanque', que: 'Pégale y explota, o espera a que ellos lo golpeen.', precio: 25, vida: 40, w: 1, d: 1, tope: 6 },
 	aceite: { nombre: 'Aceite', que: 'Hirviendo en el piso: quema a los que pasan.', precio: 25, vida: 80, w: 2, d: 2, tope: 8 },
@@ -100,7 +107,7 @@ export const INCENSARIO = { alcance: 3.2, radio: 2.7, cada: 640, dura: 110 };
 export const CATRE = { radio: 3, cada: 30, cura: 1, levanta: 150, gasta: 30 };
 export const GARFIO = { alcance: 11, cada: 130, dano: 30, amarra: 90 };
 export const JABON = { aturde: 75, empuja: 7, vuelve: 180 };
-export const HIDRANTE = { alcance: 6.5, arco: 0.42, abre: 100, cada: 270, empuja: 5, dano: 2.5 };
+export const HIDRANTE = { alcance: 6, arco: 0.38, abre: 80, cada: 320, empuja: 4.5, dano: 2 };
 export const MUNECO = { llama: 6.5 };
 export const ESPUMA = { cada: 20, frio: 2, gasta: 0.35 };
 export const ACEITE = { cada: 24, quema: 170 };

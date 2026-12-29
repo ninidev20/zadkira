@@ -38,10 +38,11 @@
 	</header>
 	<section>
 		<div class="oficios" role="group" aria-label="Escoge tu oficio">
-			{#each LISTA_OFICIOS as k (k)}<button class={{ va: j.ajustes.oficio === k, no: !j.abierto({ oficio: k }) }} aria-pressed={j.ajustes.oficio === k} onclick={() => pone(k)}><Icono n={j.abierto({ oficio: k }) ? j.mio.lleva[k] : 'candado'} t={22} />{OFICIOS[k].nombre}</button>{/each}
+			{#each LISTA_OFICIOS as k (k)}<button class={{ va: j.ajustes.oficio === k, no: !j.abierto({ oficio: k }) }} aria-pressed={j.ajustes.oficio === k} onclick={() => pone(k)}><Icono n={j.abierto({ oficio: k }) ? j.mio.lleva[k] : 'candado'} t={22} />{j.clase(k)}</button>{/each}
 		</div>
 		<div class="ficha">
 			<p><b>{o.rol}.</b> <span>{o.que}</span></p>
+			<button class="cuerpo" aria-label={j.cuerpo() === 'mujer' ? 'Es mujer. Tócalo para cambiar a hombre' : 'Es hombre. Tócalo para cambiar a mujer'} onclick={() => j.cambiarCuerpo(j.cuerpo() === 'mujer' ? 'hombre' : 'mujer')}>{j.cuerpo() === 'mujer' ? 'Mujer' : 'Hombre'}<Icono n="voltear" t={16} /></button>
 			<ul>{#each [ARMAS[lleva].nombre, o.segundo, o.habilidad] as n, i (n)}<li><Icono n={i ? PODERES[j.ajustes.oficio][i - 1] : lleva} t={18} />{n}</li>{/each}</ul>
 		</div>
 		<div class="con" role="group" aria-label="Con quién juegas">{#each CON as [k, t] (k)}<button class={{ va: con === k }} aria-pressed={con === k} onclick={() => { j.ajustes.con = k; j.guardar(); }}>{t}</button>{/each}</div>
@@ -79,7 +80,7 @@
 				</div>
 				<p class="nota">A los compañeros los maneja el juego, y completan las clases que falten.</p>
 			{:else if hoja === 'hoy'}<h2>La de hoy</h2>
-				<p><b>{MODOS[hoy.reglas.modo].nombre} en {MAPAS[hoy.mapa]().nombre}</b>, {DUREZAS[hoy.reglas.dureza].nombre.toLowerCase()}, con {OFICIOS[hoy.oficio].nombre} y un compañero del juego.</p>
+				<p><b>{MODOS[hoy.reglas.modo].nombre} en {MAPAS[hoy.mapa]().nombre}</b>, {DUREZAS[hoy.reglas.dureza].nombre.toLowerCase()}, con {j.clase(hoy.oficio)} y un compañero del juego.</p>
 				<p>Es la misma noche para todo el mundo y mañana cambia. Tus armas y mejoras son las tuyas.</p>
 				{#if jugada}<p class="van">{dias.mejor > 90 ? 'Hoy ya la viste amanecer.' : `Hoy llegaste ${hoy.reglas.modo === 'procesion' ? 'al altar' : 'a la campanada'} ${dias.mejor}.`}</p>{/if}
 				{#if dias.van}<p class="nota">Has jugado {dias.van === 1 ? 'una noche del día' : `${dias.van} noches del día`}.</p>{/if}
@@ -105,7 +106,7 @@
 	.oficios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 	.oficios button { display: flex; gap: 5px; align-items: center; justify-content: center; min-height: 48px; padding: 4px 2px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; background: #1b1130d9; color: var(--humo); }
 	.oficios .va { background: var(--violeta); color: #1d0b38; }
-	.ficha { background: #1b1130d9; padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr);  gap: 8px; font-size: 15px; } ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--flor); font-weight: 600; } li { display: flex; gap: 5px; align-items: center; }
+	.ficha { background: #1b1130d9; padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 15px; } .ficha ul { grid-column: 1 / -1; } .cuerpo { display: flex; align-items: center; gap: 6px; align-self: start; min-height: 44px; padding: 4px 10px; font-weight: 700; background: #ffffff1c; color: var(--flor); } ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--flor); font-weight: 600; } li { display: flex; gap: 5px; align-items: center; }
 	.grupo { display: flex; gap: 4px; } .grupo button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 6px; background: #ffffff14; color: var(--humo); font-weight: 700; font-size: 17px; } .grupo .va { background: var(--violeta); color: #1d0b38; } .nota { font-size: 15px; }
 	.noche { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 54px; padding: 6px 12px; background: #1b1130d9; text-align: left; line-height: 1.2; } .sigue { background: #4b2f86; } .sigue small { color: var(--flor); } .sigue i { color: #fff; } .noche:hover { background: #2b1c4ce6; } .noche b { display: block; font-size: 18px; } .noche small { font-size: 15px; color: var(--humo); } .noche i { font-style: normal; font-weight: 600; color: var(--flor); }
 	.salir { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } .jugar { font-size: 24px; min-height: 60px; } .taller { background: #4b2f86; line-height: 1.1; font-size: 18px; } .taller small { display: block; font-size: 13px; color: var(--flor); }
@@ -121,7 +122,7 @@
 		main { justify-content: center; gap: clamp(8px, 3vh, 30px); padding-left: max(5vw, env(safe-area-inset-left)); }
 		header { text-align: left; } header p { margin-left: 0; max-width: 40ch; } h1 { font-size: clamp(54px, 19vh, 170px); } section { margin: 0; width: min(420px, 46vw); }
 	}
-	@media (min-aspect-ratio: 1/1) and (max-height: 470px) { nav { position: absolute; top: max(4px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); gap: 14px; } .con button { min-height: 44px; font-size: 16px; } .datos span, .explica { display: none; } .apagado { font-size: 13px; line-height: 1.25; padding: 4px 10px; } .sigueotra h1 { display: none; } main { gap: 4px; padding-top: 6px; padding-bottom: 6px; } header p, .cual i { display: none; } .noche { padding: 6px 10px; } h1 { font-size: 52px; } section { gap: 5px; } .ficha p, .mejor { display: none; } .ficha { padding: 6px 10px; } .oficios button { padding: 2px 0; gap: 3px; font-size: 14px; min-height: 44px; } .jugar { min-height: 46px; } .jugar { padding: 4px; font-size: 20px; box-shadow: none; } .noche { min-height: 46px; padding: 2px 10px; } .noche b { font-size: 16px; } .noche small { font-size: 13px; } }
+	@media (min-aspect-ratio: 1/1) and (max-height: 470px) { nav { position: absolute; top: max(4px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); gap: 14px; } .con button { min-height: 44px; font-size: 16px; } .datos span, .explica { display: none; } .apagado { font-size: 13px; line-height: 1.25; padding: 4px 10px; } .sigueotra h1 { display: none; } main { gap: 4px; padding-top: 6px; padding-bottom: 6px; } header p, .cual i { display: none; } .noche { padding: 6px 10px; } h1 { font-size: 52px; } section { gap: 5px; } .ficha p, .mejor { display: none; } .ficha { padding: 2px 2px 2px 10px; } .ficha ul { grid-column: 1; grid-row: 1; } .cuerpo { align-self: center; min-height: 40px; } .oficios button { padding: 2px 0; gap: 3px; font-size: 14px; min-height: 44px; } .jugar { min-height: 46px; } .jugar { padding: 4px; font-size: 20px; box-shadow: none; } .noche { min-height: 46px; padding: 2px 10px; } .noche b { font-size: 16px; } .noche small { font-size: 13px; } }
 	/* Con la letra grande sobra menos alto: se va lo que solo adorna. */
 	:global(.grande) :is(.junta, .sigueotra) :is(header p, .ficha p span), :global(.grande) .explica { display: none; } :global(.grande) .datos label { display: flex; align-items: center; } :global(.grande) .datos span { white-space: nowrap; }
 	@media (min-aspect-ratio: 1/1) and (max-height: 340px) { .ficha { display: none; } }

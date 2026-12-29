@@ -1,6 +1,6 @@
 // La gente, los muertos y las obras, moldeados con código. El frente es -Z.
 import type { ClaveArma } from '../nucleo/armas';
-import type { ClaseMuerto, Oficio } from '../nucleo/datos';
+import { NATURAL, type ClaseMuerto, type Genero, type Oficio } from '../nucleo/datos';
 import { Forma, P, type Color } from './forma';
 import { Azar } from '../nucleo/azar';
 import { mata } from './cafetal';
@@ -15,13 +15,14 @@ const OSC = 0x261f33;
 
 const rgb = (n: number) => [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 export const paleta = (...c: number[]) => { const p = new Float32Array(24).fill(1); c.forEach((q, i) => p.set(rgb(q), (i + 1) * 3)); return p; };
-export const PALETAS: Record<Oficio, Float32Array> = {
-	herrera: paleta(0x8c2f45, 0x3a4468, 0xf2b23c, 0xa96a48, 0x6e432f, 0x2b1c22, 0x9aa0b4),
-	electricista: paleta(0x2f7f93, 0x27506e, 0xff9d2e, 0xc98a62, 0x4a3a40, 0xffd23d, 0xaab2c6),
-	curandera: paleta(0xf0e6d6, 0x3f8f6e, 0xd8486a, 0x8a5a42, 0x5a3b34, 0xcfc8dc, 0xd3a650),
-	pescador: paleta(0xe6ddca, 0x2f5a80, 0xe8643a, 0x6f4632, 0x54402f, 0x2a2229, 0xb8c2cc),
-	bombera: paleta(0xd29a3e, 0xb07c30, 0xe6ff7a, 0xb97a54, 0x3a3238, 0xcf3a34, 0xb4bccb),
-	cocinero: paleta(0xf6f1e6, 0x5a5670, 0xe0483f, 0xc58a66, 0x6e432f, 0x3a2620, 0xb9c0cf)
+/** Los colores de cada clase: primero los de la mujer y luego los del hombre. Son dos personas, no una con otro pelo. */
+export const PALETAS: Record<Oficio, Record<Genero, Float32Array>> = {
+	herrera: { mujer: paleta(0x8c2f45, 0x3a4468, 0xf2b23c, 0xa96a48, 0x6e432f, 0x2b1c22, 0x9aa0b4), hombre: paleta(0x37506e, 0x4a3d44, 0xf2b23c, 0x8f5d42, 0x7a4a30, 0x6b3320, 0x9aa0b4) },
+	electricista: { mujer: paleta(0x3aa08c, 0x4a4486, 0xff9d2e, 0xa8704e, 0x4a3a40, 0xffd23d, 0xaab2c6), hombre: paleta(0x2f7f93, 0x27506e, 0xff9d2e, 0xc98a62, 0x4a3a40, 0xffd23d, 0xaab2c6) },
+	curandera: { mujer: paleta(0xf0e6d6, 0x3f8f6e, 0xd8486a, 0x8a5a42, 0x5a3b34, 0xcfc8dc, 0xd3a650), hombre: paleta(0xf0e6d6, 0xd8ccb6, 0x3f8f6e, 0x9c6a4a, 0x5a3b34, 0xe9e6f0, 0xd3a650) },
+	pescador: { mujer: paleta(0xe6ddca, 0x2f5a80, 0xe8643a, 0x7f5038, 0x54402f, 0x33201f, 0xe8c04a), hombre: paleta(0xe6ddca, 0x2f5a80, 0xe8643a, 0x6f4632, 0x54402f, 0x2a2229, 0xb8c2cc) },
+	bombera: { mujer: paleta(0xd29a3e, 0xb07c30, 0xe6ff7a, 0xb97a54, 0x3a3238, 0xcf3a34, 0xb4bccb), hombre: paleta(0x434a68, 0x383d58, 0xe6ff7a, 0x855540, 0x3a3238, 0xcf3a34, 0xb4bccb) },
+	cocinero: { mujer: paleta(0xf6f1e6, 0x5a5670, 0xe0483f, 0xa36c4a, 0x6e432f, 0x2c1a1c, 0xe8c04a), hombre: paleta(0xf6f1e6, 0x5a5670, 0xe0483f, 0xc58a66, 0x6e432f, 0x3a2620, 0xb9c0cf) }
 };
 /** Ropa de muerto: guayaberas, delantales y sacos que fueron de domingo. */
 const TRAPOS = [[0xc9bda6, 0x4d4668, 0x9b4a52], [0x5f8f8b, 0x55406a, 0xd9c08a], [0xa85f63, 0x39465f, 0xd8cdb8], [0xb99a5c, 0x4a3f52, 0x5f7f8f], [0x7d6aa0, 0x3f4a50, 0xc98a5a], [0x8c9a68, 0x5c4552, 0xd6d0c0]];
@@ -51,12 +52,12 @@ function garra(f: Forma, s: number, c: Color, k = 1) {
 	for (let i = 0; i < 4; i++) f.en(0, y - 0.075 * k, (-0.044 + i * 0.03) * k, (i - 1.5) * -0.12, 0, s * 0.35, () => f.caja(0, -0.045 * k, 0, 0.026 * k, 0.1 * k, 0.024 * k, c, 0.008));
 	f.en(-s * 0.02, y - 0.04, -0.06 * k, -0.7, 0, 0, () => f.caja(0, -0.03 * k, 0, 0.028 * k, 0.08 * k, 0.03 * k, c, 0.008));
 }
-interface Talle { ancho: number; brazo: number; pierna: number; manga: number; panza?: number; bota: Color; roto?: boolean; mano: 'puno' | 'garra'; manoC: Color }
+interface Talle { /** Hombros más angostos, cintura marcada y cadera ancha. */ mujer?: boolean; ancho: number; brazo: number; pierna: number; manga: number; panza?: number; bota: Color; roto?: boolean; mano: 'puno' | 'garra'; manoC: Color }
 function cuerpo(f: Forma, t: Talle) {
-	const w = t.ancho;
-	f.con(H.cadera, () => { f.caja(0, 0, 0, 0.34 * w, 0.22, 0.24, PAN, 0.06); f.caja(0, 0.088, 0, 0.36 * w, 0.06, 0.262, CUE, 0.018); f.caja(0, 0.088, -0.134, 0.07, 0.052, 0.02, MET, 0.008); });
+	const w = t.ancho, m = t.mujer, talle = m ? 0.86 : 1;
+	f.con(H.cadera, () => { f.caja(0, m ? -0.02 : 0, 0, (m ? 0.385 : 0.34) * w, 0.22, m ? 0.26 : 0.24, PAN, 0.06); f.caja(0, 0.088, 0, (m ? 0.345 : 0.36) * w, 0.06, 0.262, CUE, 0.018); f.caja(0, 0.088, -0.134, 0.07, 0.052, 0.02, MET, 0.008); });
 	f.con(H.torso, () => {
-		f.caja(0, 0.1, 0, 0.34 * w, 0.3, 0.235, CAM, 0.06, [1.1, 1.06]); f.caja(0, 0.33, 0, 0.41 * w, 0.27, 0.27, CAM, 0.08, [0.84, 0.84]);
+		f.caja(0, 0.1, 0, 0.34 * w * talle, 0.3, 0.235, CAM, 0.06, [m ? 1.2 : 1.1, 1.06]); f.caja(0, 0.33, 0, (m ? 0.385 : 0.41) * w, 0.27, 0.27, CAM, 0.08, [0.84, 0.84]);
 		if (t.panza) f.bola(0, 0.13, -0.06, 0.2 * t.panza, CAM, 0.95, 0.9, 12);
 		for (const s of [-1, 1]) f.bola(s * 0.2 * w, 0.38, 0, 0.082 * t.brazo, t.manga > 0 ? CAM : PIEL, 0.95, 1.05, 10);
 		f.torno([[0.075, 0.43], [0.062, 0.5]], PIEL, 10);
@@ -118,10 +119,43 @@ export function altar(): Forma {
 	for (let i = 0; i < 10; i++) f.bola(-0.72 + i * 0.16, 0.28, 0.42 + (i % 2) * 0.05, 0.055, C[(i * 2) % 5], 0.8, 1, 6);
 	return f;
 }
-export function persona(o: Oficio): Forma {
-	const f = new Forma(), y = 0.19;
+/** Una cara: ojos, cejas, nariz, orejas y, según quien sea, labios y aretes o quijada. */
+function cara(f: Forma, y: number, mujer: boolean, ceja: Color = PELO) {
+	f.caja(0, y, 0, mujer ? 0.28 : 0.295, 0.3, 0.285, PIEL, 0.09, [0.98, 0.98]); if (!mujer) f.caja(0, y - 0.1, -0.02, 0.27, 0.11, 0.25, PIEL, 0.045);
+	f.caja(0, y - 0.02, -0.153, mujer ? 0.042 : 0.06, 0.056, 0.042, P(4, 0.92), 0.016); ojos(f, y + 0.025, -0.142);
+	for (const s of [-1, 1]) { f.en(s * 0.064, y + 0.08, -0.148, 0, 0, s * (mujer ? -0.14 : 0.08), () => f.caja(0, 0, 0, 0.076, mujer ? 0.017 : 0.028, 0.02, ceja, 0.007)); f.caja(s * 0.152, y - 0.02, 0, 0.028, 0.08, 0.06, P(4, 0.95), 0.014); if (mujer) f.en(s * 0.168, y - 0.1, -0.005, 0, Math.PI / 2, 0, () => f.torno([[0.02, -0.006], [0.03, 0], [0.02, 0.006]], MET, 8)); }
+	if (mujer) f.caja(0, y - 0.09, -0.148, 0.078, 0.026, 0.016, 0xa8323f, 0.009);
+}
+/** Rizos en montón: una nube de bolas entre dos ángulos por detrás de la cabeza. */
+const rizos = (f: Forma, y: number, n: number, r: number, k: number, c: Color, abre = 2.3) => { for (let i = 0; i < n; i++) { const a = (i / (n - 1) - 0.5) * 2 * abre; f.bola(Math.sin(a) * r, y + (i % 2) * k * 0.5, Math.cos(a) * r * 0.9, k * (i % 3 ? 1 : 1.15), c, 0.95, 1, 8); } };
+/** Una trenza que baja por la espalda, con su lazo. */
+function trenza(f: Forma, x: number, y: number, z: number, n: number, k: number, c: Color, lazo: Color, abre = 0) { for (let i = 0; i < n; i++) f.bola(x + abre * i, y - i * k * 1.25, z + Math.min(i, 3) * 0.022, k * (1 - i * 0.05), c, 0.85, 0.95, 8); f.en(x + abre * n, y - n * k * 1.22, z + 0.066, 0, 0, 0, () => { f.torno([[k * 0.45, -0.012], [k * 0.75, 0.012], [k * 0.45, 0.036]], lazo, 8); f.torno([[0.006, -0.1], [k * 0.55, -0.05], [k * 0.4, -0.01]], c, 7); }); }
+/** El curandero: sombrero de palma, barba blanca y un poncho verde sobre camisa y pantalón de manta. */
+function curandero(f: Forma, y: number) {
+	cuerpo(f, { ancho: 1.1, brazo: 1.02, pierna: 1.02, manga: 1, bota: CUE, mano: 'puno', manoC: PIEL });
+	f.con(H.torso, () => {
+		// Poncho corto, con sus franjas y flecos.
+		f.torno([[0.375, 0.1], [0.385, 0.12], [0.3, 0.33], [0.15, 0.45], [0.1, 0.47]], ACE, 14, false, 1, 0.8); for (const [r, h] of [[0.365, 0.155], [0.327, 0.255]]) f.torno([[r, h - 0.022], [r + 0.012, h], [r - 0.012, h + 0.024]], h < 0.2 ? 0xffd35c : 0xf6efdc, 14, false, 1, 0.8);
+		for (let i = 0; i < 18; i++) { const a = i * 0.349; f.tabla(Math.cos(a) * 0.372, 0.07, Math.sin(a) * 0.298, 0.022, 0.07, 0.022, i % 2 ? 0xffd35c : 0xf6efdc); }
+		for (let i = 0; i < 9; i++) { const a = -1.2 + i * 0.3; f.bola(Math.sin(a) * 0.14, 0.38 - Math.cos(a) * 0.1, -0.2 - Math.cos(a) * 0.06, 0.022, i % 2 ? 0x7a3b2c : 0xe8b04a, 1, 1, 6); }
+	});
+	f.con(H.cadera, () => {
+		f.torno([[0.205, 0.05], [0.222, 0.085], [0.205, 0.12]], 0xd8486a, 12); f.en(0.17, -0.06, -0.14, 0, 0, 0.15, () => f.caja(0, -0.04, 0, 0.07, 0.24, 0.025, 0xd8486a, 0.01));
+		f.caja(-0.25, -0.08, 0.02, 0.11, 0.22, 0.2, CUE, 0.03); for (let i = 0; i < 5; i++) f.en(-0.25 + (i % 2) * 0.03, 0.03, -0.05 + i * 0.035, (i - 2) * 0.2, 0, 0.2, () => f.tabla(0, 0.08, 0, 0.03, 0.18, 0.015, i % 2 ? 0x7fc66a : 0x4f9e5c));
+		for (const [x, c] of [[0.22, 0x8bf0a8], [0.28, 0xd58bff]] as const) f.luce(0.45, () => f.en(x, -0.07, -0.1 + (x - 0.2), 0, 0, 0, () => f.torno([[0, -0.06], [0.034, -0.06], [0.04, 0], [0.016, 0.03], [0.016, 0.06], [0, 0.06]], c, 7)));
+	});
+	f.con(H.cabeza, () => {
+		cara(f, y, false); for (const s of [-1, 1]) { f.caja(s * 0.1, y - 0.035, -0.143, 0.05, 0.012, 0.012, P(4, 0.8), 0.004); f.caja(s * 0.142, y - 0.03, 0.0, 0.03, 0.15, 0.15, PELO, 0.012); }
+		f.caja(0, y - 0.115, -0.055, 0.27, 0.13, 0.23, PELO, 0.05, [1, 0.92]); f.caja(0, y - 0.2, -0.125, 0.18, 0.15, 0.1, PELO, 0.04, [1.3, 1.2]); f.caja(0, y - 0.29, -0.13, 0.08, 0.1, 0.06, PELO, 0.02, [1.9, 1.5]); f.caja(0, y - 0.066, -0.162, 0.15, 0.034, 0.03, PELO, 0.013); f.caja(0, y - 0.02, 0.1, 0.27, 0.15, 0.11, PELO, 0.04);
+		// Sombrero de palma con sus vueltas oscuras.
+		f.torno([[0.17, y + 0.1], [0.36, y + 0.115], [0.375, y + 0.135], [0.35, y + 0.14], [0.18, y + 0.135]], [0xe9d6a2, 0x4a3428, 0xf0dfb0, 0xf0dfb0], 18); f.torno([[0.262, y + 0.141], [0.285, y + 0.145], [0.262, y + 0.146]], 0x4a3428, 18); f.torno([[0.182, y + 0.13], [0.18, y + 0.24], [0.15, y + 0.285], [0.08, y + 0.27], [0, y + 0.262]], 0xf0dfb0, 14, true); f.torno([[0.187, y + 0.135], [0.194, y + 0.155], [0.186, y + 0.185]], 0x4a3428, 14);
+		f.luce(0.2, () => { for (let i = 0; i < 5; i++) f.en(-0.17, y + 0.17, -0.09, 0.3, 0.6, i * 1.257, () => f.caja(0, 0.034, 0, 0.034, 0.045, 0.026, 0xff7d9c, 0.01)); }); f.bola(-0.18, y + 0.17, -0.1, 0.018, 0xffe9a0, 1, 1, 6);
+	});
+}
+export function persona(o: Oficio, g: Genero = NATURAL[o]): Forma {
+	const f = new Forma(), y = 0.19, M = g === 'mujer';
 	if (o === 'herrera') {
-		cuerpo(f, { ancho: 1.12, brazo: 1.24, pierna: 1.06, manga: 0, bota: CUE, mano: 'puno', manoC: CUE });
+		cuerpo(f, { mujer: M, ancho: M ? 1.04 : 1.2, brazo: M ? 1.08 : 1.36, pierna: M ? 1.02 : 1.12, manga: 0, bota: CUE, mano: 'puno', manoC: CUE });
 		f.con(H.torso, () => {
 			// Delantal de cuero con sus remaches, y las tiras atrás.
 			f.caja(0, 0.24, -0.142, 0.31, 0.38, 0.03, CUE, 0.012, [0.72, 1]); f.caja(0, 0.0, -0.15, 0.36, 0.2, 0.03, CUE, 0.012);
@@ -131,18 +165,20 @@ export function persona(o: Oficio): Forma {
 		});
 		f.con(H.cadera, () => { f.caja(0, -0.15, -0.135, 0.32, 0.24, 0.025, CUE, 0.01, [1.06, 1]); f.caja(0.2, -0.02, 0.03, 0.06, 0.16, 0.12, P(5, 0.85), 0.02); f.en(0.24, -0.08, 0.05, 0, 0, 0.2, () => f.torno([[0.05, -0.02], [0.065, -0.02], [0.065, 0.02], [0.05, 0.02]], MET, 10)); });
 		f.con(H.cabeza, () => {
-			f.caja(0, y, 0, 0.29, 0.31, 0.29, PIEL, 0.085, [0.98, 0.98]); f.caja(0, y - 0.1, -0.03, 0.24, 0.1, 0.24, PIEL, 0.045); f.caja(0, y - 0.02, -0.155, 0.045, 0.06, 0.04, P(4, 0.92), 0.016);
-			ojos(f, y + 0.035, -0.142); for (const s of [-1, 1]) f.en(s * 0.064, y + 0.092, -0.148, 0, 0, s * -0.16, () => f.caja(0, 0, 0, 0.075, 0.022, 0.02, PELO, 0.008)); f.caja(0, y - 0.086, -0.15, 0.075, 0.022, 0.014, 0x7d3a3c, 0.008); f.caja(0.085, y - 0.045, -0.142, 0.05, 0.018, 0.01, OSC, 0.004);
+			cara(f, y, M); f.caja(0.085, y - 0.045, -0.142, 0.05, 0.018, 0.01, OSC, 0.004);
 			// Pañuelo amarrado y trenza gruesa.
 			f.caja(0, y + 0.12, 0.005, 0.315, 0.13, 0.315, ACE, 0.06, [0.86, 0.86]); f.caja(0, y + 0.075, 0, 0.325, 0.045, 0.325, P(3, 0.82), 0.02); f.en(0.05, y + 0.08, 0.17, -0.5, 0, 0.5, () => f.caja(0, -0.06, 0, 0.06, 0.15, 0.03, ACE, 0.012)); f.en(-0.05, y + 0.08, 0.17, -0.4, 0, -0.5, () => f.caja(0, -0.05, 0, 0.055, 0.12, 0.03, ACE, 0.012));
-			f.caja(0, y - 0.02, 0.1, 0.29, 0.2, 0.13, PELO, 0.05); for (let i = 0; i < 4; i++) f.bola(0, y - 0.13 - i * 0.075, 0.165 + i * 0.008, 0.062 - i * 0.007, PELO, 0.85, 0.9, 8);
-			f.torno([[0.02, 0], [0.03, 0]].map(([r, h]) => [r, h + y - 0.42] as [number, number]), ACE, 8);
-			for (const s of [-1, 1]) f.caja(s * 0.155, y - 0.06, 0, 0.018, 0.05, 0.05, ACE, 0.008);
+			if (M) { f.caja(0, y - 0.02, 0.1, 0.29, 0.2, 0.13, PELO, 0.05); trenza(f, 0, y - 0.09, 0.19, 7, 0.078, PELO, ACE); for (const s of [-1, 1]) f.caja(s * 0.14, y - 0.03, -0.07, 0.035, 0.2, 0.08, PELO, 0.014); }
+			else {
+				// Barba de herrero, hasta el pecho, y la nuca rapada.
+				f.caja(0, y - 0.03, 0.095, 0.27, 0.13, 0.11, P(6, 0.8), 0.04); f.caja(0, y - 0.12, -0.05, 0.285, 0.15, 0.24, PELO, 0.05, [1, 0.92]); f.caja(0, y - 0.215, -0.11, 0.2, 0.15, 0.13, PELO, 0.045, [1.25, 1.2]); f.caja(0, y - 0.3, -0.12, 0.1, 0.07, 0.08, P(6, 0.86), 0.025, [1.6, 1.3]); f.caja(0, y - 0.066, -0.16, 0.15, 0.035, 0.03, PELO, 0.013); f.caja(0, y - 0.096, -0.172, 0.06, 0.014, 0.012, 0x8f4a44, 0.005); for (const s of [-1, 1]) f.caja(s * 0.14, y - 0.045, -0.02, 0.035, 0.13, 0.15, PELO, 0.014);
+			}
 		});
 		return f;
 	}
 	if (o === 'curandera') {
-		cuerpo(f, { ancho: 1.02, brazo: 0.94, pierna: 0.96, manga: 0.5, bota: CUE, mano: 'puno', manoC: PIEL });
+		if (!M) { curandero(f, y); return f; }
+		cuerpo(f, { mujer: true, ancho: 0.98, brazo: 0.9, pierna: 0.94, manga: 0.5, bota: CUE, mano: 'puno', manoC: PIEL });
 		f.con(H.torso, () => {
 			// Blusa con dos arandelas de encaje, collar de semillas y morral de hierbas.
 			f.torno([[0.19, 0.36], [0.3, 0.3], [0.29, 0.33], [0.2, 0.44]], P(1, 1.04), 14); f.torno([[0.2, 0.42], [0.268, 0.382], [0.262, 0.4], [0.205, 0.455]], ACE, 14);
@@ -156,16 +192,16 @@ export function persona(o: Oficio): Forma {
 			for (const [x, c] of [[0.2, 0x8bf0a8], [0.27, 0xd58bff]] as const) f.luce(0.45, () => f.en(x, -0.05, -0.17 + (x - 0.2), 0, 0, 0, () => f.torno([[0, -0.06], [0.034, -0.06], [0.04, 0], [0.016, 0.03], [0.016, 0.06], [0, 0.06]], c, 7)));
 		});
 		f.con(H.cabeza, () => {
-			f.caja(0, y, 0, 0.285, 0.3, 0.285, PIEL, 0.09, [0.98, 0.98]); f.caja(0, y - 0.02, -0.153, 0.055, 0.055, 0.04, P(4, 0.92), 0.018); ojos(f, y + 0.02, -0.14); for (const s of [-1, 1]) { f.caja(s * 0.064, y + 0.075, -0.147, 0.075, 0.02, 0.02, PELO, 0.008); f.caja(s * 0.155, y - 0.06, 0, 0.022, 0.06, 0.05, MET, 0.01); f.caja(s * 0.1, y - 0.035, -0.139, 0.05, 0.012, 0.012, P(4, 0.8), 0.004); } f.caja(0, y - 0.09, -0.148, 0.085, 0.02, 0.014, 0x8f3b46, 0.008);
+			cara(f, y, true); for (const s of [-1, 1]) f.caja(s * 0.1, y - 0.035, -0.141, 0.05, 0.012, 0.012, P(4, 0.8), 0.004);
 			// Canas recogidas en dos trenzas, con flores como tembleques.
 			f.caja(0, y + 0.1, 0.02, 0.31, 0.16, 0.3, PELO, 0.07, [0.86, 0.86]); f.caja(0, y - 0.01, 0.1, 0.3, 0.22, 0.13, PELO, 0.05); f.bola(0, y + 0.18, 0.1, 0.1, PELO, 0.8, 1, 10);
-			for (const s of [-1, 1]) for (let i = 0; i < 4; i++) f.bola(s * (0.15 - i * 0.006), y - 0.12 - i * 0.07, 0.07 - i * 0.012, 0.05 - i * 0.005, PELO, 0.85, 0.9, 8);
+			for (const s of [-1, 1]) trenza(f, s * 0.12, y - 0.09, 0.15, 6, 0.062, PELO, ACE, s * 0.006);
 			for (const [x, h, z, c] of [[-0.14, 0.13, -0.08, 0xff7d9c], [-0.09, 0.19, -0.03, 0xffd35c], [0.14, 0.13, -0.08, 0xffd35c], [0.09, 0.19, -0.03, 0xffffff], [0, 0.22, -0.02, 0xd77bff]] as const) f.luce(0.2, () => { for (let i = 0; i < 5; i++) f.en(x, y + h, z, 0.3, 0, i * 1.257, () => f.caja(0, 0.034, 0, 0.034, 0.045, 0.026, c, 0.01)); f.bola(x, y + h, z - 0.012, 0.018, 0xffe9a0, 1, 1, 6); });
 		});
 		return f;
 	}
 	if (o === 'pescador') {
-		cuerpo(f, { ancho: 1.06, brazo: 1.1, pierna: 1, manga: 0.5, bota: PIEL, mano: 'puno', manoC: PIEL });
+		cuerpo(f, { mujer: M, ancho: M ? 1 : 1.14, brazo: M ? 0.94 : 1.2, pierna: M ? 0.96 : 1.04, manga: 0.5, bota: PIEL, mano: 'puno', manoC: PIEL });
 		f.con(H.torso, () => {
 			// Camiseta de rayas y, cruzada en la espalda, la red enrollada con sus corchos.
 			for (let i = 0; i < 5; i++) f.caja(0, 0.03 + i * 0.085, 0, 0.375 + (i > 1 ? 0.03 : 0), 0.03, 0.262 + (i > 1 ? 0.018 : 0), PAN, 0.012);
@@ -179,19 +215,20 @@ export function persona(o: Oficio): Forma {
 		});
 		for (const h of [H.pieI, H.pieD]) f.con(h, () => f.torno([[0.104, -0.17], [0.112, -0.19], [0.108, -0.225], [0.098, -0.23]], P(2, 1.25), 10));
 		f.con(H.cabeza, () => {
-			f.caja(0, y, 0, 0.295, 0.31, 0.29, PIEL, 0.09, [0.98, 0.98]); f.caja(0, y - 0.015, -0.158, 0.06, 0.062, 0.045, P(4, 0.92), 0.018); ojos(f, y + 0.028, -0.143); for (const s of [-1, 1]) { f.caja(s * 0.064, y + 0.08, -0.149, 0.08, 0.026, 0.02, PELO, 0.008); f.caja(s * 0.155, y - 0.02, 0, 0.03, 0.08, 0.06, P(4, 0.95), 0.014); }
-			// Barba cerrada y gorro de lana con la vuelta doblada.
-			f.caja(0, y - 0.115, -0.045, 0.27, 0.13, 0.23, PELO, 0.05, [1, 0.9]); f.caja(0, y - 0.068, -0.15, 0.13, 0.03, 0.03, PELO, 0.012); f.caja(0, y - 0.095, -0.166, 0.07, 0.016, 0.012, 0x8f4a44, 0.005); for (const s of [-1, 1]) f.caja(s * 0.135, y - 0.05, -0.03, 0.035, 0.14, 0.16, PELO, 0.014);
+			cara(f, y, M);
+			// Ella, una nube de rizos bajo el gorro; él, barba cerrada. El gorro es de lana, con la vuelta doblada.
+			if (M) { f.caja(0, y - 0.02, 0.09, 0.3, 0.2, 0.14, PELO, 0.05); rizos(f, y + 0.02, 11, 0.2, 0.082, PELO); rizos(f, y - 0.1, 9, 0.215, 0.085, P(6, 1.15), 1.9); rizos(f, y - 0.2, 6, 0.17, 0.075, PELO, 1.3); }
+			else { f.caja(0, y - 0.115, -0.045, 0.285, 0.14, 0.24, PELO, 0.05, [1, 0.9]); f.caja(0, y - 0.068, -0.15, 0.13, 0.03, 0.03, PELO, 0.012); f.caja(0, y - 0.095, -0.17, 0.07, 0.016, 0.012, 0x8f4a44, 0.005); for (const s of [-1, 1]) f.caja(s * 0.14, y - 0.05, -0.03, 0.035, 0.14, 0.16, PELO, 0.014); f.caja(0, y - 0.01, 0.1, 0.27, 0.13, 0.11, PELO, 0.04); }
 			f.torno([[0.19, y + 0.09], [0.2, y + 0.13], [0.186, y + 0.2], [0.12, y + 0.27], [0, y + 0.295]], ACE, 12, true); f.torno([[0.19, y + 0.075], [0.222, y + 0.085], [0.224, y + 0.14], [0.2, y + 0.15]], P(3, 0.8), 12); f.bola(0, y + 0.31, 0, 0.05, 0xf3e6c8, 1, 1, 8);
 		});
 		return f;
 	}
 	if (o === 'bombera') {
-		cuerpo(f, { ancho: 1.08, brazo: 1.1, pierna: 1.08, manga: 1, bota: CUE, mano: 'puno', manoC: CUE });
+		cuerpo(f, { mujer: M, ancho: M ? 1.02 : 1.18, brazo: M ? 1 : 1.24, pierna: M ? 1.02 : 1.14, manga: 1, bota: CUE, mano: 'puno', manoC: CUE });
 		const cinta = (x: number, h: number, z: number, w: number, d: number) => { f.caja(x, h, z, w + 0.014, 0.062, d + 0.014, MET, 0.012); f.luce(0.55, () => f.caja(x, h, z, w + 0.02, 0.03, d + 0.02, ACE, 0.008)); };
 		f.con(H.torso, () => {
 			// Chaquetón con cintas que alumbran, y el tanque de aire a la espalda.
-			f.caja(0, 0.02, 0, 0.42, 0.13, 0.3, P(1, 0.94), 0.03); cinta(0, 0.02, 0, 0.42, 0.3); cinta(0, 0.25, 0, 0.415, 0.272);
+			const an = M ? 0.42 : 0.455; f.caja(0, 0.02, 0, an, 0.13, 0.3, P(1, 0.94), 0.03); cinta(0, 0.02, 0, an, 0.3); cinta(0, 0.25, 0, M ? 0.385 : 0.455, 0.272);
 			f.caja(0, 0.24, -0.143, 0.045, 0.4, 0.016, P(5, 1.1), 0.008); for (let i = 0; i < 3; i++) f.caja(0, 0.12 + i * 0.12, -0.153, 0.075, 0.028, 0.014, MET, 0.006); f.caja(0, 0.455, 0, 0.23, 0.09, 0.23, P(1, 0.86), 0.03);
 			for (const s of [-1, 1]) { f.caja(s * 0.13, 0.34, -0.005, 0.05, 0.3, 0.3, CUE, 0.012, [0.95, 0.9]); f.en(s * 0.075, 0.27, 0.225, 0, 0, 0, () => { f.torno([[0, -0.21], [0.06, -0.19], [0.066, -0.12], [0.066, 0.12], [0.05, 0.18], [0.02, 0.2], [0.02, 0.24], [0, 0.24]], PELO, 10); f.torno([[0.068, -0.05], [0.07, -0.03], [0.07, 0.03], [0.068, 0.05]], ACE, 10); }); } f.caja(0, 0.15, 0.17, 0.28, 0.05, 0.1, OSC, 0.012); f.caja(0, 0.37, 0.17, 0.28, 0.05, 0.1, OSC, 0.012);
 			f.en(0.1, 0.44, 0.2, 0.7, 0, -0.5, () => f.caja(0, 0.05, 0, 0.026, 0.2, 0.026, OSC, 0.01));
@@ -199,37 +236,46 @@ export function persona(o: Oficio): Forma {
 		for (const h of [H.brazoI, H.brazoD]) f.con(h, () => cinta(0, -0.17, 0, 0.125, 0.135)); for (const h of [H.pieI, H.pieD]) f.con(h, () => cinta(0, -0.1, 0, 0.15, 0.17));
 		f.con(H.cadera, () => { f.caja(-0.23, -0.02, 0.02, 0.06, 0.16, 0.12, CUE, 0.016); f.en(0.23, -0.05, 0.03, 0, 0, 0.15, () => { f.tubo(0, 0.05, -0.05, 0.09, 0.035, 0x2f2838, 8); f.luce(0.9, () => f.tubo(0, 0.05, -0.065, -0.05, 0.03, 0xfff2c8, 8)); }); });
 		f.con(H.cabeza, () => {
-			f.caja(0, y, 0, 0.285, 0.3, 0.285, PIEL, 0.09, [0.98, 0.98]); f.caja(0, y - 0.02, -0.152, 0.045, 0.055, 0.04, P(4, 0.92), 0.016); ojos(f, y + 0.02, -0.14); for (const s of [-1, 1]) { f.en(s * 0.064, y + 0.075, -0.147, 0, 0, s * -0.12, () => f.caja(0, 0, 0, 0.072, 0.02, 0.02, 0x4a2a22, 0.008)); f.caja(s * 0.152, y - 0.03, 0, 0.022, 0.09, 0.07, 0x4a2a22, 0.012); } f.caja(0, y - 0.086, -0.148, 0.08, 0.02, 0.014, 0x8f3b46, 0.008); f.caja(-0.09, y - 0.04, -0.141, 0.05, 0.03, 0.01, 0x3a3238, 0.006);
-			// Casco de ala larga atrás, con su escudo y su lámpara; el moño asoma por debajo.
+			const pelo = M ? 0x8f3f22 : 0x241a1e; cara(f, y, M, pelo); f.caja(-0.09, y - 0.04, -0.145, 0.05, 0.03, 0.01, 0x3a3238, 0.006);
+			// Casco de ala larga atrás, con su escudo y su lámpara. A ella le sale el pelo largo por los dos lados; él lleva bigote de los de antes.
 			f.torno([[0.175, y + 0.09], [0.24, y + 0.075], [0.245, y + 0.095], [0.205, y + 0.115], [0.195, y + 0.2], [0.13, y + 0.275], [0, y + 0.295]], PELO, 14, true); f.en(0, y + 0.08, 0.2, 0.3, 0, 0, () => f.caja(0, 0, 0.03, 0.3, 0.025, 0.18, P(6, 0.9), 0.012, [1, 1])); f.caja(0, y + 0.27, 0.01, 0.045, 0.07, 0.34, P(6, 1.15), 0.018); for (const s of [-1, 1]) f.en(s * 0.09, y + 0.22, 0.01, 0, 0, s * -0.5, () => f.caja(0, 0, 0, 0.022, 0.06, 0.3, P(6, 0.82), 0.01));
-			f.caja(0, y + 0.18, -0.2, 0.12, 0.14, 0.025, 0xf0c04a, 0.02, [0.7, 1]); f.luce(0.5, () => f.caja(0, y + 0.18, -0.216, 0.04, 0.07, 0.01, 0xc26bff, 0.008)); f.caja(0, y - 0.01, 0.11, 0.27, 0.2, 0.1, 0x4a2a22, 0.04); f.bola(0, y - 0.09, 0.18, 0.085, 0x4a2a22, 0.9, 1, 9); f.torno([[0.202, y + 0.115], [0.207, y + 0.12], [0.205, y + 0.14], [0.2, y + 0.145]], ACE, 14);
+			f.caja(0, y + 0.18, -0.2, 0.12, 0.14, 0.025, 0xf0c04a, 0.02, [0.7, 1]); f.luce(0.5, () => f.caja(0, y + 0.18, -0.216, 0.04, 0.07, 0.01, 0xc26bff, 0.008)); f.caja(0, y - 0.01, 0.1, M ? 0.29 : 0.27, M ? 0.2 : 0.12, 0.11, pelo, 0.04);
+			if (M) for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) f.bola(s * (0.135 + Math.sin(i * 1.4) * 0.018), y - 0.06 - i * 0.075, 0.1 + Math.min(i, 2) * 0.012, 0.078 - i * 0.007, i % 2 ? pelo : 0xa84e2a, 1, 1, 8); f.en(s * 0.14, y - 0.41, 0.12, 0, 0, 0, () => f.torno([[0.006, -0.06], [0.045, 0], [0.03, 0.03]], pelo, 7)); }
+			else { for (const s of [-1, 1]) { f.en(s * 0.05, y - 0.068, -0.168, 0, 0, s * -0.3, () => f.caja(0, 0, 0, 0.11, 0.045, 0.035, pelo, 0.015)); f.caja(s * 0.108, y - 0.115, -0.15, 0.036, 0.075, 0.03, pelo, 0.012); f.caja(s * 0.145, y - 0.02, 0.02, 0.026, 0.12, 0.12, pelo, 0.01); } f.caja(0, y - 0.105, -0.15, 0.06, 0.016, 0.012, 0x7d3a3c, 0.005); }
+			f.torno([[0.202, y + 0.115], [0.207, y + 0.12], [0.205, y + 0.14], [0.2, y + 0.145]], ACE, 14);
 		});
 		return f;
 	}
 	if (o === 'cocinero') {
-		cuerpo(f, { ancho: 1.14, brazo: 1.08, pierna: 1.02, manga: 0.5, panza: 1.22, bota: OSC, mano: 'puno', manoC: PIEL });
+		cuerpo(f, { mujer: M, ancho: M ? 1.06 : 1.2, brazo: M ? 0.96 : 1.14, pierna: M ? 1 : 1.06, manga: 0.5, panza: M ? undefined : 1.26, bota: OSC, mano: 'puno', manoC: PIEL });
 		f.con(H.torso, () => {
 			// Filipina cruzada, pañuelo rojo y, a la espalda, la paila grande con el cucharón.
-			for (const s of [-1, 1]) for (let i = 0; i < 3; i++) f.bola(s * 0.075, 0.36 - i * 0.1, -0.148 - i * 0.034 - (i === 2 ? 0.02 : 0), 0.019, ACE, 0.9, 1, 7); f.en(0.0, 0.3, -0.145, 0, 0, 0.1, () => f.caja(0.0, 0, 0, 0.012, 0.28, 0.02, P(1, 0.8), 0.004));
+			for (const s of [-1, 1]) for (let i = 0; i < 3; i++) f.bola(s * 0.075, 0.36 - i * 0.1, M ? -0.142 + i * 0.008 : -0.148 - i * 0.034 - (i === 2 ? 0.02 : 0), 0.019, ACE, 0.9, 1, 7); f.en(0.0, 0.3, -0.145, 0, 0, 0.1, () => f.caja(0.0, 0, 0, 0.012, 0.28, 0.02, P(1, 0.8), 0.004));
 			f.torno([[0.125, 0.4], [0.15, 0.43], [0.13, 0.475], [0.08, 0.49]], ACE, 12); f.en(0.04, 0.4, -0.16, 0.2, 0, 0.3, () => f.caja(0, -0.03, 0, 0.06, 0.12, 0.025, ACE, 0.012, [1, 0.6])); f.en(-0.03, 0.4, -0.16, 0.2, 0, -0.35, () => f.caja(0, -0.02, 0, 0.055, 0.1, 0.025, P(3, 0.85), 0.012, [1, 0.6]));
 			f.en(0, 0.24, 0.17, Math.PI / 2, 0, 0, () => f.torno([[0, 0.12], [0.15, 0.115], [0.215, 0.03], [0.24, 0.0], [0.235, -0.015], [0.2, 0.01]], [0x3f3a4c, 0x4d475c, 0x4d475c, 0x8f97ac, 0x8f97ac, 0x2f2a3a], 14)); for (const s of [-1, 1]) f.caja(s * 0.25, 0.24, 0.18, 0.05, 0.1, 0.03, 0x8f97ac, 0.012);
 			f.en(0.05, 0.3, 0.31, 0, 0, -0.55, () => { f.caja(0, 0.02, 0, 0.028, 0.5, 0.022, 0xc79a48, 0.008); f.bola(0, -0.25, 0.0, 0.065, 0xd3a650, 0.8, 0.6, 9); }); for (const s of [-1, 1]) f.en(0, 0.25, 0, 0, 0, s * 0.7, () => f.caja(0, 0, 0.0, 0.035, 0.6, 0.285, CUE, 0.01));
 		});
 		f.con(H.cadera, () => {
-			f.caja(0, -0.16, -0.15, 0.36, 0.3, 0.025, P(1, 0.9), 0.012, [1.05, 1]); f.caja(0, 0.045, 0, 0.4, 0.05, 0.28, ACE, 0.014); f.caja(0.1, -0.14, -0.166, 0.13, 0.12, 0.012, P(1, 0.78), 0.01); f.en(0.05, -0.02, 0.15, 0, 0, 0.3, () => f.caja(0, -0.05, 0, 0.05, 0.16, 0.02, ACE, 0.01)); f.en(-0.05, -0.02, 0.15, 0, 0, -0.3, () => f.caja(0, -0.05, 0, 0.05, 0.14, 0.02, P(3, 0.86), 0.01));
-			for (let i = 0; i < 3; i++) f.en(-0.24, -0.02, -0.07 + i * 0.06, 0, 0, -0.08, () => { f.caja(0, 0.03, 0, 0.022, 0.09, 0.028, 0x3a2a2c, 0.007); f.caja(0, -0.07, 0, 0.01, 0.12, 0.03, 0xdfe6f2, 0.004, [1, 1]); }); f.caja(-0.235, -0.09, -0.01, 0.045, 0.1, 0.2, CUE, 0.012);
+			// El delantal: a ella le da la vuelta como falda; a él le cuelga por delante.
+			if (M) { f.torno([[0.3, -0.33], [0.325, -0.335], [0.31, -0.3], [0.22, -0.04], [0.19, 0.06]], P(1, 0.92), 14); f.torno([[0.318, -0.3], [0.33, -0.31], [0.327, -0.27], [0.305, -0.255]], ACE, 14); } else f.caja(0, -0.16, -0.15, 0.36, 0.3, 0.025, P(1, 0.9), 0.012, [1.05, 1]); f.caja(0, 0.045, 0, 0.4, 0.05, 0.28, ACE, 0.014); if (!M) f.caja(0.1, -0.14, -0.166, 0.13, 0.12, 0.012, P(1, 0.78), 0.01); f.en(0.05, -0.02, M ? 0.25 : 0.15, 0, 0, 0.3, () => f.caja(0, -0.05, 0, 0.05, 0.16, 0.02, ACE, 0.01)); f.en(-0.05, -0.02, M ? 0.25 : 0.15, 0, 0, -0.3, () => f.caja(0, -0.05, 0, 0.05, 0.14, 0.02, P(3, 0.86), 0.01));
+			for (let i = 0; i < 3; i++) f.en(M ? -0.28 : -0.24, -0.02, -0.07 + i * 0.06, 0, 0, -0.08, () => { f.caja(0, 0.03, 0, 0.022, 0.09, 0.028, 0x3a2a2c, 0.007); f.caja(0, -0.07, 0, 0.01, 0.12, 0.03, 0xdfe6f2, 0.004, [1, 1]); }); f.caja(M ? -0.275 : -0.235, -0.09, -0.01, 0.045, 0.1, 0.2, CUE, 0.012);
 		});
 		f.con(H.cabeza, () => {
-			f.caja(0, y, 0, 0.3, 0.3, 0.29, PIEL, 0.1, [0.98, 0.98]); f.caja(0, y - 0.02, -0.16, 0.07, 0.062, 0.05, P(4, 0.9), 0.024); ojos(f, y + 0.03, -0.143); for (const s of [-1, 1]) { f.en(s * 0.066, y + 0.085, -0.148, 0, 0, s * 0.12, () => f.caja(0, 0, 0, 0.08, 0.026, 0.02, PELO, 0.008)); f.bola(s * 0.105, y - 0.045, -0.115, 0.045, P(4, 1.06), 0.9, 0.8, 8); f.caja(s * 0.155, y - 0.02, 0, 0.03, 0.08, 0.06, P(4, 0.95), 0.014); f.caja(s * 0.15, y + 0.04, 0.03, 0.025, 0.1, 0.13, PELO, 0.01);
-				// Bigote que se dobla en las puntas.
-				f.en(s * 0.045, y - 0.066, -0.168, 0, 0, s * -0.22, () => f.caja(0, 0, 0, 0.095, 0.034, 0.03, PELO, 0.013)); f.en(s * 0.098, y - 0.062, -0.162, 0, 0, s * 0.7, () => f.caja(0, 0, 0, 0.05, 0.022, 0.022, PELO, 0.009)); }
-			f.caja(0, y - 0.1, -0.15, 0.06, 0.016, 0.014, 0x8f4a44, 0.005); f.caja(0, y - 0.02, 0.1, 0.27, 0.16, 0.11, PELO, 0.04);
+			cara(f, y, M);
+			if (M) {
+				// Dos moños de rizos a los lados, que se ven desde atrás, y un crespo en la frente.
+				f.caja(0, y - 0.02, 0.09, 0.29, 0.2, 0.14, PELO, 0.05); for (const s of [-1, 1]) { f.bola(s * 0.2, y - 0.03, 0.1, 0.125, PELO, 0.95, 1, 10); f.bola(s * 0.235, y + 0.03, 0.13, 0.07, P(6, 1.25), 1, 1, 8); f.bola(s * 0.19, y - 0.12, 0.14, 0.07, P(6, 1.25), 1, 1, 8); f.en(s * 0.14, y - 0.01, 0.1, 0, 0, Math.PI / 2, () => f.torno([[0.075, -0.018], [0.09, 0], [0.075, 0.018]], ACE, 9)); } f.bola(0.09, y + 0.1, -0.13, 0.04, PELO, 1, 0.8, 7); f.bola(0.045, y + 0.11, -0.14, 0.035, P(6, 1.2), 1, 0.8, 7);
+			} else {
+				// Cachetes, bigote que se dobla en las puntas y candado.
+				f.caja(0, y - 0.13, -0.08, 0.24, 0.08, 0.16, PIEL, 0.04); for (const s of [-1, 1]) { f.bola(s * 0.105, y - 0.045, -0.115, 0.045, P(4, 1.06), 0.9, 0.8, 8); f.caja(s * 0.15, y + 0.04, 0.03, 0.025, 0.1, 0.13, PELO, 0.01); f.en(s * 0.048, y - 0.066, -0.172, 0, 0, s * -0.22, () => f.caja(0, 0, 0, 0.105, 0.042, 0.034, PELO, 0.014)); f.en(s * 0.108, y - 0.056, -0.164, 0, 0, s * 0.8, () => f.caja(0, 0, 0, 0.066, 0.026, 0.026, PELO, 0.01)); }
+				f.caja(0, y - 0.1, -0.166, 0.06, 0.016, 0.014, 0x8f4a44, 0.005); f.caja(0, y - 0.14, -0.165, 0.06, 0.06, 0.03, PELO, 0.014); f.caja(0, y - 0.02, 0.1, 0.27, 0.14, 0.11, PELO, 0.04);
+			}
 			// El gorro alto, de los que se doblan.
 			f.torno([[0.178, y + 0.085], [0.186, y + 0.09], [0.182, y + 0.215], [0.17, y + 0.22]], P(1, 0.94), 14); f.torno([[0.186, y + 0.09], [0.19, y + 0.095], [0.19, y + 0.125], [0.186, y + 0.13]], ACE, 14); f.torno([[0.17, y + 0.2], [0.225, y + 0.27], [0.235, y + 0.33], [0.2, y + 0.39], [0.1, y + 0.415], [0, y + 0.41]], P(1, 1.02), 14, true); for (let i = 0; i < 8; i++) f.en(0, 0, 0, 0, i * 0.785, 0, () => f.bola(0.15, y + 0.33, 0, 0.095, P(1, 0.92 + (i % 2) * 0.1), 0.9, 1, 7));
 		});
 		return f;
 	}
-	cuerpo(f, { ancho: 0.98, brazo: 0.98, pierna: 0.98, manga: 1, bota: CUE, mano: 'puno', manoC: ACE });
+	cuerpo(f, { mujer: M, ancho: M ? 0.96 : 1.08, brazo: M ? 0.9 : 1.1, pierna: M ? 0.94 : 1.03, manga: 1, bota: CUE, mano: 'puno', manoC: ACE });
 	f.con(H.torso, () => {
 		for (const s of [-1, 1]) { f.caja(s * 0.1, 0.3, -0.006, 0.042, 0.34, 0.288, ACE, 0.012, [0.95, 0.9]); f.luce(0.25, () => f.caja(s * 0.1, 0.3, -0.147, 0.016, 0.26, 0.01, 0xfff0c0, 0.003)); }
 		f.caja(0, 0.13, -0.004, 0.37, 0.04, 0.262, ACE, 0.012); f.caja(-0.1, 0.31, -0.155, 0.085, 0.075, 0.02, P(1, 0.8), 0.01);
@@ -239,8 +285,12 @@ export function persona(o: Oficio): Forma {
 	});
 	f.con(H.cadera, () => { for (const s of [-1, 1]) f.caja(s * 0.185, 0.0, 0, 0.07, 0.17, 0.15, CUE, 0.02); f.en(-0.21, -0.02, -0.02, 0.2, 0, 0, () => { f.caja(0, 0.08, 0, 0.03, 0.12, 0.03, 0xe0483f, 0.01); f.caja(0, -0.02, 0, 0.02, 0.1, 0.02, MET, 0.005); }); f.torno([[0.05, -0.14], [0.085, -0.14], [0.085, -0.1], [0.05, -0.1]].map((q) => q as [number, number]), OSC, 10); });
 	f.con(H.cabeza, () => {
-		f.caja(0, y, 0, 0.285, 0.3, 0.285, PIEL, 0.09, [0.98, 0.98]); f.caja(0, y - 0.02, -0.152, 0.05, 0.06, 0.045, P(4, 0.92), 0.018); ojos(f, y + 0.02, -0.14);
-		f.caja(0, y - 0.09, -0.147, 0.13, 0.032, 0.03, 0x4a2c26, 0.012); f.caja(0, y - 0.03, 0.09, 0.3, 0.16, 0.13, 0x4a2c26, 0.05); for (const s of [-1, 1]) { f.caja(s * 0.148, y - 0.02, 0, 0.03, 0.08, 0.06, P(4, 0.95), 0.014); f.caja(s * 0.064, y + 0.072, -0.146, 0.07, 0.02, 0.02, 0x4a2c26, 0.008); }
+		const pelo = M ? 0xc4602c : 0x3a2420; cara(f, y, M, pelo);
+		if (M) {
+			// La cola de caballo sale por debajo del casco y cae sobre la batería.
+			f.caja(0, y - 0.02, 0.09, 0.29, 0.19, 0.13, pelo, 0.05); for (const s of [-1, 1]) { f.caja(s * 0.138, y - 0.03, -0.06, 0.03, 0.2, 0.09, pelo, 0.012); for (const [q, h, k] of [[0.152, -0.1, 0.046], [0.158, -0.17, 0.05], [0.15, -0.24, 0.044], [0.14, -0.3, 0.032]]) f.bola(s * q, y + h, -0.105, k, h < -0.2 ? 0xe07c3c : pelo, 0.85, 1.1, 7); } f.en(0, y + 0.03, 0.2, 1.1, 0, 0, () => f.torno([[0.05, -0.02], [0.075, 0], [0.05, 0.02]], ACE, 9));
+			for (const [h, z, k] of [[0.02, 0.27, 0.09], [-0.06, 0.335, 0.105], [-0.16, 0.36, 0.105], [-0.26, 0.365, 0.095], [-0.35, 0.36, 0.075]]) for (const s of [-1, 1]) f.bola(s * k * 0.45, y + h, z, k * 0.85, s > 0 ? pelo : 0xe07c3c, 1, 0.9, 8); f.en(0, y - 0.43, 0.36, 0, 0, 0, () => f.torno([[0.006, -0.08], [0.05, 0], [0.04, 0.03]], pelo, 7));
+		} else { f.caja(0, y - 0.07, -0.158, 0.15, 0.04, 0.032, pelo, 0.014); f.caja(0, y - 0.115, -0.04, 0.275, 0.09, 0.235, P(4, 0.8), 0.04); f.caja(0, y - 0.03, 0.09, 0.28, 0.13, 0.12, pelo, 0.045); for (const s of [-1, 1]) f.caja(s * 0.146, y - 0.01, 0.01, 0.026, 0.13, 0.1, pelo, 0.01); }
 		f.torno([[0.195, y + 0.085], [0.198, y + 0.11], [0.185, y + 0.19], [0.13, y + 0.265], [0.05, y + 0.295], [0, y + 0.298]], PELO, 14, true); f.caja(0, y + 0.1, -0.19, 0.24, 0.03, 0.13, PELO, 0.014); f.caja(0, y + 0.23, 0.01, 0.05, 0.13, 0.3, P(6, 0.86), 0.022); f.torno([[0.2, y + 0.085], [0.212, y + 0.09], [0.21, y + 0.115], [0.198, y + 0.12]], P(6, 0.8), 14);
 		f.caja(0, y + 0.17, -0.185, 0.09, 0.07, 0.05, OSC, 0.016); f.luce(1, () => f.caja(0, y + 0.17, -0.212, 0.06, 0.045, 0.012, 0xfff2c8, 0.008));
 	});

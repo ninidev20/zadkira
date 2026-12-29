@@ -5,7 +5,7 @@
 	import type { Juego } from '../juego/juego.svelte';
 	import { sonar } from '../juego/sonido';
 	import { ARMAS, armasDe, costoNivel, costoRama, MODS, modsDe, NIVEL_ARMA, NOMBRE_RAMA, puestos, RAMAS, ramasDe, type ClaveArma, type ClaveMod, type ClaveRama } from '../nucleo/armas';
-	import { LISTA_OFICIOS, OFICIOS, type Oficio } from '../nucleo/datos';
+	import { GENEROS, LISTA_OFICIOS, type Oficio } from '../nucleo/datos';
 	import { abrirRama, comprarArma, comprarMod, nivelClase, NIVEL_CLASE, ponerMod, puntos, reiniciarRamas, subirArma, vestirse } from '../nucleo/progreso';
 	import { LISTA_LOGROS, logro, ropero } from '../nucleo/logros';
 	import { ESPALDAS, LISTA_ESPALDAS, LISTA_TRAJES, TRAJES, type Ropa } from '../nucleo/ropa';
@@ -45,12 +45,13 @@
 		<p class="hierro" aria-label="{p.hierro} de hierro"><Icono n="hierro" t={24} /><b>{p.hierro}</b></p>
 		<button class="flaco" bind:this={cierra} onclick={cerrar}>Listo</button>
 	</header>
-	<div class="clases" role="group" aria-label="Clase">{#each LISTA_OFICIOS as k (k)}<button class={{ va: o === k, no: !j.abierto({ oficio: k }) }} aria-pressed={o === k} onclick={() => (j.abierto({ oficio: k }) ? clase(k) : (j.ofrece = true))}>{OFICIOS[k].nombre}</button>{/each}</div>
+	<div class="clases" role="group" aria-label="Clase">{#each LISTA_OFICIOS as k (k)}<button class={{ va: o === k, no: !j.abierto({ oficio: k }) }} aria-pressed={o === k} onclick={() => (j.abierto({ oficio: k }) ? clase(k) : (j.ofrece = true))}>{j.clase(k)}</button>{/each}</div>
 	<div class="hojas" role="tablist"><button role="tab" aria-selected={hoja === 'armas'} onclick={() => ir('armas')}>Armas</button><button role="tab" aria-selected={hoja === 'ropa'} onclick={() => ir('ropa')}>Ropa</button><button role="tab" aria-selected={hoja === 'clase'} onclick={() => ir('clase')}>Clase{#if libre > 0}<i>{libre > 99 ? '' : libre}</i>{/if}</button></div>
 
 	{#if hoja === 'ropa'}<div class="ventana" {@attach ventana(j)}></div>{/if}
 	<div class="cuerpo">
 		{#if hoja === 'ropa'}
+			<div class="cuerpos" role="group" aria-label="Cómo se ve">{#each GENEROS as g (g)}<button class={{ va: j.cuerpo() === g }} aria-pressed={j.cuerpo() === g} onclick={() => j.cambiarCuerpo(g)}>{g === 'mujer' ? 'Mujer' : 'Hombre'}</button>{/each}</div>
 			<h3>Trajes <small>{hay.trajes.length} de {LISTA_TRAJES.length}</small></h3>
 			<div class="prendas" role="group" aria-label="Trajes"><button class={{ va: !puesta.traje }} aria-pressed={!puesta.traje} onclick={() => poner({ traje: '' })}><span class="telas"></span><b>El de siempre</b></button>
 				{#each LISTA_TRAJES as k (k)}<button class={{ va: puesta.traje === k, no: !hay.trajes.includes(k) }} aria-pressed={puesta.traje === k} onclick={() => poner({ traje: k })}><span class="telas">{#each TRAJES[k].tela.slice(0, 4) as c, i (i)}<i style:background="#{c.toString(16).padStart(6, '0')}"></i>{/each}</span><b>{TRAJES[k].nombre}</b></button>{/each}</div>
@@ -93,6 +94,7 @@
 </div>
 
 <style>
+	.cuerpos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } .cuerpos button { min-height: 46px; font-weight: 700; background: #ffffff14; color: var(--humo); } .cuerpos .va { background: var(--violeta); color: #1d0b38; }
 	.taller { position: absolute; inset: 0; z-index: 5; background: var(--noche); display: flex; flex-direction: column; gap: 8px; padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
 	.taller > * { width: min(720px, 100%); margin: 0 auto; flex: none; }
 	header { display: flex; align-items: center; gap: 12px; } h2 { flex: 1; } .hierro { display: flex; align-items: center; gap: 6px; color: var(--flor); } .hierro b { font-size: 22px; font-variant-numeric: tabular-nums; }
