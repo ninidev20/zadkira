@@ -2,6 +2,13 @@
 // `pruebas/idioma.test.ts` avisa si falta algo por traducir. Los nombres de la fiesta (La Tulivieja, El Diablico) no se traducen.
 export const INGLES: Record<string, string> = {
 	// Las hojas
+	'⚔ Daño respecto al nivel 1 · {0}%': '⚔ Damage relative to level 1 · {0}%',
+	'⚙ Espacios para modificaciones · {0}': '⚙ Mod slots · {0}',
+	'Hierro · {0} {1}': 'Iron · {0} {1}',
+	'Nivel ': 'Level ',
+	'Al comprar': 'On purchase',
+	'{0} · Nivel {1} · Daño base {2}% → {3}%': '{0} · Level {1} · Base damage {2}% → {3}%',
+	'· Faltan ': '· Missing ',
 	'Efectos': 'Effects',
 	'Música': 'Music',
 	'Ambiente': 'Ambience',
