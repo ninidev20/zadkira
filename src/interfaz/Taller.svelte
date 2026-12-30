@@ -4,7 +4,7 @@
 	import { PRIVADA } from '../juego/ajustes';
 	import type { Juego } from '../juego/juego.svelte';
 	import { sonar } from '../juego/sonido';
-	import { ARMAS, armasDe, costoNivel, costoRama, MODS, modsDe, NIVEL_ARMA, NOMBRE_RAMA, puestos, RAMAS, ramasDe, type ClaveArma, type ClaveMod, type ClaveRama } from '../nucleo/armas';
+	import { ARMAS, armasDe, costoNivel, costoRama, MAS_POR_NIVEL, MODS, modsDe, NIVEL_ARMA, NOMBRE_RAMA, puestos, RAMAS, ramasDe, type ClaveArma, type ClaveMod, type ClaveRama } from '../nucleo/armas';
 	import { GENEROS, LISTA_OFICIOS, type Oficio } from '../nucleo/datos';
 	import { abrirRama, comprarArma, comprarMod, nivelClase, NIVEL_CLASE, ponerMod, puntos, reiniciarRamas, subirArma, vestirse } from '../nucleo/progreso';
 	import { LISTA_LOGROS, logro, ropero } from '../nucleo/logros';
@@ -24,7 +24,8 @@
 	function hace(no: string, si = '') { dice = no || si; sonar(no ? 'nope' : 'mejora', 0.6); if (!no) j.vestir(); }
 	function clase(k: Oficio) { if (j.sala) j.cambiarOficio(k); else { j.ajustes.oficio = k; j.guardar(); } mira = j.mio.lleva[k]; rama = null; dice = ''; }
 	function lleva(k: ClaveArma) { mira = k; dice = ''; if (p.armas[k]) { p.lleva[o] = k; j.vestir(); } sonar('boton', 0.5); }
-	function mejora() { if (!n) hace(comprarArma(p, mira), `${a.nombre}: ya es tuya`); else hace(subirArma(p, mira), `${a.nombre} subió a nivel ${n + 1}`); }
+	const potencia = (nivel: number) => Math.round(100 * (1 + MAS_POR_NIVEL * (nivel - 1)));
+	function mejora() { if (!n) hace(comprarArma(p, mira), `${a.nombre}: ya es tuya`); else { const antes = n; hace(subirArma(p, mira), `${a.nombre} · Nivel ${antes + 1} · Daño base ${potencia(antes)}% → ${potencia(antes + 1)}%`); } }
 	function mod(k: ClaveMod) { const es = p.mods.includes(k); hace(es ? ponerMod(p, mira, k) : comprarMod(p, k), es ? '' : `${MODS[k].nombre}: ya es tuya. Tócala para ponerla`); if (!es && p.mods.includes(k) && pone.length < caben) hace(ponerMod(p, mira, k), `${MODS[k].nombre}: puesta`); }
 	const abierta = (k: ClaveRama) => p.ramas[o].includes(k), sigue = (k: ClaveRama) => !abierta(k) && ramasDe(o).every((x) => RAMAS[x].rama !== RAMAS[k].rama || RAMAS[x].paso >= RAMAS[k].paso || abierta(x));
 	function cerrar() { j.taller = false; j.vestir(); }
@@ -66,7 +67,12 @@
 				<p>{a.que}</p>
 				<div class="nivel"><span class="pips" role="img" aria-label="Nivel {n} de {NIVEL_ARMA}">{#each Array(NIVEL_ARMA) as _, i (i)}<i class={{ si: i < n }}></i>{/each}</span>
 					{#if n < NIVEL_ARMA}<button class={['gordo', { no: p.hierro < costo }]} onclick={mejora}>{n ? 'Mejorar' : 'Comprar'}<span><Icono n="hierro" t={18} />{costo}</span></button>{:else}<b>Al máximo</b>{/if}</div>
-				{#if n && n < NIVEL_ARMA}<small class="que">Nivel {n + 1}: pega más{n === 1 || n === 3 ? ', y le cabe otra modificación' : ''}.</small>{/if}
+				<div class="cambios">
+					<b>{n ? 'Nivel ' + n : 'Al comprar'}{#if n && n < NIVEL_ARMA} → {n + 1}{/if}</b>
+					<span>⚔ Daño respecto al nivel 1 · {potencia(n || 1)}%{#if n && n < NIVEL_ARMA} → <strong>{potencia(n + 1)}%</strong>{/if}</span>
+					<span>⚙ Espacios para modificaciones · {caben}{#if n && puestos(n + 1) > caben} → <strong>{puestos(n + 1)}</strong>{/if}</span>
+					{#if n < NIVEL_ARMA}<span><Icono n="hierro" t={16} /> Hierro · {p.hierro} {p.hierro >= costo ? '→ ' + (p.hierro - costo) : '· Faltan ' + (costo - p.hierro)}</span>{/if}
+				</div>
 			</section>
 			{#if n}
 				<h3>Modificaciones <small>{caben ? `${pone.length} de ${caben} puestas` : 'Desde el nivel 2'}</small></h3>
@@ -106,6 +112,8 @@
 	.armas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .armas button { display: grid; justify-items: center; gap: 2px; padding: 9px 2px; background: #ffffff10; min-width: 0; } .armas .no { color: var(--humo); } .armas .va { box-shadow: inset 0 0 0 3px var(--flor); background: #ffffff1c; } small { font-size: 14px; color: var(--flor); font-weight: 600; }
 	.cuerpo > * { flex: none; } .detalle { grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 82px; }
 	section { background: #ffffff0d; padding: 11px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; } .que { color: var(--humo); }
+	.cambios { display: grid; gap: 5px; margin-top: 10px; font-size: .95rem; }
+	.cambios strong { color: var(--flor); }
 	.nivel { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .pips { display: flex; gap: 4px; } .pips i { width: 18px; height: 12px; background: #ffffff22; } .pips .si { background: var(--flor); }
 	.gordo { min-height: 46px; padding: 6px 14px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; } .gordo span { display: flex; align-items: center; gap: 3px; } .gordo.no { background: #6b5a86; color: #dcd0ee; box-shadow: 0 5px 0 #3b2d58; }
 	h3 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 6px; } h3 small { color: var(--humo); }
