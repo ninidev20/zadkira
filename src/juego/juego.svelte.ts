@@ -1,4 +1,5 @@
 // Junta todo: lee los controles, avanza la partida, mueve la cámara, dibuja, suena y le cuenta a la interfaz.
+import { conAmigos } from './amigos';
 import { empezoPartida } from './latido';
 import { huesosNuevos, enArma, enHueso, posarMuerto, posarPersona } from '../motor/animar';
 import { altar, ancla, escudo, farolito, frasco, H, herradura, malla, matojo, MOLDES, muerto, ola, pala, plato, paletaMuerto, persona, piedra, vecino } from '../motor/figuras';
@@ -152,7 +153,7 @@ export class Juego {
 		const lugar = document.querySelector('meta[name="zadkira:servidor"]')?.getAttribute('content') ?? '', local = location.hash.match(/^#local-(\d{2,5})(?:-sala-(\w+))?$/);
 		this.servidor = local && /^(localhost|127\.0\.0\.1|juego\.prueba)$/.test(location.hostname) ? `http://localhost:${local[1]}` : lugar && new URL(lugar, location.href).href;
 		this.vitrina(); this.acomodarDemo();
-		const invita = location.hash.match(/^#sala-(\w+)$/)?.[1] ?? local?.[2]; if (invita && this.servidor && esCodigo(invita)) void this.entrar(invita);
+		const invita = location.hash.match(/^#sala-(\w+)$/)?.[1] ?? local?.[2]; if (invita && this.servidor && esCodigo(invita)) void this.entrar(invita); else if (conAmigos() && this.servidor) { this.ajustes.con = 'amigos'; void this.entrar(''); }
 		let viva = true; const gira = (t: number) => { if (!viva) return; requestAnimationFrame(gira); this.vuelta(t); };
 		requestAnimationFrame(gira);
 		this.listo = true; this.arranque = performance.now();

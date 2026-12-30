@@ -271,7 +271,7 @@ export const INGLES: Record<string, string> = {
 	'Sala llena': 'Room full',
 	'Sala de amigos': 'Friends\' room',
 	'Enlace copiado': 'Link copied',
-	'Mandar el enlace': 'Send the link',
+	'Invitar amigos': 'Invite friends', 'Mandar el enlace': 'Send the link',
 	' (tú)': ' (you)',
 	', listo': ', ready',
 	'Compañero del juego': 'Computer teammate',
