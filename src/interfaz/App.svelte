@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { miSala, oirAmigos } from '../juego/amigos';
 	import { Juego } from '../juego/juego.svelte';
 	import Ajustes from './Ajustes.svelte';
 	import Fin from './Fin.svelte';
@@ -18,6 +19,9 @@
 	const z = $derived(aumento(j.ajustes.letra, w, h)), capa = $derived(z > 1 ? `width:${w / z}px;height:${h / z}px;transform:scale(${z})` : '');
 	const jugando = $derived(j.pantalla === 'jugando');
 	$effect(() => { if (j.pantalla !== 'pausa') sale = ''; });
+	onMount(() => void oirAmigos());
+	// Tus amigos de NiniDev20 pueden entrar mientras la sala espera; con la noche empezada ya no.
+	$effect(() => { const s = j.sala; miSala(s && !s.publica && s.estado === 'espera' ? { codigo: s.codigo, gente: s.gente.length, caben: 4 } : null); });
 </script>
 
 <svelte:window onresize={() => { w = innerWidth; h = innerHeight; }} />

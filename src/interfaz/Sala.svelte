@@ -1,5 +1,6 @@
 <script lang="ts">
 	// La sala de espera: quién está, qué oficio lleva cada quien y cuándo suena la campana.
+	import { hayAmigos, invitarAmigos } from '../juego/amigos';
 	import type { Juego } from '../juego/juego.svelte';
 	import { ARMAS } from '../nucleo/armas';
 	import { DUREZAS, MODOS } from '../nucleo/modos';
@@ -22,7 +23,7 @@
 	{#if j.red}<p role="status">{j.red}{fallo ? '.' : '…'}</p>{/if}
 	{#if fallo}<button class="gordo" onclick={() => j.conCompaneros()}>Salir con compañeros del juego</button>{/if}
 	{#if s}
-		{#if !s.publica}<div class="codigo"><span>Código <b>{s.codigo}</b></span><button class="flaco" onclick={invitar}>{copiado ? 'Enlace copiado' : 'Mandar el enlace'}</button></div>{/if}
+		{#if !s.publica}<div class="codigo"><span>Código <b>{s.codigo}</b></span><button class="flaco" onclick={invitar}>{copiado ? 'Enlace copiado' : 'Mandar el enlace'}</button>{#if hayAmigos()}<button class="flaco" onclick={() => invitarAmigos(invitar)}>Invitar amigos</button>{/if}</div>{/if}
 		<ul>{#each s.gente as g (g.id)}<li class={{ yo: g.id === s.yo }}><b>{g.nombre}{g.id === s.yo ? ' (tú)' : ''}</b><span>{nombreDe(g.oficio, g.equipo.ropa)}, {ARMAS[g.equipo.arma].nombre.toLowerCase()}{s.publica && g.listo ? ', listo' : ''}</span></li>{/each}{#each Array(Math.max(0, 4 - s.gente.length)) as _, i (i)}<li class="libre">{s.llenar && !s.publica ? 'Compañero del juego' : 'Puesto libre'}</li>{/each}</ul>
 		{#if s.publica && s.estado === 'espera'}<p class="cuenta" role="status">{s.falta > 0 ? `Sale en ${s.falta} s. Lo que falte lo completa el juego.` : 'Ya sale'}</p>{:else if s.estado === 'jugando'}<p>Entrando</p>{/if}
 		<label>Tu nombre<input maxlength="14" bind:value={j.ajustes.nombre} placeholder="Vecino" autocomplete="off" onchange={() => j.llamarse()} /></label>
